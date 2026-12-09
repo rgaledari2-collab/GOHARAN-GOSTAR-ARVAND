@@ -1,0 +1,139 @@
+[
+  {
+    "key": "group_gpa_gemology_specs",
+    "title": "مشخصات تخصصی گوهرشناسی و بازرگانی (GPA Gemology & B2B Specs)",
+    "fields": [
+      {
+        "key": "field_gpa_product_code",
+        "label": "کد شناسنامه / کاتالوگ (Product Code)",
+        "name": "gpa_product_code",
+        "type": "text",
+        "instructions": "مثال: GPA-GEM-104 یا GPA-SAF-201",
+        "default_value": "GPA-GEM-101"
+      },
+      {
+        "key": "field_gpa_carat_weight",
+        "label": "وزن قیراط / واحد وزنی (Carat / Weight)",
+        "name": "gpa_carat_weight",
+        "type": "text",
+        "instructions": "مثال: 3.45 ct یا 500 گرم"
+      },
+      {
+        "key": "field_gpa_cut_shape",
+        "label": "نوع تراش و شکل گوهر (Cut & Shape)",
+        "name": "gpa_cut_shape",
+        "type": "select",
+        "choices": {
+          "emerald": "تراش زمردی (Emerald Cut)",
+          "brilliant": "تراش برلیان / گرد (Round Brilliant)",
+          "oval": "تراش بیضی (Oval Faceted)",
+          "pear": "تراش اشکی (Pear Drop)",
+          "cushion": "تراش کوسن (Cushion Cut)",
+          "cabochon": "تراش دامله / کابوشن (Cabochon)",
+          "rough": "راف طبیعی و بلور معدنی (Natural Rough)"
+        },
+        "default_value": "emerald",
+        "return_format": "value"
+      },
+      {
+        "key": "field_gpa_clarity_grade",
+        "label": "درجه پاکی و شفافیت (Clarity Grade)",
+        "name": "gpa_clarity_grade",
+        "type": "select",
+        "choices": {
+          "Loupe-Clean": "پاک زیر ذره‌بین ۱۰ برابر (Loupe Clean)",
+          "VVS1": "VVS1 — شفافیت کلکسیونی ممتاز",
+          "VVS2": "VVS2 — شفافیت بسیار بالا",
+          "VS1": "VS1 — پاک با چشم غیرمسلح (Eye-Clean)",
+          "AA+": "گرید صادراتی سوپرنگین / ممتاز (AA+)"
+        },
+        "default_value": "VVS1"
+      },
+      {
+        "key": "field_gpa_color_tone",
+        "label": "طیف رنگ گوهر (Color Grade)",
+        "name": "gpa_color_tone",
+        "type": "text",
+        "instructions": "مثال: Vivid Green (سبز زنده)، Royal Blue (آبی سلطنتی) یا Pigeon Blood"
+      },
+      {
+        "key": "field_gpa_mine_origin",
+        "label": "منشأ معدن / منطقه استخراج (Mine Origin)",
+        "name": "gpa_mine_origin",
+        "type": "text",
+        "instructions": "مثال: کرمان (ایران)، نیشابور، کلمبیا، بدخشان، قائنات"
+      },
+      {
+        "key": "field_gpa_treatment_status",
+        "label": "وضعیت بهسازی (Treatment Status)",
+        "name": "gpa_treatment_status",
+        "type": "select",
+        "choices": {
+          "unheated": "کاملاً طبیعی و بدون بهسازی (No Heat / Untreated)",
+          "minor_oil": "بهسازی جزئی استاندارد (Minor Cedarwood Oil)",
+          "heated": "حرارت‌دیده استاندارد (Standard Heat)",
+          "organic": "خالص و ارگانیک با گواهی آزمایشگاهی"
+        },
+        "default_value": "unheated"
+      },
+      {
+        "key": "field_gpa_lab_authority",
+        "label": "مرجع صادرکننده گواهی گوهرشناسی (Lab Authority)",
+        "name": "gpa_lab_authority",
+        "type": "select",
+        "choices": {
+          "GIA": "GIA — Gemological Institute of America",
+          "IGI": "IGI — International Gemological Institute",
+          "GRS": "GRS — GemResearch Swisslab",
+          "SSEF": "SSEF — Swiss Gemmological Institute",
+          "IR-LAB": "آزمایشگاه معتبر گوهرشناسی ایران (Iranian Gem Lab)",
+          "ISO-LAB": "گواهی استاندارد و آنالیز بین‌المللی (ISO / COA)"
+        },
+        "default_value": "GIA"
+      },
+      {
+        "key": "field_gpa_report_number",
+        "label": "شماره گزارش آزمایشگاهی (Certificate Number)",
+        "name": "gpa_report_number",
+        "type": "text",
+        "instructions": "مثال: GIA-648291042 یا IRG-1404-882"
+      },
+      {
+        "key": "field_gpa_supply_channel",
+        "label": "مسیر اصلی تأمین (Primary Supply Channel)",
+        "name": "gpa_supply_channel",
+        "type": "select",
+        "choices": {
+          "direct": "عرضه مستقیم از خزانه گوهران پارس (Direct Vault Supply)",
+          "partner_supplier": "تأمین از شبکه معادن و همکاران منتخب (Verified Partner)",
+          "hybrid": "تأمین ترکیبی مستقیم و سفارشی (Hybrid Supply)"
+        },
+        "default_value": "direct"
+      },
+      {
+        "key": "field_gpa_minimum_order",
+        "label": "حداقل مقدار سفارش (Minimum Order Quantity)",
+        "name": "gpa_minimum_order",
+        "type": "text",
+        "default_value": "۱ قطعه / بسته شناسنامه‌دار"
+      }
+    ],
+    "location": [
+      [
+        {
+          "param": "post_type",
+          "operator": "==",
+          "value": "product"
+        }
+      ],
+      [
+        {
+          "param": "post_type",
+          "operator": "==",
+          "value": "tsi_product"
+        }
+      ]
+    ],
+    "show_in_rest": true
+  }
+]

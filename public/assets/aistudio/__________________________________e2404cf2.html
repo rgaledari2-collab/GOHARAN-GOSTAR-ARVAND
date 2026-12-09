@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>مهر روی دفتر — نمونه‌ی هیرو سه‌بعدی</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;500;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#F1EADB;--ink:#2A2019;--accent:#A9792B;--muted:#76675A;--paper:#E6DAC1;--cover:#4B3424;--stamp:#4A2A19;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1D1711;--ink:#F0E6D3;--accent:#D5A44E;--muted:#B2A18B;--paper:#38291C;--cover:#6A4A33;--stamp:#E2B96E}}
+:root[data-theme="dark"]{--bg:#1D1711;--ink:#F0E6D3;--accent:#D5A44E;--muted:#B2A18B;--paper:#38291C;--cover:#6A4A33;--stamp:#E2B96E}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:'Vazirmatn',Tahoma,sans-serif;line-height:1.9}
+#gl{position:fixed;inset:0;width:100%;height:100%;display:block;z-index:0}
+.paper{position:fixed;inset:0;z-index:1;pointer-events:none;opacity:.07;background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='2'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>")}
+.vig{position:fixed;inset:0;z-index:1;pointer-events:none;background:radial-gradient(ellipse at 50% 45%,transparent 55%,color-mix(in srgb,var(--ink) 14%,transparent))}
+header{position:fixed;top:0;inset-inline:0;z-index:5;display:flex;justify-content:space-between;align-items:center;padding:calc(env(safe-area-inset-top,0px) + 14px) 5vw 14px}
+.logo{border:1.5px dashed var(--muted);color:var(--muted);padding:.2em 1.1em;font-size:1.1rem;border-radius:6px}
+.cta{font:inherit;font-weight:500;font-size:1.15rem;color:var(--bg);background:var(--ink);border:0;padding:.55em 1.5em;border-radius:99px;cursor:pointer;text-decoration:none;display:inline-block}
+.cta:hover{background:var(--accent)}
+.cta:focus-visible,a:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+main{position:relative;z-index:2;pointer-events:none}
+main a{pointer-events:auto}
+section{min-height:100vh;display:flex;align-items:center;padding:0 7vw}
+.hero{align-items:flex-end;padding-bottom:9vh}
+h1{margin:0;font-weight:800;font-size:clamp(2.6rem,7vw,6rem);line-height:1.25;max-width:13ch;text-shadow:0 0 22px var(--bg),0 0 8px var(--bg)}
+.hero p{font-size:clamp(1.25rem,2.2vw,1.8rem);font-weight:300;max-width:30ch;margin:.8em 0 0;color:var(--muted);text-shadow:0 0 14px var(--bg)}
+.cue{margin-top:1.8em;font-size:1.15rem;font-weight:500;text-shadow:0 0 14px var(--bg)}
+.beat:nth-of-type(even){justify-content:flex-end}
+.beat div{max-width:28ch;text-shadow:0 0 18px var(--bg),0 0 6px var(--bg)}
+.beat h2{margin:0;font-weight:800;font-size:clamp(2.2rem,5vw,4.2rem);line-height:1.3}
+.beat p{margin:.4em 0 0;font-size:clamp(1.2rem,2vw,1.6rem);color:var(--muted)}
+.end{justify-content:center;text-align:center;flex-direction:column;gap:1.4rem}
+.end h2{margin:0;font-weight:800;font-size:clamp(2.2rem,5vw,4.2rem);max-width:16ch;text-shadow:0 0 18px var(--bg)}
+.nogl #gl{display:none}
+.nogl{background:radial-gradient(circle at 50% 30%,var(--bg),color-mix(in srgb,var(--accent) 18%,var(--bg)))}
+</style>
+</head>
+<body>
+<canvas id="gl" aria-hidden="true"></canvas>
+<div class="paper"></div><div class="vig"></div>
+<header><div class="logo">[لوگوی شرکت]</div><a class="cta" href="#inquiry">درخواست استعلام</a></header>
+<main>
+  <section class="hero">
+    <div>
+      <h1>هر معامله، اول در دفتر اعتماد ثبت می‌شود.</h1>
+      <p>بازرگانی [نام شرکت]؛ ثبت‌شده، شفاف، قابل‌پیگیری.</p>
+      <div class="cue">مهر را با ماوس حرکت دهید و با یک کلیک ثبت کنید.</div>
+    </div>
+  </section>
+  <section class="beat"><div><h2>کالا</h2><p>[فهرست و مشخصات کالا — از فرم کارفرما]</p></div></section>
+  <section class="beat"><div><h2>مسیر</h2><p>[مبدأ، حمل و مقصد — از فرم کارفرما]</p></div></section>
+  <section class="beat"><div><h2>تعهد</h2><p>[گواهی‌ها و مجوزها — از فرم کارفرما]</p></div></section>
+  <section class="end" id="inquiry">
+    <h2>هر همکاری، با یک ثبت شروع می‌شود.</h2>
+    <a class="cta" href="#inquiry">درخواست نمونه یا استعلام قیمت</a>
+  </section>
+</main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+(function(){
+var root=document.documentElement;
+if(!window.THREE){document.body.classList.add('nogl');return;}
+var reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+var cv=document.getElementById('gl'),renderer;
+try{renderer=new THREE.WebGLRenderer({canvas:cv,antialias:true});}catch(e){document.body.classList.add('nogl');return;}
+renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.5));
+renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFShadowMap;
+var scene=new THREE.Scene(),camera=new THREE.PerspectiveCamera(38,1,.1,260);
+var sun=new THREE.DirectionalLight(0xffffff,1);sun.position.set(-12,24,9);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);
+var sc=sun.shadow.camera;sc.left=-16;sc.right=16;sc.top=16;sc.bottom=-16;sc.near=1;sc.far=70;sun.shadow.bias=-.0005;
+scene.add(sun,new THREE.AmbientLight(0xffffff,.4));
+function css(n){return getComputedStyle(root).getPropertyValue(n).trim();}
+function mk(w,h){var c=document.createElement('canvas');c.width=w;c.height=h;return c;}
+/* ground, ledger */
+var ground=new THREE.Mesh(new THREE.PlaneGeometry(260,260),new THREE.ShadowMaterial({opacity:.55}));
+ground.rotation.x=-Math.PI/2;ground.receiveShadow=true;scene.add(ground);
+var cover=new THREE.Mesh(new THREE.BoxGeometry(17.6,.5,12),new THREE.MeshStandardMaterial({roughness:.8}));
+cover.position.y=.25;cover.castShadow=cover.receiveShadow=true;scene.add(cover);
+var pc=mk(512,704),px=pc.getContext('2d'),pageTex=new THREE.CanvasTexture(pc),pageTexL=pageTex.clone();
+pageTex.anisotropy=pageTexL.anisotropy=renderer.capabilities.getMaxAnisotropy();
+pageTexL.wrapS=THREE.RepeatWrapping;pageTexL.repeat.x=-1;pageTexL.offset.x=1;
+var edgeMat=new THREE.MeshStandardMaterial({roughness:1}),topR=new THREE.MeshStandardMaterial({map:pageTex,roughness:1}),topL=new THREE.MeshStandardMaterial({map:pageTexL,roughness:1});
+[-1,1].forEach(function(s){
+  var tp=s>0?topR:topL,m=new THREE.Mesh(new THREE.BoxGeometry(8,.3,11),[edgeMat,edgeMat,tp,edgeMat,edgeMat,edgeMat]);
+  m.position.set(s*4.05,.65,0);m.rotation.z=s*.05;m.castShadow=m.receiveShadow=true;scene.add(m);
+});
+function surf(x){var s=x>0?1:-1;return .8+s*.05*(x-s*4.05);}
+function drawPage(){
+  var i,gg=px.createLinearGradient(0,0,170,0);
+  px.fillStyle=css('--paper');px.fillRect(0,0,512,704);
+  for(i=0;i<1400;i++){px.fillStyle='rgba(0,0,0,'+Math.random()*.06+')';px.fillRect(Math.random()*512,Math.random()*704,1.5,1.5);}
+  gg.addColorStop(0,'rgba(0,0,0,.38)');gg.addColorStop(1,'rgba(0,0,0,0)');px.fillStyle=gg;px.fillRect(0,0,170,704);
+  px.strokeStyle=css('--muted');px.globalAlpha=.3;px.lineWidth=2;
+  for(var y=96;y<690;y+=32){px.beginPath();px.moveTo(24,y);px.lineTo(488,y);px.stroke();}
+  [72,418,426].forEach(function(x){px.beginPath();px.moveTo(x,40);px.lineTo(x,690);px.stroke();});
+  px.beginPath();px.moveTo(24,64);px.lineTo(488,64);px.stroke();
+  px.globalAlpha=1;pageTex.needsUpdate=true;pageTexL.needsUpdate=true;
+}
+/* seal */
+var ec=mk(512,256),ex=ec.getContext('2d'),eg=ex.createLinearGradient(0,0,0,256);
+eg.addColorStop(0,'#fff6e4');eg.addColorStop(.5,'#c9b393');eg.addColorStop(1,'#4a3a2a');ex.fillStyle=eg;ex.fillRect(0,0,512,256);
+ex.fillStyle='#fff';ex.fillRect(60,40,90,70);ex.fillRect(300,30,120,60);
+var envTex=new THREE.CanvasTexture(ec);envTex.mapping=THREE.EquirectangularReflectionMapping;
+var envMap=new THREE.PMREMGenerator(renderer).fromEquirectangular(envTex).texture;
+var sealMat=new THREE.MeshStandardMaterial({metalness:.9,roughness:.28,envMap:envMap}),seal=new THREE.Group();
+var base=new THREE.Mesh(new THREE.CylinderGeometry(1.35,1.45,.3,48),sealMat);base.position.y=.15;
+var hp=[[.95,.3],[.95,.55],[.5,1],[.4,1.5],[.55,2],[.8,2.4],[.78,2.7],[.4,3],[0,3.1]].map(function(a){return new THREE.Vector2(a[0],a[1]);});
+var handle=new THREE.Mesh(new THREE.LatheGeometry(hp,40),sealMat);
+base.castShadow=handle.castShadow=true;seal.add(base,handle);scene.add(seal);
+var tin=new THREE.Mesh(new THREE.CylinderGeometry(1.25,1.25,.55,40),sealMat),ink=new THREE.Mesh(new THREE.CylinderGeometry(1.05,1.05,.04,40),new THREE.MeshStandardMaterial({color:'#1a120c',roughness:.9}));
+tin.position.set(11.4,.275,3.4);ink.position.set(11.4,.56,3.4);tin.castShadow=true;ink.receiveShadow=true;scene.add(tin,ink);
+/* ink imprint */
+var sk=mk(512,512),sx=sk.getContext('2d'),stampTex=new THREE.CanvasTexture(sk);
+function drawStamp(){
+  var c=css('--stamp'),i;sx.globalCompositeOperation='source-over';sx.clearRect(0,0,512,512);
+  sx.strokeStyle=c;sx.fillStyle=c;sx.lineWidth=16;sx.beginPath();sx.arc(256,256,236,0,7);sx.stroke();
+  sx.lineWidth=5;sx.beginPath();sx.arc(256,256,206,0,7);sx.stroke();
+  sx.textAlign='center';sx.direction='rtl';
+  sx.font='800 62px Vazirmatn,Tahoma,sans-serif';sx.fillText('[نام شرکت]',256,250);
+  sx.font='500 44px Vazirmatn,Tahoma,sans-serif';sx.fillText('ثبت شد',256,318);
+  sx.globalCompositeOperation='destination-out';
+  for(i=0;i<650;i++){sx.fillStyle='rgba(0,0,0,'+Math.random()*.9+')';sx.beginPath();sx.arc(Math.random()*512,Math.random()*512,Math.random()*3.2+.4,0,7);sx.fill();}
+  for(i=0;i<5;i++){var gx=Math.random()*512,gy=Math.random()*512,g=sx.createRadialGradient(gx,gy,0,gx,gy,70);g.addColorStop(0,'rgba(0,0,0,.45)');g.addColorStop(1,'rgba(0,0,0,0)');sx.fillStyle=g;sx.fillRect(gx-70,gy-70,140,140);}
+  stampTex.needsUpdate=true;
+}
+function theme(){
+  var bg=css('--bg');scene.background=new THREE.Color(bg);scene.fog=new THREE.Fog(bg,70,150);
+  ground.material.color.set(css('--ink'));cover.material.color.set(css('--cover'));
+  edgeMat.color.set(css('--paper'));topR.color.set('#ffffff');topL.color.set('#ffffff');sealMat.color.set(css('--accent'));
+  drawPage();drawStamp();
+}
+theme();
+if(document.fonts&&document.fonts.load){document.fonts.load('800 62px Vazirmatn').then(drawStamp).catch(function(){});}
+var mq=matchMedia('(prefers-color-scheme: dark)');if(mq.addEventListener)mq.addEventListener('change',theme);
+/* camera */
+var ov=new THREE.Vector3(),cl=new THREE.Vector3(),k=1;
+function resize(){
+  var w=innerWidth,h=innerHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();
+  k=Math.max(1,1.35/camera.aspect);ov.set(0,17,17).multiplyScalar(k);cl.set(0,8.5,10.5).multiplyScalar(k);
+}
+addEventListener('resize',resize);resize();
+/* interaction */
+var ptr={x:.3,y:-.1},moved=false,tx=-3.6,tz=.4,st=null,auto=null,imprints=[];
+var rc=new THREE.Raycaster(),plane=new THREE.Plane(new THREE.Vector3(0,1,0),-.8),hit=new THREE.Vector3();
+function setPtr(e){ptr.x=e.clientX/innerWidth*2-1;ptr.y=-(e.clientY/innerHeight*2-1);moved=true;}
+addEventListener('pointermove',setPtr);
+function startStamp(){if(st)return;st={t0:performance.now(),x:seal.position.x,z:seal.position.z,done:false};}
+addEventListener('click',function(e){
+  if(e.target.closest&&e.target.closest('a,button'))return;
+  setPtr(e);setTimeout(startStamp,reduce?0:140);
+});
+function stampAt(x,z){auto={x:x,z:z,until:performance.now()+560};setTimeout(startStamp,reduce?0:460);}
+if(!reduce)setTimeout(function(){stampAt(-3.6,.4);},1300);
+var spots=[[-3.5,-1.6],[3.6,1.4],[-3.2,2.2]];
+if(window.IntersectionObserver){
+  var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){var sp=spots[+e.target.dataset.i];stampAt(sp[0],sp[1]);io.unobserve(e.target);}});},{threshold:.6});
+  document.querySelectorAll('.beat').forEach(function(b,i){b.dataset.i=i;io.observe(b);});
+}
+function spawn(x,z){
+  var s=x>0?1:-1,g=new THREE.Group();g.position.set(x,surf(x)+.012,z);g.rotation.z=s*.05;
+  var sp=new THREE.Group();sp.rotation.y=(Math.random()-.5)*.7;g.add(sp);
+  var m=new THREE.Mesh(new THREE.PlaneGeometry(2.7,2.7),new THREE.MeshBasicMaterial({map:stampTex,transparent:true,opacity:0,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2}));
+  m.rotation.x=-Math.PI/2;sp.add(m);scene.add(g);imprints.push({g:g,m:m,t:performance.now()});
+  if(imprints.length>14){var o=imprints.shift();scene.remove(o.g);o.m.material.dispose();o.m.geometry.dispose();}
+}
+function sm(a,b,x){x=Math.min(1,Math.max(0,(x-a)/(b-a)));return x*x*(3-2*x);}
+function clamp(v,a,b){return Math.min(b,Math.max(a,v));}
+var cur=0,pos=new THREE.Vector3();
+seal.position.set(tx,3.2,tz);
+function frame(now){
+  requestAnimationFrame(frame);
+  var mx=Math.max(1,root.scrollHeight-innerHeight),p=clamp(scrollY/mx,0,1);
+  cur+=(p-cur)*(reduce?1:.08);
+  pos.lerpVectors(ov,cl,sm(0,1,cur));
+  if(!reduce){pos.x+=ptr.x*1.1+Math.sin(now/4200)*.5;pos.y+=ptr.y*.6;}
+  camera.position.copy(pos);camera.lookAt(0,.4,0);
+  if(auto&&now<auto.until){tx=auto.x;tz=auto.z;}else if(moved){
+    rc.setFromCamera(new THREE.Vector2(ptr.x,ptr.y),camera);
+    if(rc.ray.intersectPlane(plane,hit)){tx=clamp(hit.x,-8,8);tz=clamp(hit.z,-5,5);if(Math.abs(tx)<1.6)tx=tx<0?-1.6:1.6;}
+  }
+  var f=reduce?1:.2,ox=seal.position.x,oz=seal.position.z;
+  var hover=3.2+(reduce?0:Math.sin(now/900)*.1),y=hover;
+  if(st){
+    seal.position.x=st.x;seal.position.z=st.z;
+    var cy=surf(st.x)+.01,el=Math.max(0,performance.now()-st.t0);
+    if(el<130){y=hover+(cy-hover)*Math.pow(el/130,2);}
+    else if(el<230){y=cy;if(!st.done){spawn(st.x,st.z);st.done=true;}}
+    else if(el<700){var u=(el-230)/470;y=cy+(hover-cy)*(1-Math.pow(1-u,3));}
+    else st=null;
+    seal.rotation.set(0,0,0);seal.scale.y=(el>=130&&el<330)?.94:1;
+  }else{
+    seal.scale.y=1;seal.position.x+=(tx-ox)*f;seal.position.z+=(tz-oz)*f;
+    seal.rotation.z=clamp((tx-seal.position.x)*.25,-.15,.15);seal.rotation.x=clamp((seal.position.z-tz)*.25,-.15,.15);
+  }
+  seal.position.y=y;
+  imprints.forEach(function(o){var u=Math.min(1,(now-o.t)/220);o.m.material.opacity=.92*Math.max(0,u);o.m.scale.setScalar(1.08-.08*Math.max(0,u));});
+  renderer.render(scene,camera);
+}
+requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>

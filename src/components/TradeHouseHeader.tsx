@@ -1,0 +1,1243 @@
+import React, { useState, useMemo, useRef, useEffect } from 'react';
+import {
+  CategoryItem,
+  ProductItem,
+  BrandItem,
+  SupplierItem,
+  ServiceItem,
+  KnowledgeArticle,
+  normalizePersianSearch,
+} from '../data/tradeHouseData';
+import {
+  SiteConfig,
+  DEFAULT_SITE_CONFIG,
+  DEFAULT_NAVIGATION_MENU,
+  SiteLanguage,
+  NavMenuItemConfig,
+  NavSubItemConfig,
+  NavLeafItemConfig,
+} from '../config/siteConfig';
+import { useTrendingSearches } from '../hooks/useTrendingSearches';
+import {
+  Search,
+  ChevronDown,
+  ChevronLeft,
+  ChevronRight,
+  Menu,
+  X,
+  Globe,
+  Lock,
+  TrendingUp,
+} from 'lucide-react';
+
+export type TradeHouseRoute =
+  | { page: 'home' }
+  | { page: 'products'; categorySlug?: string; searchQuery?: string; featuredOnly?: boolean }
+  | { page: 'category-landing'; slug: string }
+  | { page: 'product-detail'; slug: string }
+  | { page: 'industries'; slug?: string }
+  | { page: 'services'; slug?: string }
+  | { page: 'brands'; slug?: string }
+  | { page: 'suppliers'; slug?: string }
+  | { page: 'about'; subtab?: 'company' | 'capabilities' | 'certificates' | 'map' }
+  | { page: 'knowledge'; slug?: string }
+  | { page: 'downloads' }
+  | { page: 'inquiry'; initialType?: string; preselectedProductId?: string }
+  | { page: 'inquiry-list' }
+  | { page: 'contact' }
+  | { page: 'search'; query: string }
+  | { page: 'admin' };
+
+interface TradeHouseHeaderProps {
+  currentRoute: TradeHouseRoute;
+  onNavigate: (route: TradeHouseRoute) => void;
+  siteConfig?: SiteConfig;
+  language?: SiteLanguage;
+  onLanguageChange?: (lang: SiteLanguage) => void;
+  categories: CategoryItem[];
+  products: ProductItem[];
+  brands: BrandItem[];
+  suppliers: SupplierItem[];
+  services: ServiceItem[];
+  articles: KnowledgeArticle[];
+  inquiryListCount: number;
+  compareListCount: number;
+  onOpenInquiryDrawer: () => void;
+  onOpenCompareModal: () => void;
+  depthMode3D?: boolean;
+  onToggleDepthMode3D?: () => void;
+  homePresentationMode?: 'staged-pages' | 'single-page-deck';
+  onChangeHomePresentationMode?: (mode: 'staged-pages' | 'single-page-deck') => void;
+  onJumpToVaultSection?: () => void;
+}
+
+/**
+ * نشان وکتور شفاف GPA دقیقاً مطابق هدر لوکس مرجع (بدون کادر سفید)
+ */
+export const GpaHeaderEmblem: React.FC<{ className?: string }> = ({ className = 'h-9 sm:h-11 w-auto' }) => (
+  <svg
+    viewBox="0 0 144 78"
+    width="144"
+    height="78"
+    fill="none"
+    xmlns="http://www.w3.org/2000/svg"
+    direction="ltr"
+    style={{ direction: 'ltr', unicodeBidi: 'isolate' }}
+    aria-hidden="true"
+    className={className}
+  >
+    <defs>
+      <linearGradient id="gpa-hdr-gold" x1="14" y1="12" x2="130" y2="72" gradientUnits="userSpaceOnUse">
+        <stop offset="0%" stopColor="#F5DBA6" />
+        <stop offset="48%" stopColor="#DDB47B" />
+        <stop offset="100%" stopColor="#B8894A" />
+      </linearGradient>
+    </defs>
+    {/* حروف کلاسیک GPA کاملاً مرکزچین و ایمن در حالت RTL و LTR */}
+    <text
+      x="32"
+      y="43"
+      textAnchor="middle"
+      direction="ltr"
+      fill="#FFFFFF"
+      fontFamily="Georgia, 'Times New Roman', serif"
+      fontWeight="500"
+      fontSize="41"
+    >
+      G
+    </text>
+    <text
+      x="72"
+      y="42"
+      textAnchor="middle"
+      direction="ltr"
+      fill="url(#gpa-hdr-gold)"
+      fontFamily="Georgia, 'Times New Roman', serif"
+      fontWeight="500"
+      fontSize="41"
+    >
+      P
+    </text>
+    <text
+      x="110"
+      y="43"
+      textAnchor="middle"
+      direction="ltr"
+      fill="#FFFFFF"
+      fontFamily="Georgia, 'Times New Roman', serif"
+      fontWeight="500"
+      fontSize="41"
+    >
+      A
+    </text>
+    {/* قوس هلالی طلایی */}
+    <path
+      d="M14 59 C43 41, 101 41, 130 59 C100 47, 44 47, 14 59 Z"
+      fill="url(#gpa-hdr-gold)"
+    />
+    {/* الماس تراش‌خورده مرکز زیر قوس */}
+    <polygon
+      points="72,75 60,58 65,53 79,53 84,58"
+      fill="url(#gpa-hdr-gold)"
+      stroke="#08111C"
+      strokeWidth="1.2"
+    />
+    <polyline
+      points="60,58 84,58"
+      stroke="#08111C"
+      strokeWidth="1"
+    />
+    <polyline
+      points="65,53 68,58 72,75 76,58 79,53"
+      stroke="#08111C"
+      strokeWidth="0.9"
+      fill="none"
+    />
+  </svg>
+);
+
+export const TradeHouseHeader: React.FC<TradeHouseHeaderProps> = ({
+  currentRoute,
+  onNavigate,
+  siteConfig = DEFAULT_SITE_CONFIG,
+  language = 'fa',
+  onLanguageChange,
+  categories,
+  products,
+  brands,
+}) => {
+  const isEn = language === 'en';
+  const t = (fa: string, en: string) => (isEn ? en : fa);
+
+  const getNavLabel = (item: { labelFa: string; labelEn: string }) =>
+    isEn ? item.labelEn : item.labelFa;
+
+  // ۹ آیتم منوی اصلی شامل Catalogue و Fairs & News و Contact Us در پایان
+  const navItems = useMemo(
+    () =>
+      (siteConfig.navigationMenu && siteConfig.navigationMenu.length > 0
+        ? siteConfig.navigationMenu
+        : DEFAULT_NAVIGATION_MENU
+      )
+        .slice()
+        .sort((a, b) => a.order - b.order),
+    [siteConfig.navigationMenu]
+  );
+
+  // منوی باز شده در دسکتاپ: gemstones-jewelry | collections | discover-iran | null
+  const [openDropdownId, setOpenDropdownId] = useState<
+    'gemstones-jewelry' | 'collections' | 'discover-iran' | null
+  >(null);
+
+  // زیرشاخه فعال در مگامنوی Gemstones & Jewelry (پیش‌فرض: 1. Faceted gemstones)
+  const [activeGemSubId, setActiveGemSubId] = useState<string>('faceted-gemstones');
+
+  const [globalSearchOpen, setGlobalSearchOpen] = useState(false);
+  const [searchQuery, setSearchQuery] = useState('');
+  const [mobileDrawerOpen, setMobileDrawerOpen] = useState(false);
+  const [mobileExpandedMenuId, setMobileExpandedMenuId] = useState<string | null>(
+    'gemstones-jewelry'
+  );
+  const [mobileExpandedSubId, setMobileExpandedSubId] = useState<string | null>(
+    'faceted-gemstones'
+  );
+
+  const headerRef = useRef<HTMLElement>(null);
+
+  const seedPopularQueries = useMemo(
+    () => siteConfig.hero.popularSearches.map((item) => item.label),
+    [siteConfig.hero.popularSearches]
+  );
+  const { trendingSearches, trackSearchQuery } = useTrendingSearches(
+    seedPopularQueries,
+    language,
+    6
+  );
+
+  const gemstonesMenu = useMemo(
+    () => navItems.find((item) => item.id === 'gemstones-jewelry'),
+    [navItems]
+  );
+  const collectionsMenu = useMemo(
+    () => navItems.find((item) => item.id === 'collections'),
+    [navItems]
+  );
+  const discoverIranMenu = useMemo(
+    () => navItems.find((item) => item.id === 'discover-iran'),
+    [navItems]
+  );
+
+  const activeGemSub = useMemo(() => {
+    const children = gemstonesMenu?.children || [];
+    return children.find((sub) => sub.id === activeGemSubId) || children[0];
+  }, [gemstonesMenu, activeGemSubId]);
+
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setOpenDropdownId(null);
+        setGlobalSearchOpen(false);
+        setMobileDrawerOpen(false);
+      }
+    };
+    const handleClickOutside = (e: MouseEvent) => {
+      if (headerRef.current && !headerRef.current.contains(e.target as Node)) {
+        setOpenDropdownId(null);
+        setGlobalSearchOpen(false);
+      }
+    };
+    document.addEventListener('keydown', handleKeyDown);
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => {
+      document.removeEventListener('keydown', handleKeyDown);
+      document.removeEventListener('mousedown', handleClickOutside);
+    };
+  }, []);
+
+  // قفل اسکرول صفحه در زمان باز بودن دراور موبایل برای تجربه کاربری تمیز و استاندارد
+  useEffect(() => {
+    if (typeof document === 'undefined') return;
+    const prevOverflow = document.body.style.overflow;
+    if (mobileDrawerOpen) {
+      document.body.style.overflow = 'hidden';
+    } else {
+      document.body.style.overflow = prevOverflow || '';
+    }
+    return () => {
+      document.body.style.overflow = prevOverflow || '';
+    };
+  }, [mobileDrawerOpen]);
+
+  const liveSuggestions = useMemo(() => {
+    const q = normalizePersianSearch(searchQuery);
+    if (q.length < 2) return null;
+
+    const matchedProducts = products
+      .filter(
+        (p) =>
+          p.status === 'published' &&
+          normalizePersianSearch(
+            `${p.name} ${p.productCode} ${p.shortDescription} ${p.synonyms.join(' ')}`
+          ).includes(q)
+      )
+      .slice(0, 4);
+
+    const matchedCategories = categories
+      .filter((c) => normalizePersianSearch(`${c.name} ${c.latinLabel}`).includes(q))
+      .slice(0, 3);
+
+    const matchedBrands = brands
+      .filter((b) => b.isPublic && normalizePersianSearch(`${b.name} ${b.latinName}`).includes(q))
+      .slice(0, 3);
+
+    return {
+      products: matchedProducts,
+      categories: matchedCategories,
+      brands: matchedBrands,
+    };
+  }, [searchQuery, products, categories, brands]);
+
+  const handleNavigateAndClose = (route: TradeHouseRoute) => {
+    setOpenDropdownId(null);
+    setGlobalSearchOpen(false);
+    setMobileDrawerOpen(false);
+    onNavigate(route);
+  };
+
+  const handleNavMainClick = (item: NavMenuItemConfig) => {
+    if (
+      item.id === 'gemstones-jewelry' ||
+      item.id === 'collections' ||
+      item.id === 'discover-iran'
+    ) {
+      const dropdownId = item.id;
+      setOpenDropdownId((prev) => (prev === dropdownId ? null : dropdownId));
+      setGlobalSearchOpen(false);
+      return;
+    }
+
+    if (item.disabled) return;
+
+    switch (item.targetPage) {
+      case 'home':
+        handleNavigateAndClose({ page: 'home' });
+        break;
+      case 'about':
+        handleNavigateAndClose({ page: 'about' });
+        break;
+      case 'products':
+        handleNavigateAndClose({ page: 'products', searchQuery: '' });
+        break;
+      case 'services':
+        handleNavigateAndClose({ page: 'services' });
+        break;
+      case 'knowledge':
+        handleNavigateAndClose({ page: 'knowledge' });
+        break;
+      case 'downloads':
+        handleNavigateAndClose({ page: 'downloads' });
+        break;
+      case 'inquiry':
+        handleNavigateAndClose({ page: 'inquiry' });
+        break;
+      case 'contact':
+        handleNavigateAndClose({ page: 'contact' });
+        break;
+      default:
+        handleNavigateAndClose({ page: 'home' });
+    }
+  };
+
+  const handleSubItemClick = (sub: NavSubItemConfig) => {
+    if (sub.disabled) return;
+    if (sub.targetPage === 'services') {
+      handleNavigateAndClose({ page: 'services' });
+      return;
+    }
+    if (sub.targetPage === 'knowledge') {
+      handleNavigateAndClose({ page: 'knowledge' });
+      return;
+    }
+    if (sub.targetPage === 'about') {
+      handleNavigateAndClose({ page: 'about' });
+      return;
+    }
+    if (sub.targetPage === 'inquiry') {
+      handleNavigateAndClose({ page: 'inquiry' });
+      return;
+    }
+    if (sub.targetPage === 'contact') {
+      handleNavigateAndClose({ page: 'contact' });
+      return;
+    }
+    const queryText = isEn ? sub.labelEn : sub.labelFa;
+    trackSearchQuery(queryText, 'headerSearch');
+    handleNavigateAndClose({
+      page: 'products',
+      searchQuery: queryText,
+    });
+  };
+
+  const handleLeafItemClick = (leaf: NavLeafItemConfig, parentSub: NavSubItemConfig) => {
+    if (parentSub.targetPage === 'services') {
+      handleNavigateAndClose({ page: 'services' });
+      return;
+    }
+    const queryText = isEn ? leaf.labelEn : leaf.labelFa;
+    trackSearchQuery(queryText, 'headerSearch');
+    handleNavigateAndClose({
+      page: 'products',
+      searchQuery: queryText,
+    });
+  };
+
+  const handleGlobalSearchSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    const trimmed = searchQuery.trim();
+    if (!trimmed) return;
+    trackSearchQuery(trimmed, 'headerSearch');
+    handleNavigateAndClose({ page: 'products', searchQuery: trimmed });
+  };
+
+  const handleTrendingChipClick = (query: string) => {
+    setSearchQuery(query);
+    trackSearchQuery(query, 'trendingChip');
+    handleNavigateAndClose({ page: 'products', searchQuery: query });
+  };
+
+  const isMainItemActive = (item: NavMenuItemConfig): boolean => {
+    if (openDropdownId === item.id) return true;
+    if (item.id === 'home' && currentRoute.page === 'home') return true;
+    if (item.id === 'about-us' && currentRoute.page === 'about') return true;
+    if (item.id === 'catalogue' && currentRoute.page === 'downloads') return true;
+    if (item.id === 'fairs-news' && currentRoute.page === 'knowledge') return true;
+    if (
+      item.id === 'shop' &&
+      (currentRoute.page === 'products' ||
+        currentRoute.page === 'category-landing' ||
+        currentRoute.page === 'product-detail')
+    ) {
+      return true;
+    }
+    if (
+      item.id === 'contact-us' &&
+      (currentRoute.page === 'contact' || currentRoute.page === 'inquiry')
+    ) {
+      return true;
+    }
+    return false;
+  };
+
+  return (
+    <header
+      ref={headerRef}
+      className="sticky top-0 z-40 bg-[#08111C]/98 backdrop-blur-md text-white shadow-[0_10px_30px_rgba(4,9,18,0.28)]"
+    >
+      {/* ردیف اول: نوار سرمه‌ای سلطنتی با نشان و عنوان متمرکز در وسط (دقیقاً مطابق مرجع GPA UNIVERSE) */}
+      <div className="max-w-[1440px] mx-auto px-3 sm:px-8 h-[70px] sm:h-[74px] grid grid-cols-[1fr_auto_1fr] items-center gap-2">
+        {/* ستون اول: انتخابگر سه‌زبانه (فارسی | EN | FR) */}
+        <div className="flex items-center justify-start">
+          <div
+            role="group"
+            aria-label="انتخاب زبان سایت / Language Switcher"
+            className="hidden sm:inline-flex items-center gap-0.5 bg-white/[0.06] border border-white/15 rounded-full p-0.5 text-[11px]"
+          >
+            <button
+              type="button"
+              onClick={() => onLanguageChange?.('fa')}
+              className={`px-2.5 py-1 rounded-full transition-all cursor-pointer flex items-center gap-1 ${
+                language === 'fa'
+                  ? 'bg-[#DDB47B] text-[#08111C] font-bold shadow-xs'
+                  : 'text-slate-300 hover:text-white'
+              }`}
+            >
+              <Globe className="w-3 h-3" />
+              <span>فارسی</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => onLanguageChange?.('en')}
+              className={`px-2.5 py-1 rounded-full font-mono-index transition-all cursor-pointer ${
+                language === 'en'
+                  ? 'bg-[#DDB47B] text-[#08111C] font-bold shadow-xs'
+                  : 'text-slate-300 hover:text-white'
+              }`}
+            >
+              EN
+            </button>
+          </div>
+
+          {/* نسخه فشرده موبایل برای انتخاب زبان */}
+          <div className="sm:hidden flex items-center gap-1 bg-white/[0.06] border border-white/15 rounded-full p-0.5 text-[10px]">
+            {(['fa', 'en'] as SiteLanguage[]).map((langCode) => (
+              <button
+                key={langCode}
+                type="button"
+                onClick={() => onLanguageChange?.(langCode)}
+                className={`px-2 py-0.5 rounded-full font-bold transition-colors cursor-pointer ${
+                  language === langCode
+                    ? 'bg-[#DDB47B] text-[#08111C]'
+                    : 'text-slate-300'
+                }`}
+              >
+                {langCode === 'fa' ? 'فا' : 'EN'}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        {/* ستون میانی: لوگو و عبارت برند دقیقاً در مرکز (در انگلیسی: GPA UNIVERSE | در فارسی: گوهران پارس اروند) */}
+        <div className="flex items-center justify-center">
+          <button
+            type="button"
+            onClick={() => handleNavigateAndClose({ page: 'home' })}
+            className="inline-flex items-center justify-center gap-2.5 sm:gap-3.5 group cursor-pointer py-1"
+            aria-label={isEn ? 'GPA UNIVERSE Home' : 'صفحه اصلی گوهران پارس اروند'}
+          >
+            <GpaHeaderEmblem className="h-9 sm:h-11 w-auto shrink-0 transition-transform duration-300 group-hover:scale-[1.04] drop-shadow-[0_4px_14px_rgba(221,180,123,0.28)]" />
+            {isEn ? (
+              <span className="text-[17px] sm:text-[23px] font-extrabold tracking-[0.14em] text-white group-hover:text-[#F2DCBC] transition-colors uppercase leading-none whitespace-nowrap">
+                UNIVERSE
+              </span>
+            ) : (
+              <span className="text-sm sm:text-xl font-black tracking-tight text-white group-hover:text-[#F2DCBC] transition-colors leading-none whitespace-nowrap">
+                گوهران پارس اروند
+              </span>
+            )}
+          </button>
+        </div>
+
+        {/* ستون انتهایی: جست‌وجو و منوی موبایل */}
+        <div className="flex items-center justify-end gap-2 shrink-0">
+          <button
+            type="button"
+            onClick={() => {
+              setGlobalSearchOpen((prev) => !prev);
+              setOpenDropdownId(null);
+            }}
+            aria-label={t('جست‌وجو', 'Search')}
+            className={`w-9 h-9 sm:w-10 sm:h-10 rounded-full border flex items-center justify-center transition-colors cursor-pointer ${
+              globalSearchOpen
+                ? 'bg-[#DDB47B] text-[#08111C] border-[#DDB47B]'
+                : 'bg-white/[0.06] hover:bg-white/15 border-white/15 text-slate-200'
+            }`}
+          >
+            <Search className="w-4 h-4" />
+          </button>
+
+          <button
+            type="button"
+            onClick={() => {
+              setMobileDrawerOpen((prev) => !prev);
+              setOpenDropdownId(null);
+              setGlobalSearchOpen(false);
+            }}
+            aria-expanded={mobileDrawerOpen}
+            aria-controls="gpa-mobile-drawer"
+            aria-label={t('باز و بسته کردن منوی کشویی موبایل', 'Toggle Mobile Navigation Drawer')}
+            className={`xl:hidden w-9 h-9 sm:w-10 sm:h-10 rounded-full border flex items-center justify-center transition-all cursor-pointer ${
+              mobileDrawerOpen
+                ? 'bg-[#DDB47B] text-[#08111C] border-[#DDB47B] shadow-[0_0_16px_rgba(221,180,123,0.45)]'
+                : 'bg-white/10 hover:bg-white/18 border-white/20 text-white'
+            }`}
+          >
+            {mobileDrawerOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
+          </button>
+        </div>
+      </div>
+
+      {/* ردیف دوم (دسکتاپ): نوار ناوبری سفید شیری متمرکز (۹ گزینه شامل Catalogue و Fairs & News) */}
+      <div className="hidden xl:block bg-[#FAF9F6] border-t border-[#DDB47B]/40 border-b border-[#E8E5DF] text-[#08111C]">
+        <div className="max-w-[1440px] mx-auto px-6 h-[46px] flex items-center justify-center">
+          <nav
+            aria-label={t('منوی اصلی سایت', 'Main Navigation Menu')}
+            className="flex items-center justify-center gap-6 2xl:gap-8"
+          >
+            {navItems.map((item) => {
+              const hasChildren = Boolean(item.children && item.children.length > 0);
+              const active = isMainItemActive(item);
+              const label = getNavLabel(item);
+
+              return (
+                <button
+                  key={item.id}
+                  type="button"
+                  onClick={() => handleNavMainClick(item)}
+                  className={`relative h-[46px] px-1 flex items-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer transition-colors ${
+                    isEn
+                      ? 'text-[11.5px] tracking-[0.11em] uppercase'
+                      : 'text-[13px] tracking-normal'
+                  } ${
+                    item.disabled
+                      ? 'text-[#08111C]/50 hover:text-[#08111C]/75 font-medium'
+                      : active
+                        ? 'text-[#08111C] font-extrabold'
+                        : 'text-[#0E1E32]/85 hover:text-[#8E642A] font-semibold'
+                  }`}
+                >
+                  <span>{label}</span>
+
+                  {item.disabled && (
+                    <Lock className="w-3 h-3 text-[#8E642A]/75 shrink-0" />
+                  )}
+
+                  {hasChildren && (
+                    <ChevronDown
+                      className={`w-3.5 h-3.5 text-[#8E642A] transition-transform duration-200 ${
+                        openDropdownId === item.id ? 'rotate-180' : ''
+                      }`}
+                    />
+                  )}
+
+                  {active && !item.disabled && (
+                    <span className="absolute bottom-0 inset-x-0 h-[2.5px] bg-[#08111C] rounded-t-full" />
+                  )}
+                </button>
+              );
+            })}
+          </nav>
+        </div>
+      </div>
+
+      {/* ==================================================================== */}
+      {/* زیرمنوی ۱: 3. Gemstones & Jewelry ▼                                  */}
+      {/* ۸ زیرمجموعه اصلی + سطح سوم و چهارم (۲۸ Faceted، ۱۶ Cabochon، ۵ Rough، */}
+      {/* ۶ Jewelry، Pearl، Accessories، Gemological services [GIA/IGI/GRS/GPA]، Education) */}
+      {/* ==================================================================== */}
+      {openDropdownId === 'gemstones-jewelry' && gemstonesMenu && (
+        <div className="hidden xl:block bg-[#0C1826] border-t border-b border-white/15 shadow-2xl text-white">
+          <div className="max-w-[1440px] mx-auto px-8 py-6">
+            <div className="grid grid-cols-12 gap-8">
+              {/* ستون ۱ (۴ ستون): ۸ زیرمجموعه اصلی Gemstones & Jewelry */}
+              <div className="col-span-4 border-e border-white/10 pe-6 space-y-1.5">
+                {(gemstonesMenu.children || []).map((sub, idx) => {
+                  const isActive = activeGemSub?.id === sub.id;
+                  const ChevronIcon = isEn ? ChevronRight : ChevronLeft;
+
+                  return (
+                    <button
+                      key={sub.id}
+                      type="button"
+                      onMouseEnter={() => setActiveGemSubId(sub.id)}
+                      onClick={() => {
+                        setActiveGemSubId(sub.id);
+                        handleSubItemClick(sub);
+                      }}
+                      className={`w-full text-start px-4 py-2.5 rounded-xl transition-all flex items-center justify-between cursor-pointer ${
+                        isActive
+                          ? 'bg-[#DDB47B] text-[#08111C] font-bold shadow-md'
+                          : 'bg-white/4 text-slate-200 hover:bg-white/10'
+                      }`}
+                    >
+                      <div className="flex items-center gap-2.5 min-w-0">
+                        <span
+                          className={`font-mono-index text-xs font-bold tabular-nums shrink-0 ${
+                            isActive ? 'text-[#08111C]' : 'text-[#DDB47B]'
+                          }`}
+                        >
+                          {idx + 1}.
+                        </span>
+                        <span className="text-xs sm:text-sm font-bold truncate">
+                          {isEn ? sub.labelEn : sub.labelFa}
+                        </span>
+                      </div>
+                      {sub.items && sub.items.length > 0 && (
+                        <ChevronIcon className="w-4 h-4 shrink-0" />
+                      )}
+                    </button>
+                  );
+                })}
+              </div>
+
+              {/* ستون ۲ (۸ ستون): آیتم‌های سطح سوم و چهارم زیرمجموعه انتخاب‌شده */}
+              <div className="col-span-8 flex flex-col justify-center max-h-[68vh] overflow-y-auto gpa-scroll-dark pe-2">
+                {activeGemSub && activeGemSub.items && activeGemSub.items.length > 0 ? (
+                  activeGemSub.items.some((leaf) => leaf.children && leaf.children.length > 0) ? (
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                      {activeGemSub.items.map((group) => (
+                        <div
+                          key={group.id}
+                          className="rounded-2xl bg-white/5 border border-white/12 p-4 space-y-3"
+                        >
+                          <button
+                            type="button"
+                            onClick={() => handleLeafItemClick(group, activeGemSub)}
+                            className="w-full text-start text-sm font-black text-[#DDB47B] hover:text-white transition-colors flex items-center gap-2 cursor-pointer"
+                          >
+                            <span>—</span>
+                            <span>{isEn ? group.labelEn : group.labelFa}</span>
+                          </button>
+                          {group.children && group.children.length > 0 && (
+                            <div className="grid grid-cols-1 gap-2 ps-3 border-s border-[#DDB47B]/35">
+                              {group.children.map((child) => (
+                                <button
+                                  key={child.id}
+                                  type="button"
+                                  onClick={() => handleLeafItemClick(child, activeGemSub)}
+                                  className="text-start px-3.5 py-2 rounded-xl bg-white/6 hover:bg-[#DDB47B] text-xs font-bold text-white hover:text-[#08111C] border border-white/10 hover:border-[#DDB47B] transition-all cursor-pointer flex items-center gap-2"
+                                >
+                                  <span className="opacity-80">*</span>
+                                  <span>{isEn ? child.labelEn : child.labelFa}</span>
+                                </button>
+                              ))}
+                            </div>
+                          )}
+                        </div>
+                      ))}
+                    </div>
+                  ) : (
+                    <div className="space-y-3">
+                      <div className="flex items-center justify-between pb-2 border-b border-white/10">
+                        <span className="text-xs font-black text-[#DDB47B] uppercase tracking-wider">
+                          {isEn ? activeGemSub.labelEn : activeGemSub.labelFa}
+                        </span>
+                        <span className="font-mono-index text-[11px] text-slate-400">
+                          {activeGemSub.items.length} {isEn ? 'items' : 'زیرمجموعه'}
+                        </span>
+                      </div>
+                      <div
+                        className={`grid gap-2 ${
+                          activeGemSub.items.length > 12
+                            ? 'grid-cols-2 sm:grid-cols-3 lg:grid-cols-4'
+                            : activeGemSub.items.length > 2
+                              ? 'grid-cols-2 sm:grid-cols-3'
+                              : 'grid-cols-1 sm:grid-cols-2'
+                        }`}
+                      >
+                        {activeGemSub.items.map((leaf) => (
+                          <button
+                            key={leaf.id}
+                            type="button"
+                            onClick={() => handleLeafItemClick(leaf, activeGemSub)}
+                            className="text-start px-3 py-2 rounded-xl bg-white/5 hover:bg-white/12 border border-white/10 hover:border-[#DDB47B]/60 transition-all group cursor-pointer flex items-center gap-2"
+                          >
+                            <span className="text-[#DDB47B] text-xs shrink-0">•</span>
+                            <span className="text-xs font-bold text-white group-hover:text-[#DDB47B] transition-colors truncate">
+                              {isEn ? leaf.labelEn : leaf.labelFa}
+                            </span>
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+                  )
+                ) : (
+                  activeGemSub && (
+                    <div className="flex items-center">
+                      <button
+                        type="button"
+                        onClick={() => handleSubItemClick(activeGemSub)}
+                        className="text-start px-5 py-3.5 rounded-xl bg-white/5 hover:bg-white/12 border border-white/10 hover:border-[#DDB47B]/60 transition-all text-sm font-bold text-white hover:text-[#DDB47B] cursor-pointer"
+                      >
+                        • {isEn ? activeGemSub.labelEn : activeGemSub.labelFa}
+                      </button>
+                    </div>
+                  )
+                )}
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* ==================================================================== */}
+      {/* زیرمنوی ۲: 4. Collections ▼ (فقط ۷ آیتم تصویر ۲)                      */}
+      {/* ==================================================================== */}
+      {openDropdownId === 'collections' && collectionsMenu && (
+        <div className="hidden xl:block bg-[#0C1826] border-t border-b border-white/15 shadow-2xl text-white">
+          <div className="max-w-[1440px] mx-auto px-8 py-6">
+            <div className="grid grid-cols-4 gap-3.5">
+              {(collectionsMenu.children || []).map((col) => (
+                <button
+                  key={col.id}
+                  type="button"
+                  onClick={() => handleSubItemClick(col)}
+                  className="text-start px-4 py-3.5 rounded-xl bg-white/5 hover:bg-white/12 border border-white/10 hover:border-[#DDB47B]/60 transition-all group cursor-pointer flex items-center gap-2.5"
+                >
+                  <span className="text-[#DDB47B] text-sm">•</span>
+                  <span className="text-xs sm:text-sm font-bold text-white group-hover:text-[#DDB47B] transition-colors">
+                    {isEn ? col.labelEn : col.labelFa}
+                  </span>
+                </button>
+              ))}
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* ==================================================================== */}
+      {/* زیرمنوی ۳: 5. Discover Iran (فقط ۷ آیتم تصویر ۵ — فعلاً غیرفعال)       */}
+      {/* ==================================================================== */}
+      {openDropdownId === 'discover-iran' && discoverIranMenu && (
+        <div className="hidden xl:block bg-[#0C1826] border-t border-b border-white/15 shadow-2xl text-white">
+          <div className="max-w-[1440px] mx-auto px-8 py-6">
+            <div className="grid grid-cols-4 gap-3.5">
+              {(discoverIranMenu.children || []).map((disc) => (
+                <div
+                  key={disc.id}
+                  aria-disabled="true"
+                  className="text-start px-4 py-3.5 rounded-xl bg-white/3 border border-white/10 opacity-65 cursor-not-allowed flex items-center justify-between gap-2 select-none"
+                >
+                  <div className="flex items-center gap-2.5 min-w-0">
+                    <span className="text-[#DDB47B]/75 text-sm">•</span>
+                    <span className="text-xs sm:text-sm font-bold text-white truncate">
+                      {isEn ? disc.labelEn : disc.labelFa}
+                    </span>
+                  </div>
+                  <Lock className="w-3.5 h-3.5 text-[#DDB47B]/75 shrink-0" />
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* پنل جست‌وجوی سراسری به همراه Trending Searches متصل به هوک useTrendingSearches */}
+      {globalSearchOpen && (
+        <div className="bg-[#0C1826] border-t border-b border-white/15 shadow-2xl text-white">
+          <div className="max-w-[1100px] mx-auto px-4 sm:px-8 py-6 space-y-4">
+            <form onSubmit={handleGlobalSearchSubmit} className="flex gap-2">
+              <input
+                type="text"
+                autoFocus
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                placeholder={
+                  isEn
+                    ? 'Search gemstones, jewelry, collections, or product code...'
+                    : 'جست‌وجوی گوهرسنگ، جواهرات، کلکسیون‌ها، برند یا کد محصول...'
+                }
+                className="flex-1 bg-[#08111C] border border-white/20 focus:border-[#DDB47B] rounded-full px-5 py-3 text-sm text-white outline-none"
+              />
+              <button
+                type="submit"
+                className="btn-gold-gradient px-7 py-3 rounded-full text-xs sm:text-sm font-bold cursor-pointer"
+              >
+                {isEn ? 'Search' : 'جستجو'}
+              </button>
+            </form>
+
+            {/* نمایش Trending Searches در نوار جست‌وجو */}
+            <div className="flex flex-wrap items-center gap-2 text-xs">
+              <span className="flex items-center gap-1.5 text-[#DDB47B] font-bold">
+                <TrendingUp className="w-3.5 h-3.5" />
+                <span>{isEn ? 'Trending Searches:' : 'جست‌وجوهای پرطرفدار:'}</span>
+              </span>
+              {trendingSearches.map((item) => (
+                <button
+                  key={item.normalizedQuery}
+                  type="button"
+                  onClick={() => handleTrendingChipClick(item.query)}
+                  className="px-3 py-1 rounded-full bg-white/6 hover:bg-[#DDB47B] text-slate-200 hover:text-[#08111C] border border-white/15 hover:border-[#DDB47B] transition-all cursor-pointer flex items-center gap-1.5"
+                >
+                  <span>{item.query}</span>
+                  {item.count > 1 && (
+                    <span className="font-mono-index text-[10px] opacity-75">
+                      ({item.count})
+                    </span>
+                  )}
+                </button>
+              ))}
+            </div>
+
+            {liveSuggestions && (
+              <div className="pt-4 border-t border-white/10 grid grid-cols-1 md:grid-cols-3 gap-6 text-xs">
+                <div className="space-y-2">
+                  <div className="text-[#DDB47B] font-bold">
+                    {isEn ? 'Products' : 'محصولات'}
+                  </div>
+                  {liveSuggestions.products.map((p) => (
+                    <button
+                      key={p.id}
+                      type="button"
+                      onClick={() =>
+                        handleNavigateAndClose({ page: 'product-detail', slug: p.slug })
+                      }
+                      className="w-full text-start p-2.5 rounded-lg bg-white/5 hover:bg-white/10 flex items-center justify-between cursor-pointer"
+                    >
+                      <span>{p.name}</span>
+                      <span className="font-mono-index text-[#DDB47B]">{p.productCode}</span>
+                    </button>
+                  ))}
+                </div>
+                <div className="space-y-2">
+                  <div className="text-[#DDB47B] font-bold">
+                    {isEn ? 'Categories' : 'دسته‌بندی‌ها'}
+                  </div>
+                  {liveSuggestions.categories.map((c) => (
+                    <button
+                      key={c.id}
+                      type="button"
+                      onClick={() =>
+                        handleNavigateAndClose({ page: 'category-landing', slug: c.slug })
+                      }
+                      className="w-full text-start p-2.5 rounded-lg bg-white/5 hover:bg-white/10 block cursor-pointer"
+                    >
+                      {c.name}
+                    </button>
+                  ))}
+                </div>
+                <div className="space-y-2">
+                  <div className="text-[#DDB47B] font-bold">
+                    {isEn ? 'Brands' : 'برندها'}
+                  </div>
+                  {liveSuggestions.brands.map((b) => (
+                    <button
+                      key={b.id}
+                      type="button"
+                      onClick={() => handleNavigateAndClose({ page: 'brands', slug: b.slug })}
+                      className="w-full text-start p-2.5 rounded-lg bg-white/5 hover:bg-white/10 block cursor-pointer"
+                    >
+                      {b.name}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
+          </div>
+        </div>
+      )}
+
+      {/* ==================================================================== */}
+      {/* دراور بهینه‌سازی‌شده موبایل (Mobile-Optimized Slide-Over Drawer Menu) */}
+      {/* آینه کامل معماری ۷ بخشی سایت با رعایت محدودیت‌های خواسته شده          */}
+      {/* ==================================================================== */}
+      <div
+        id="gpa-mobile-drawer"
+        aria-hidden={!mobileDrawerOpen}
+        className={`xl:hidden fixed inset-0 z-50 transition-all duration-300 ${
+          mobileDrawerOpen
+            ? 'opacity-100 pointer-events-auto visible'
+            : 'opacity-0 pointer-events-none invisible'
+        }`}
+      >
+        {/* لایه تاریک پس‌زمینه (Backdrop) با قابلیت بستن با لمس بیرون */}
+        <div
+          onClick={() => setMobileDrawerOpen(false)}
+          className={`absolute inset-0 bg-[#040911]/80 backdrop-blur-sm transition-opacity duration-300 ${
+            mobileDrawerOpen ? 'opacity-100' : 'opacity-0'
+          }`}
+        />
+
+        {/* پنل کشویی موبایل */}
+        <aside
+          aria-label={isEn ? 'Mobile Navigation Drawer' : 'منوی کشویی موبایل'}
+          className={`absolute top-0 bottom-0 end-0 w-[88vw] max-w-[390px] bg-gradient-to-b from-[#08111C] via-[#0B1726] to-[#08111C] text-white h-[100dvh] overflow-y-auto gpa-scroll-dark border-s border-[#DDB47B]/30 shadow-[0_0_50px_rgba(0,0,0,0.75)] flex flex-col justify-between transition-transform duration-300 ease-out ${
+            mobileDrawerOpen
+              ? 'translate-x-0'
+              : isEn
+                ? 'translate-x-full'
+                : '-translate-x-full'
+          }`}
+        >
+          <div className="p-5 space-y-4">
+            {/* ۱. هدر دراور موبایل */}
+            <div className="flex items-center justify-between pb-3.5 border-b border-white/10">
+              <button
+                type="button"
+                onClick={() => handleNavigateAndClose({ page: 'home' })}
+                className="flex items-center gap-2.5 text-start cursor-pointer"
+              >
+                <GpaHeaderEmblem className="h-9 w-auto shrink-0" />
+                <div>
+                  <div className="text-sm font-black text-white leading-tight tracking-wide">
+                    {isEn ? 'UNIVERSE' : 'گوهران پارس اروند'}
+                  </div>
+                  <div className="font-mono-index text-[10px] font-bold text-[#DDB47B] mt-0.5 uppercase tracking-wider">
+                    {isEn ? 'GPA UNIVERSE' : 'GPA UNIVERSE'}
+                  </div>
+                </div>
+              </button>
+              <button
+                type="button"
+                onClick={() => setMobileDrawerOpen(false)}
+                aria-label={t('بستن منو', 'Close Menu')}
+                className="w-9 h-9 rounded-full bg-white/10 hover:bg-[#DDB47B] text-white hover:text-[#08111C] flex items-center justify-center transition-colors cursor-pointer"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            {/* ۲. باکس جست‌وجوی سریع داخل دراور موبایل + چیپ‌های پرطرفدار */}
+            <form onSubmit={handleGlobalSearchSubmit} className="space-y-2">
+              <div className="flex items-center gap-1.5 bg-white/7 border border-white/15 focus-within:border-[#DDB47B] rounded-xl p-1.5 transition-colors">
+                <Search className="w-4 h-4 text-[#DDB47B] ms-2 shrink-0" />
+                <input
+                  type="text"
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  placeholder={
+                    isEn
+                      ? 'Search gemstones, jewelry, collections...'
+                      : 'جست‌وجوی گوهرسنگ، جواهرات، کلکسیون...'
+                  }
+                  className="flex-1 bg-transparent text-xs text-white placeholder:text-slate-400 py-1.5 px-1 outline-none min-w-0"
+                />
+                <button
+                  type="submit"
+                  className="btn-gold-gradient px-3.5 py-1.5 rounded-lg text-[11px] font-bold shrink-0 cursor-pointer"
+                >
+                  {isEn ? 'Go' : 'جستجو'}
+                </button>
+              </div>
+              {trendingSearches.length > 0 && (
+                <div className="flex items-center gap-1.5 overflow-x-auto pb-1 no-scrollbar">
+                  <TrendingUp className="w-3 h-3 text-[#DDB47B] shrink-0" />
+                  {trendingSearches.slice(0, 4).map((t) => (
+                    <button
+                      key={t.normalizedQuery}
+                      type="button"
+                      onClick={() => handleTrendingChipClick(t.query)}
+                      className="text-[10px] px-2.5 py-0.5 rounded-full bg-white/6 hover:bg-[#DDB47B] text-slate-300 hover:text-[#08111C] border border-white/10 whitespace-nowrap shrink-0 transition-colors cursor-pointer"
+                    >
+                      {t.query}
+                    </button>
+                  ))}
+                </div>
+              )}
+            </form>
+
+            {/* ۳. سوییچر دوزبانه (فارسی | EN) در دراور موبایل */}
+            <div className="space-y-2">
+              <div className="flex items-center justify-between bg-white/5 border border-white/10 rounded-xl p-2 text-xs">
+                <span className="text-slate-300 font-medium ps-1">
+                  {t('زبان سایت:', 'Language:')}
+                </span>
+                <div className="flex items-center gap-1">
+                  <button
+                    type="button"
+                    onClick={() => onLanguageChange?.('fa')}
+                    className={`px-2.5 py-1 rounded-lg font-bold transition-colors cursor-pointer ${
+                      language === 'fa'
+                        ? 'bg-[#DDB47B] text-[#08111C]'
+                        : 'bg-white/5 text-slate-300 hover:text-white'
+                    }`}
+                  >
+                    فارسی
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => onLanguageChange?.('en')}
+                    className={`px-2.5 py-1 rounded-lg font-mono-index font-bold transition-colors cursor-pointer ${
+                      language === 'en'
+                        ? 'bg-[#DDB47B] text-[#08111C]'
+                        : 'bg-white/5 text-slate-300 hover:text-white'
+                    }`}
+                  >
+                    EN
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            {/* ۴. لیست ۹ بخش منوی اصلی */}
+            <nav
+              aria-label={t('معماری منوی موبایل', 'Mobile Site Architecture')}
+              className="divide-y divide-white/10"
+            >
+              {navItems.map((item) => {
+                const hasChildren = Boolean(item.children && item.children.length > 0);
+                const isExpanded = mobileExpandedMenuId === item.id;
+                const active = isMainItemActive(item);
+                const label = getNavLabel(item);
+
+                if (!hasChildren) {
+                  return (
+                    <button
+                      key={item.id}
+                      type="button"
+                      onClick={() => handleNavMainClick(item)}
+                      className={`w-full py-3.5 px-2 text-start text-sm font-bold flex items-center justify-between rounded-lg transition-colors cursor-pointer ${
+                        active
+                          ? 'text-[#DDB47B] bg-[#DDB47B]/10'
+                          : 'text-white hover:text-[#DDB47B]'
+                      }`}
+                    >
+                      <span className="flex items-center gap-2">
+                        <span className="font-mono-index text-xs text-[#DDB47B] tabular-nums">
+                          {item.order}.
+                        </span>
+                        <span>{label}</span>
+                      </span>
+                      {isEn ? (
+                        <ChevronRight className="w-4 h-4 text-white/40" />
+                      ) : (
+                        <ChevronLeft className="w-4 h-4 text-white/40" />
+                      )}
+                    </button>
+                  );
+                }
+
+                return (
+                  <div key={item.id} className="py-1">
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setMobileExpandedMenuId((prev) =>
+                          prev === item.id ? null : item.id
+                        )
+                      }
+                      aria-expanded={isExpanded}
+                      className={`w-full py-3 px-2 rounded-lg flex items-center justify-between text-sm font-bold transition-colors cursor-pointer ${
+                        isExpanded ? 'text-[#DDB47B] bg-white/5' : 'text-white hover:text-[#DDB47B]'
+                      }`}
+                    >
+                      <div className="flex items-center gap-2">
+                        <span className="font-mono-index text-xs text-[#DDB47B] tabular-nums">
+                          {item.order}.
+                        </span>
+                        <span>{label}</span>
+                        {item.disabled && (
+                          <span className="inline-flex items-center gap-1 text-[10px] font-normal px-1.5 py-0.5 rounded bg-white/8 text-[#DDB47B]/85 border border-[#DDB47B]/30">
+                            <Lock className="w-2.5 h-2.5" />
+                            <span>{isEn ? 'Soon' : 'به‌زودی'}</span>
+                          </span>
+                        )}
+                      </div>
+                      <ChevronDown
+                        className={`w-4 h-4 text-[#DDB47B] transition-transform duration-200 ${
+                          isExpanded ? 'rotate-180' : ''
+                        }`}
+                      />
+                    </button>
+
+                    {isExpanded && item.children && (
+                      <div className="mt-1 mb-2 pb-2 ps-3 space-y-2 border-s-2 border-[#DDB47B]/35 ms-3">
+                        {item.children.map((sub, sIdx) => {
+                          const hasLeafs = Boolean(sub.items && sub.items.length > 0);
+                          const isSubExpanded = mobileExpandedSubId === sub.id;
+
+                          if (item.disabled || sub.disabled) {
+                            return (
+                              <div
+                                key={sub.id}
+                                aria-disabled="true"
+                                className="py-2 px-3 rounded-lg bg-white/3 border border-white/6 text-slate-400 text-xs flex items-center justify-between cursor-not-allowed select-none"
+                              >
+                                <span>
+                                  • {isEn ? sub.labelEn : sub.labelFa}
+                                </span>
+                                <Lock className="w-3 h-3 text-[#DDB47B]/65 shrink-0" />
+                              </div>
+                            );
+                          }
+
+                          if (!hasLeafs) {
+                            return (
+                              <button
+                                key={sub.id}
+                                type="button"
+                                onClick={() => handleSubItemClick(sub)}
+                                className="w-full text-start py-2.5 px-3 rounded-lg bg-white/5 hover:bg-[#DDB47B] text-xs font-bold text-slate-100 hover:text-[#08111C] flex items-center justify-between transition-colors cursor-pointer"
+                              >
+                                <span>
+                                  {sIdx + 1}. {isEn ? sub.labelEn : sub.labelFa}
+                                </span>
+                                {isEn ? (
+                                  <ChevronRight className="w-3.5 h-3.5 opacity-60" />
+                                ) : (
+                                  <ChevronLeft className="w-3.5 h-3.5 opacity-60" />
+                                )}
+                              </button>
+                            );
+                          }
+
+                          return (
+                            <div
+                              key={sub.id}
+                              className="rounded-xl bg-white/5 border border-white/10 p-2.5"
+                            >
+                              <div className="flex items-center justify-between gap-2">
+                                <button
+                                  type="button"
+                                  onClick={() =>
+                                    setMobileExpandedSubId((prev) =>
+                                      prev === sub.id ? null : sub.id
+                                    )
+                                  }
+                                  className="flex-1 text-start flex items-center justify-between text-xs font-bold text-[#DDB47B] cursor-pointer py-0.5"
+                                >
+                                  <span>
+                                    {sIdx + 1}. {isEn ? sub.labelEn : sub.labelFa}
+                                  </span>
+                                  <ChevronDown
+                                    className={`w-3.5 h-3.5 transition-transform duration-200 ${
+                                      isSubExpanded ? 'rotate-180' : ''
+                                    }`}
+                                  />
+                                </button>
+                              </div>
+
+                              {isSubExpanded && sub.items && (
+                                <div className="mt-2.5 pt-2.5 border-t border-white/10">
+                                  {sub.items.some(
+                                    (leaf) => leaf.children && leaf.children.length > 0
+                                  ) ? (
+                                    <div className="space-y-2.5">
+                                      {sub.items.map((group) => (
+                                        <div
+                                          key={group.id}
+                                          className="rounded-lg bg-white/4 border border-white/10 p-2 space-y-1.5"
+                                        >
+                                          <button
+                                            type="button"
+                                            onClick={() => handleLeafItemClick(group, sub)}
+                                            className="w-full text-start text-[11px] font-bold text-[#DDB47B] cursor-pointer"
+                                          >
+                                            — {isEn ? group.labelEn : group.labelFa}
+                                          </button>
+                                          {group.children && group.children.length > 0 && (
+                                            <div className="grid grid-cols-2 gap-1.5 ps-2">
+                                              {group.children.map((child) => (
+                                                <button
+                                                  key={child.id}
+                                                  type="button"
+                                                  onClick={() => handleLeafItemClick(child, sub)}
+                                                  className="text-start py-1.5 px-2 rounded-md bg-white/6 hover:bg-[#DDB47B] text-[11px] font-medium text-slate-100 hover:text-[#08111C] truncate transition-colors cursor-pointer"
+                                                >
+                                                  * {isEn ? child.labelEn : child.labelFa}
+                                                </button>
+                                              ))}
+                                            </div>
+                                          )}
+                                        </div>
+                                      ))}
+                                    </div>
+                                  ) : (
+                                    <div className="grid grid-cols-2 gap-1.5 max-h-60 overflow-y-auto gpa-scroll-dark pe-1">
+                                      {sub.items.map((leaf) => (
+                                        <button
+                                          key={leaf.id}
+                                          type="button"
+                                          onClick={() => handleLeafItemClick(leaf, sub)}
+                                          className="text-start py-1.5 px-2 rounded-lg bg-white/5 hover:bg-[#DDB47B] text-[11px] font-medium text-slate-200 hover:text-[#08111C] truncate transition-colors cursor-pointer"
+                                        >
+                                          • {isEn ? leaf.labelEn : leaf.labelFa}
+                                        </button>
+                                      ))}
+                                    </div>
+                                  )}
+                                </div>
+                              )}
+                            </div>
+                          );
+                        })}
+                      </div>
+                    )}
+                  </div>
+                );
+              })}
+            </nav>
+          </div>
+
+          {/* فوتر مختصر دراور موبایل */}
+          <div className="p-4 border-t border-white/10 bg-[#060D17] text-[11px] text-white/60 flex items-center justify-between">
+            <span>{siteConfig.identity.brandName}</span>
+            <span className="font-mono-index text-[#DDB47B] dir-ltr">
+              {siteConfig.contact.phoneDisplay}
+            </span>
+          </div>
+        </aside>
+      </div>
+    </header>
+  );
+};

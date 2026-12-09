@@ -1,0 +1,1244 @@
+import React, { useState, useMemo, useEffect, useCallback, Suspense, lazy } from 'react';
+import {
+  ATTRIBUTE_DEFINITIONS,
+  CATEGORIES_DATA,
+  BRANDS_DATA,
+  SUPPLIERS_DATA,
+  PRODUCTS_DATA,
+  SUPPLY_OFFERS_DATA,
+  PRODUCT_DOCUMENTS_DATA,
+  INDUSTRIES_DATA,
+  SERVICES_DATA,
+  KNOWLEDGE_ARTICLES,
+  IRAN_PROVINCE_HUBS,
+  INITIAL_INQUIRIES_DATA,
+  ProductItem,
+  SupplyOfferItem,
+  InquiryLineItem,
+  InquirySubmissionRecord,
+  InquiryWorkflowStatus,
+} from './data/tradeHouseData';
+import { TradeHouseHeader, TradeHouseRoute, GpaHeaderEmblem } from './components/TradeHouseHeader';
+import {
+  SiteConfig,
+  SiteLanguage,
+  DEFAULT_SITE_CONFIG,
+  getInitialSiteConfig,
+  getInitialWordPressPayload,
+  fetchWordPressV2Catalog,
+  mergeSiteConfig,
+  syncSiteConfigWithCatalogData,
+  getLocalizedSiteConfig,
+  submitInquiryToWordPress,
+} from './config/siteConfig';
+import { preloadImageAsset } from './components/ResilientImage';
+import { useTrendingSearches } from './hooks/useTrendingSearches';
+import { HomePageView, HomeCollectionFilter } from './components/HomePageView';
+import { VaultCatalogLoadingPlaceholder } from './components/VaultEmptyState';
+import { localizeCatalogBundle } from './utils/i18nCatalog';
+
+// بارگذاری تنبل (True Code-Splitting) برای نماهای فرعی و مودال‌ها
+const ProductDirectoryView = lazy(() =>
+  import('./components/CatalogAndProductViews').then((m) => ({
+    default: m.ProductDirectoryView,
+  }))
+);
+const CategoryLandingView = lazy(() =>
+  import('./components/CatalogAndProductViews').then((m) => ({
+    default: m.CategoryLandingView,
+  }))
+);
+const ProductDetailView = lazy(() =>
+  import('./components/CatalogAndProductViews').then((m) => ({
+    default: m.ProductDetailView,
+  }))
+);
+const BrandsView = lazy(() =>
+  import('./components/BrandsSuppliersIndustriesViews').then((m) => ({
+    default: m.BrandsView,
+  }))
+);
+const SuppliersView = lazy(() =>
+  import('./components/BrandsSuppliersIndustriesViews').then((m) => ({
+    default: m.SuppliersView,
+  }))
+);
+const IndustriesView = lazy(() =>
+  import('./components/BrandsSuppliersIndustriesViews').then((m) => ({
+    default: m.IndustriesView,
+  }))
+);
+const ServicesView = lazy(() =>
+  import('./components/BrandsSuppliersIndustriesViews').then((m) => ({
+    default: m.ServicesView,
+  }))
+);
+const AboutAndCoverageView = lazy(() =>
+  import('./components/BrandsSuppliersIndustriesViews').then((m) => ({
+    default: m.AboutAndCoverageView,
+  }))
+);
+const KnowledgeAndDownloadsView = lazy(() =>
+  import('./components/BrandsSuppliersIndustriesViews').then((m) => ({
+    default: m.KnowledgeAndDownloadsView,
+  }))
+);
+const InquiryListView = lazy(() =>
+  import('./components/InquiryAndAdminViews').then((m) => ({
+    default: m.InquiryListView,
+  }))
+);
+const ProductComparisonModal = lazy(() =>
+  import('./components/InquiryAndAdminViews').then((m) => ({
+    default: m.ProductComparisonModal,
+  }))
+);
+const BusinessInquiryPageView = lazy(() =>
+  import('./components/InquiryAndAdminViews').then((m) => ({
+    default: m.BusinessInquiryPageView,
+  }))
+);
+const AdminCMSWorkflowView = lazy(() =>
+  import('./components/InquiryAndAdminViews').then((m) => ({
+    default: m.AdminCMSWorkflowView,
+  }))
+);
+const ContactUsPageView = lazy(() =>
+  import('./components/ContactUsPageView').then((m) => ({
+    default: m.ContactUsPageView,
+  }))
+);
+import {
+  LayoutDashboard,
+  Phone,
+  Mail,
+  MapPin,
+  ArrowUp,
+} from 'lucide-react';
+
+export function App() {
+  const [route, setRoute] = useState<TradeHouseRoute>({ page: 'home' });
+  const [language, setLanguageState] = useState<SiteLanguage>(() => {
+    let initialLang: SiteLanguage = 'fa';
+    try {
+      const savedLang = localStorage.getItem('gpa_site_lang_v1');
+      if (savedLang === 'en' || savedLang === 'fa') {
+        initialLang = savedLang;
+      } else if (savedLang === 'fr') {
+        initialLang = 'en';
+      }
+    } catch {
+      // ignore storage errors
+    }
+    if (typeof document !== 'undefined') {
+      document.documentElement.lang = initialLang;
+      document.documentElement.dir = initialLang === 'fa' ? 'rtl' : 'ltr';
+    }
+    return initialLang;
+  });
+
+  const isLtr = language === 'en';
+
+  const handleLanguageChange = useCallback((nextLang: SiteLanguage) => {
+    if (typeof document !== 'undefined') {
+      document.documentElement.lang = nextLang;
+      document.documentElement.dir = nextLang === 'fa' ? 'rtl' : 'ltr';
+    }
+    try {
+      localStorage.setItem('gpa_site_lang_v1', nextLang);
+    } catch {
+      // ignore storage errors
+    }
+    setLanguageState(nextLang);
+  }, []);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem('gpa_site_lang_v1', language);
+    } catch {
+      // ignore storage errors
+    }
+    if (typeof document !== 'undefined') {
+      document.documentElement.lang = language;
+      document.documentElement.dir = language === 'fa' ? 'rtl' : 'ltr';
+    }
+  }, [language]);
+
+  // قانون ۱ و ۳: پل ارتباطی یکپارچه Headless-to-WordPress
+  // واکشی زنده تمام محصولات و دسته‌بندی‌ها از اندپوینت `/wp-json/wp/v2/` (به همراه `/wp-json/tsi/v1/bootstrap`)
+  const initialWp = useMemo(() => getInitialWordPressPayload(), []);
+  const [rawSiteConfig, setRawSiteConfig] = useState<SiteConfig>(() => getInitialSiteConfig());
+  const [categories, setCategories] = useState(initialWp?.categories || CATEGORIES_DATA);
+  const [attributes, setAttributes] = useState(initialWp?.attributes || ATTRIBUTE_DEFINITIONS);
+  const [brands, setBrands] = useState(initialWp?.brands || BRANDS_DATA);
+  const [suppliers, setSuppliers] = useState(initialWp?.suppliers || SUPPLIERS_DATA);
+  const [products, setProducts] = useState<ProductItem[]>(initialWp?.products || PRODUCTS_DATA);
+  const [supplyOffers, setSupplyOffers] = useState<SupplyOfferItem[]>(
+    initialWp?.supplyOffers || SUPPLY_OFFERS_DATA
+  );
+  const [documents, setDocuments] = useState(initialWp?.documents || PRODUCT_DOCUMENTS_DATA);
+  const [industries, setIndustries] = useState(initialWp?.industries || INDUSTRIES_DATA);
+  const [services, setServices] = useState(initialWp?.services || SERVICES_DATA);
+  const [articles, setArticles] = useState(initialWp?.articles || KNOWLEDGE_ARTICLES);
+  const [hubs, setHubs] = useState(initialWp?.hubs || IRAN_PROVINCE_HUBS);
+  const [inquiries, setInquiries] = useState<InquirySubmissionRecord[]>(
+    initialWp?.inquiries || INITIAL_INQUIRIES_DATA
+  );
+
+  // همگام‌سازی خودکار siteConfig با محصولات، دسته‌بندی‌ها، برندها و زبان انتخابی (فارسی / انگلیسی)
+  const siteConfig = useMemo(() => {
+    const synced = syncSiteConfigWithCatalogData(rawSiteConfig, products, categories, brands);
+    return getLocalizedSiteConfig(synced, language);
+  }, [rawSiteConfig, products, categories, brands, language]);
+
+  // وضعیت آماده‌شدن دارایی‌های اولیه هیرو (فونت‌ها + تصویر اسلاید اول) برای گذار نرم اسکلت بدون پرش چیدمان (Zero-CLS)
+  const [heroAssetsReady, setHeroAssetsReady] = useState<boolean>(false);
+
+  // پیش‌واکشی هدفمند تصویر اسلاید اول هیرو (LCP) + همگام‌سازی غیرمسدودکننده وردپرس در زمان بیکاری مرورگر
+  useEffect(() => {
+    let mounted = true;
+
+    const markHeroReady = () => {
+      if (mounted) setHeroAssetsReady(true);
+    };
+
+    // ۱. اولویت مطلق با تصویر اسلاید اول هیرو و فونت‌های برند با سقف زمانی بسیار کوتاه (380ms) جهت جلوگیری از هرگونه مکث
+    const firstSlidePromise = rawSiteConfig.hero.slides[0]?.bgImage
+      ? preloadImageAsset(rawSiteConfig.hero.slides[0].bgImage)
+      : Promise.resolve();
+    const fontsPromise =
+      typeof document !== 'undefined' && 'fonts' in document
+        ? document.fonts.ready.catch(() => undefined)
+        : Promise.resolve();
+    const heroReadyCapTimer = window.setTimeout(markHeroReady, 380);
+
+    Promise.all([firstSlidePromise, fontsPromise]).then(() => {
+      window.clearTimeout(heroReadyCapTimer);
+      markHeroReady();
+    });
+
+    const runBackgroundSyncAndWarmup = () => {
+      if (!mounted) return;
+
+      // پیش‌بارگذاری سایر اسلایدهای هیرو پس از تثبیت رندر اولیه
+      rawSiteConfig.hero.slides.slice(1).forEach((slide) => {
+        preloadImageAsset(slide.bgImage);
+      });
+
+      // واکشی غیرمسدودکننده کاتالوگ وردپرس در پس‌زمینه (Stale-While-Revalidate)
+      fetchWordPressV2Catalog(CATEGORIES_DATA).then((remote) => {
+        if (!mounted || !remote) return;
+        if (remote.siteConfig) {
+          setRawSiteConfig((prev) =>
+            mergeSiteConfig(prev || DEFAULT_SITE_CONFIG, remote.siteConfig)
+          );
+        }
+        if (remote.categories?.length) setCategories(remote.categories);
+        if (remote.attributes?.length) setAttributes(remote.attributes);
+        if (remote.brands?.length) setBrands(remote.brands);
+        if (remote.suppliers?.length) setSuppliers(remote.suppliers);
+        if (remote.products?.length) {
+          setProducts(remote.products);
+          if (!remote.supplyOffers?.length) {
+            setSupplyOffers((prevOffers) => {
+              const existingProductIds = new Set(prevOffers.map((o) => o.productId));
+              const generatedOffers: SupplyOfferItem[] = remote
+                .products!.filter((p) => !existingProductIds.has(p.id))
+                .map((p, idx) => ({
+                  id: `offer-wp-${p.id}-${idx}`,
+                  productId: p.id,
+                  supplierId: 'sup-direct-central',
+                  supplyChannel: 'direct',
+                  supplyChannelLabel: 'تأمین مستقیم مجموعه',
+                  availabilityStatus: 'available',
+                  minimumQuantity: '۱',
+                  quantityUnit: 'قیراط (ct)',
+                  packaging: p.packagingSummary || 'باکس کلکسیونی ایمن به همراه شناسنامه اصالت',
+                  deliveryRegions: 'خزانه مرکزی تهران، سراسر ایران و ارسال بیمه‌شده بین‌المللی',
+                  estimatedLeadTime: 'آماده تحویل از خزانه مرکزی / ارسال بیمه‌شده ۳ تا ۵ روز کاری',
+                  publicNote: 'همراه با گزارش گوهرشناسی معتبر (GIA / IGI / GRS / GPA Reports).',
+                  lastVerifiedAt: p.updatedAt || '۱۴۰۴/۰۸/۱۵',
+                  isPublic: true,
+                }));
+              return generatedOffers.length > 0 ? [...generatedOffers, ...prevOffers] : prevOffers;
+            });
+          }
+        }
+        if (remote.supplyOffers?.length) setSupplyOffers(remote.supplyOffers);
+        if (remote.documents?.length) setDocuments(remote.documents);
+        if (remote.industries?.length) setIndustries(remote.industries);
+        if (remote.services?.length) setServices(remote.services);
+        if (remote.articles?.length) setArticles(remote.articles);
+        if (remote.hubs?.length) setHubs(remote.hubs);
+        if (remote.inquiries?.length) setInquiries(remote.inquiries);
+      });
+    };
+
+    const win = window as Window & {
+      requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number;
+      cancelIdleCallback?: (id: number) => void;
+    };
+
+    let idleId: number | null = null;
+    let timerId: number | null = null;
+
+    if (typeof win.requestIdleCallback === 'function') {
+      idleId = win.requestIdleCallback(runBackgroundSyncAndWarmup, { timeout: 2200 });
+    } else {
+      timerId = window.setTimeout(runBackgroundSyncAndWarmup, 850);
+    }
+
+    return () => {
+      mounted = false;
+      window.clearTimeout(heroReadyCapTimer);
+      if (idleId !== null && typeof win.cancelIdleCallback === 'function') {
+        win.cancelIdleCallback(idleId);
+      }
+      if (timerId !== null) {
+        window.clearTimeout(timerId);
+      }
+    };
+  }, []);
+
+  // اسلایدر هیرو
+  const [heroSlideIndex, setHeroSlideIndex] = useState(0);
+  // فیلتر زنده ویترین آثار صفحه اصلی
+  const [homeCollectionFilter, setHomeCollectionFilter] =
+    useState<HomeCollectionFilter>('all');
+  // استعلام سریع اصالت گزارش گوهرشناسی / کد اثر (کاربردی)
+  const [certInput, setCertInput] = useState('');
+  const [certQueriedCode, setCertQueriedCode] = useState<string | null>(null);
+  const [showBackToTop, setShowBackToTop] = useState(false);
+
+  // جست‌وجوی هیرو + هوک ردیابی و ذخیره‌سازی جست‌وجوهای پرطرفدار (Trending Searches) در localStorage
+  const [homeStripQuery, setHomeStripQuery] = useState('');
+  const [isHeroSearchFocused, setIsHeroSearchFocused] = useState(false);
+  const heroPopularSeedLabels = useMemo(
+    () => siteConfig.hero.popularSearches.map((item) => item.label),
+    [siteConfig.hero.popularSearches]
+  );
+  const { trendingSearches, trackSearchQuery } = useTrendingSearches(
+    heroPopularSeedLabels,
+    language,
+    5
+  );
+
+  // چرخش آرام و سینمایی اسلایدهای پس‌زمینه هیرو هر ۹.۵ ثانیه با گذار محو (Cross-Dissolve) نامحسوس
+  useEffect(() => {
+    if (route.page !== 'home') return;
+    const slidesCount = siteConfig.hero.slides.length || 3;
+    const timer = window.setInterval(() => {
+      setHeroSlideIndex((prev) => (prev + 1) % slidesCount);
+    }, 9500);
+    return () => window.clearInterval(timer);
+  }, [route.page, siteConfig.hero.slides.length, heroSlideIndex]);
+
+  // نوار پیشرفت ظریف اسکرول (کل صفحات) + پارالاکس عمودی هیرو و پس‌زمینه کارت‌ها + دکمه بازگشت به بالا (بهینه‌سازی بدون Layout Thrashing)
+  useEffect(() => {
+    if (typeof window === 'undefined' || typeof document === 'undefined') return;
+
+    const root = document.documentElement;
+    let cachedViewportH = window.innerHeight || 800;
+    let cachedIsMobile = window.innerWidth < 768;
+    let cachedDocHeight = Math.max(0, document.documentElement.scrollHeight - cachedViewportH);
+    let parallaxNodes = Array.from(document.querySelectorAll<HTMLElement>('[data-card-parallax]'));
+    let lastBackToTop = (window.scrollY || window.pageYOffset || 0) > 480;
+
+    const syncMetricsAndSnap = () => {
+      cachedViewportH = window.innerHeight || 800;
+      cachedIsMobile = window.innerWidth < 768;
+      cachedDocHeight = Math.max(0, document.documentElement.scrollHeight - cachedViewportH);
+      parallaxNodes = Array.from(document.querySelectorAll<HTMLElement>('[data-card-parallax]'));
+      if (route.page !== 'home' || window.innerWidth < 1024) {
+        root.classList.remove('gpa-catalog-snap-desktop');
+      }
+    };
+    syncMetricsAndSnap();
+
+    const resetHeroScrollVars = () => {
+      root.style.setProperty('--hero-parallax-y', '0px');
+      root.style.setProperty('--hero-bg-scroll-blur', 'none');
+      root.style.setProperty('--hero-scroll-blur-filter', 'none');
+      root.style.setProperty('--hero-scroll-opacity', '1');
+      root.style.setProperty('--hero-scroll-translate-y', '0px');
+      root.style.setProperty('--hero-scroll-scale', '1');
+    };
+
+    const reducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    let rafId: number | null = null;
+    let heroWasCleared = true;
+
+    const updateScrollEffects = () => {
+      rafId = null;
+      const scrollY = window.scrollY || window.pageYOffset || 0;
+      const pageProgress =
+        cachedDocHeight > 0 ? Math.max(0, Math.min(1, scrollY / cachedDocHeight)) : 0;
+      root.style.setProperty('--page-scroll-progress', pageProgress.toFixed(4));
+
+      const nextBackToTop = scrollY > 480;
+      if (nextBackToTop !== lastBackToTop) {
+        lastBackToTop = nextBackToTop;
+        setShowBackToTop(nextBackToTop);
+      }
+
+      // اثر Parallax بسیار نرم روی پس‌زمینه کارت‌های کش‌شده بدون querySelectorAll در هر فریم
+      if (!reducedMotion && parallaxNodes.length > 0) {
+        const maxShift = cachedIsMobile ? 7 : 14;
+        for (let i = 0; i < parallaxNodes.length; i++) {
+          const el = parallaxNodes[i];
+          const rect = el.getBoundingClientRect();
+          if (rect.bottom < -80 || rect.top > cachedViewportH + 80) continue;
+          const centerOffset =
+            (rect.top + rect.height * 0.5 - cachedViewportH * 0.5) / cachedViewportH;
+          const clamped = Math.max(-1, Math.min(1, centerOffset));
+          const shiftPx = (clamped * maxShift).toFixed(2);
+          el.style.setProperty('--card-parallax-y', `${shiftPx}px`);
+        }
+      }
+
+      if (route.page !== 'home') {
+        if (!heroWasCleared) {
+          resetHeroScrollVars();
+          heroWasCleared = true;
+        }
+        return;
+      }
+
+      if (scrollY <= 980) {
+        heroWasCleared = false;
+        const offset = Math.min(115, scrollY * 0.22);
+        root.style.setProperty('--hero-parallax-y', `${offset.toFixed(1)}px`);
+
+        // محوشدگی بسیار نرم، ظریف و بدون پرش هنگام اسکرول از روی هیرو
+        const blurProgress = Math.max(0, Math.min(1, (scrollY - 36) / 560));
+        if (blurProgress <= 0.005) {
+          root.style.setProperty('--hero-bg-scroll-blur', 'none');
+          root.style.setProperty('--hero-scroll-blur-filter', 'none');
+          root.style.setProperty('--hero-scroll-opacity', '1');
+          root.style.setProperty('--hero-scroll-translate-y', '0px');
+          root.style.setProperty('--hero-scroll-scale', '1');
+        } else {
+          const contentBlurPx = (blurProgress * 4.5).toFixed(2);
+          const bgBlurPx = (blurProgress * 3.2).toFixed(2);
+          const contentOpacity = Math.max(0.32, 1 - blurProgress * 0.65).toFixed(3);
+          const contentTranslateY = (-blurProgress * 18).toFixed(1);
+          const contentScale = (1 - blurProgress * 0.022).toFixed(4);
+
+          root.style.setProperty('--hero-bg-scroll-blur', `blur(${bgBlurPx}px)`);
+          root.style.setProperty('--hero-scroll-blur-filter', `blur(${contentBlurPx}px)`);
+          root.style.setProperty('--hero-scroll-opacity', contentOpacity);
+          root.style.setProperty('--hero-scroll-translate-y', `${contentTranslateY}px`);
+          root.style.setProperty('--hero-scroll-scale', contentScale);
+        }
+      }
+    };
+
+    const handleScroll = () => {
+      if (rafId === null) {
+        rafId = window.requestAnimationFrame(updateScrollEffects);
+      }
+    };
+
+    setShowBackToTop(lastBackToTop);
+    updateScrollEffects();
+    window.addEventListener('scroll', handleScroll, { passive: true });
+    window.addEventListener('resize', syncMetricsAndSnap, { passive: true });
+    return () => {
+      window.removeEventListener('scroll', handleScroll);
+      window.removeEventListener('resize', syncMetricsAndSnap);
+      if (rafId !== null) {
+        window.cancelAnimationFrame(rafId);
+      }
+      resetHeroScrollVars();
+      root.style.setProperty('--page-scroll-progress', '0');
+      if (route.page !== 'home') {
+        root.classList.remove('gpa-catalog-snap-desktop');
+      }
+    };
+  }, [route.page, homeCollectionFilter]);
+
+  // Trade Shortlist — فهرست استعلام من
+  const [inquiryItems, setInquiryItems] = useState<InquiryLineItem[]>(() => {
+    try {
+      const saved = localStorage.getItem('gpa_shortlist_v3');
+      if (saved) return JSON.parse(saved);
+    } catch {
+      // ignore storage errors
+    }
+    return [];
+  });
+
+  useEffect(() => {
+    try {
+      localStorage.setItem('gpa_shortlist_v3', JSON.stringify(inquiryItems));
+    } catch {
+      // ignore storage errors
+    }
+  }, [inquiryItems]);
+
+  const [isInquiryDrawerOpen, setIsInquiryDrawerOpen] = useState(false);
+
+  // Compare Sheet — برگه مقایسه ۲ تا ۴ محصول
+  const [compareProductIds, setCompareProductIds] = useState<string[]>([]);
+  const [isCompareModalOpen, setIsCompareModalOpen] = useState(false);
+
+  const navigateTo = (nextRoute: TradeHouseRoute) => {
+    setRoute(nextRoute);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  // مشاهده‌گر اسکرول (IntersectionObserver) برای اجرای نرم انیمیشن‌های Fade-in بدون بازسازی در زمان تغییر بخش فعال
+  useEffect(() => {
+    const revealElements = Array.from(document.querySelectorAll<HTMLElement>('[data-reveal]'));
+    const staggerSections = Array.from(
+      document.querySelectorAll<HTMLElement>('[data-stagger-section]')
+    );
+    if (revealElements.length === 0 && staggerSections.length === 0) return;
+
+    if (typeof IntersectionObserver === 'undefined') {
+      revealElements.forEach((el) => el.classList.add('is-visible'));
+      return;
+    }
+
+    const elementObserver = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('is-visible');
+            elementObserver.unobserve(entry.target);
+          }
+        });
+      },
+      {
+        threshold: 0.1,
+        rootMargin: '0px 0px -24px 0px',
+      }
+    );
+
+    const sectionObserver = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            const children = Array.from(
+              entry.target.querySelectorAll<HTMLElement>('[data-reveal]')
+            );
+            children.forEach((child, idx) => {
+              if (!child.style.getPropertyValue('--reveal-delay')) {
+                child.style.setProperty('--reveal-delay', `${idx * 95}ms`);
+              }
+              child.classList.add('is-visible');
+            });
+            sectionObserver.unobserve(entry.target);
+          }
+        });
+      },
+      {
+        threshold: 0.12,
+        rootMargin: '0px 0px -36px 0px',
+      }
+    );
+
+    staggerSections.forEach((sec) => sectionObserver.observe(sec));
+    revealElements.forEach((el) => elementObserver.observe(el));
+
+    return () => {
+      elementObserver.disconnect();
+      sectionObserver.disconnect();
+    };
+  }, [
+    route,
+    products.length,
+    language,
+    homeCollectionFilter,
+  ]);
+
+  const inquiryProductIds = useMemo(
+    () => inquiryItems.map((item) => item.productId),
+    [inquiryItems]
+  );
+
+  const handleToggleInquiryItem = (product: ProductItem) => {
+    setInquiryItems((prev) => {
+      const exists = prev.some((i) => i.productId === product.id);
+      if (exists) {
+        return prev.filter((i) => i.productId !== product.id);
+      }
+      const primaryOffer = supplyOffers.find((o) => o.productId === product.id);
+      return [
+        ...prev,
+        {
+          productId: product.id,
+          productName: product.name,
+          productCode: product.productCode,
+          requestedQuantity: primaryOffer?.minimumQuantity || '۱',
+          unit: primaryOffer?.quantityUnit || 'قیراط (ct)',
+          requestedSupplyChannel: primaryOffer?.supplyChannel || 'any',
+          itemNote: '',
+        },
+      ];
+    });
+  };
+
+  const handleUpdateInquiryItem = (productId: string, patch: Partial<InquiryLineItem>) => {
+    setInquiryItems((prev) =>
+      prev.map((item) => (item.productId === productId ? { ...item, ...patch } : item))
+    );
+  };
+
+  const handleRemoveInquiryItem = (productId: string) => {
+    setInquiryItems((prev) => prev.filter((item) => item.productId !== productId));
+  };
+
+  const handleClearInquiryList = () => {
+    setInquiryItems([]);
+  };
+
+  const handleToggleCompareItem = (productId: string) => {
+    setCompareProductIds((prev) => {
+      if (prev.includes(productId)) {
+        return prev.filter((id) => id !== productId);
+      }
+      if (prev.length >= 4) {
+        return [...prev.slice(1), productId];
+      }
+      return [...prev, productId];
+    });
+  };
+
+  const handleSubmitInquiryRecord = (
+    payload: Omit<
+      InquirySubmissionRecord,
+      'id' | 'inquiryCode' | 'createdAt' | 'status' | 'assignedUnit'
+    >
+  ): string => {
+    const randomNum = Math.floor(100 + Math.random() * 899);
+    const code = `GPA-INQ-1404-${randomNum}`;
+    const newRecord: InquirySubmissionRecord = {
+      ...payload,
+      id: `inq-${Date.now()}`,
+      inquiryCode: code,
+      status: 'new',
+      assignedUnit: 'میز بازرگانی و بررسی شرایط عرضه',
+      createdAt: '۱۴۰۴/۰۸/۱۵ - ثبت آنلاین',
+    };
+    setInquiries((prev) => [newRecord, ...prev]);
+    void submitInquiryToWordPress(newRecord);
+    return code;
+  };
+
+  const handleUpdateInquiryStatus = (inquiryId: string, newStatus: InquiryWorkflowStatus) => {
+    setInquiries((prev) =>
+      prev.map((inq) => (inq.id === inquiryId ? { ...inq, status: newStatus } : inq))
+    );
+  };
+
+  const handleVerifySupplyOfferDate = (offerId: string) => {
+    setSupplyOffers((prev) =>
+      prev.map((o) => (o.id === offerId ? { ...o, lastVerifiedAt: '۱۴۰۴/۰۸/۱۵' } : o))
+    );
+  };
+
+  const handleAddNewProduct = (newProd: ProductItem, newOffer: SupplyOfferItem) => {
+    setProducts((prev) => [newProd, ...prev]);
+    setSupplyOffers((prev) => [newOffer, ...prev]);
+  };
+
+  // بومی‌سازی کامل داده‌های کاتالوگ، دسته‌ها، برندها، مشخصات فنی و فهرست استعلام در حالت انگلیسی (EN)
+  const localizedBundle = useMemo(
+    () =>
+      localizeCatalogBundle(language, {
+        categories,
+        attributes,
+        brands,
+        suppliers,
+        products,
+        supplyOffers,
+        documents,
+        industries,
+        services,
+        articles,
+        hubs,
+        inquiryItems,
+      }),
+    [
+      language,
+      categories,
+      attributes,
+      brands,
+      suppliers,
+      products,
+      supplyOffers,
+      documents,
+      industries,
+      services,
+      articles,
+      hubs,
+      inquiryItems,
+    ]
+  );
+
+  const {
+    categories: locCategories,
+    attributes: locAttributes,
+    brands: locBrands,
+    suppliers: locSuppliers,
+    products: locProducts,
+    supplyOffers: locSupplyOffers,
+    documents: locDocuments,
+    industries: locIndustries,
+    services: locServices,
+    articles: locArticles,
+    hubs: locHubs,
+    inquiryItems: locInquiryItems,
+  } = localizedBundle;
+
+  const handleStripSearchSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    const trimmed = homeStripQuery.trim();
+    if (!trimmed) {
+      navigateTo({ page: 'products' });
+      return;
+    }
+    trackSearchQuery(trimmed, 'homeStrip');
+    navigateTo({ page: 'products', searchQuery: trimmed });
+  };
+
+  const handleHeroTrendingClick = (query: string) => {
+    setHomeStripQuery(query);
+    trackSearchQuery(query, 'trendingChip');
+    navigateTo({ page: 'products', searchQuery: query });
+  };
+
+  const renderHomePage = () => (
+    <HomePageView
+      siteConfig={siteConfig}
+      language={language}
+      heroAssetsReady={heroAssetsReady}
+      heroSlideIndex={heroSlideIndex}
+      onSelectHeroSlide={setHeroSlideIndex}
+      homeStripQuery={homeStripQuery}
+      onChangeHomeStripQuery={setHomeStripQuery}
+      isHeroSearchFocused={isHeroSearchFocused}
+      onHeroSearchFocusChange={setIsHeroSearchFocused}
+      trendingSearches={trendingSearches.map((entry) => entry.query)}
+      onSearchSubmit={handleStripSearchSubmit}
+      onTrendingClick={handleHeroTrendingClick}
+      categories={locCategories}
+      attributes={locAttributes}
+      products={locProducts}
+      documents={locDocuments}
+      homeCollectionFilter={homeCollectionFilter}
+      onChangeHomeCollectionFilter={setHomeCollectionFilter}
+      certInput={certInput}
+      onChangeCertInput={setCertInput}
+      certQueriedCode={certQueriedCode}
+      onVerifyCertCode={setCertQueriedCode}
+      compareProductIds={compareProductIds}
+      inquiryProductIds={inquiryProductIds}
+      onNavigate={navigateTo}
+      onToggleCompareItem={handleToggleCompareItem}
+      onToggleInquiryItem={handleToggleInquiryItem}
+      onOpenCompareModal={() => setIsCompareModalOpen(true)}
+      onOpenInquiryDrawer={() => setIsInquiryDrawerOpen(true)}
+    />
+  );
+
+  return (
+    <div className="min-h-screen flex flex-col bg-[#FAF9F6] text-[#0E1724]">
+      {/* هدر اصلی سرمه‌ای و طلایی منطبق با تصاویر الگو، منوی ۷ بخشی و سوییچر دوزبانه */}
+      <TradeHouseHeader
+        currentRoute={route}
+        onNavigate={navigateTo}
+        siteConfig={siteConfig}
+        language={language}
+        onLanguageChange={handleLanguageChange}
+        categories={locCategories}
+        products={locProducts}
+        brands={locBrands}
+        suppliers={locSuppliers}
+        services={locServices}
+        articles={locArticles}
+        inquiryListCount={locInquiryItems.length}
+        compareListCount={compareProductIds.length}
+        onOpenInquiryDrawer={() => setIsInquiryDrawerOpen(true)}
+        onOpenCompareModal={() => setIsCompareModalOpen(true)}
+      />
+
+      {/* خط پیشرفت فوق‌ظریف طلایی زیر هدر (2px Hairline Scroll Progress) */}
+      <div
+        aria-hidden="true"
+        className="fixed top-[70px] sm:top-[74px] xl:top-[120px] inset-x-0 h-[2px] z-40 pointer-events-none bg-transparent"
+      >
+        <div className="gpa-scroll-progress-bar h-full w-full bg-gradient-to-r from-[#B08246] via-[#DDB47B] to-[#F3D5A5]" />
+      </div>
+
+      {/* محتوای صفحه فعال با انیمیشن ورود نرم بین صفحات و بارگذاری تنبل (Suspense) */}
+      <main key={JSON.stringify(route)} id="main-content" className="flex-1 animate-page-enter">
+        <Suspense
+          fallback={
+            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 sm:py-16">
+              <VaultCatalogLoadingPlaceholder
+                count={6}
+                label={
+                  isLtr
+                    ? 'Loading GPA vault catalog...'
+                    : 'در حال آماده‌سازی کاتالوگ گوهران پارس اروند...'
+                }
+              />
+            </div>
+          }
+        >
+          {route.page === 'home' && renderHomePage()}
+
+          {route.page === 'products' && (
+            <ProductDirectoryView
+              categories={locCategories}
+              attributes={locAttributes}
+              products={locProducts}
+              brands={locBrands}
+              suppliers={locSuppliers}
+              supplyOffers={locSupplyOffers}
+              initialCategorySlug={route.categorySlug}
+              initialSearchQuery={route.searchQuery}
+              initialFeaturedOnly={route.featuredOnly}
+              inquiryProductIds={inquiryProductIds}
+              compareProductIds={compareProductIds}
+              onNavigate={navigateTo}
+              onToggleInquiryItem={handleToggleInquiryItem}
+              onToggleCompareItem={handleToggleCompareItem}
+            />
+          )}
+
+          {route.page === 'category-landing' && (
+            <CategoryLandingView
+              slug={route.slug}
+              categories={locCategories}
+              products={locProducts}
+              brands={locBrands}
+              industries={locIndustries}
+              supplyOffers={locSupplyOffers}
+              inquiryProductIds={inquiryProductIds}
+              compareProductIds={compareProductIds}
+              onNavigate={navigateTo}
+              onToggleInquiryItem={handleToggleInquiryItem}
+              onToggleCompareItem={handleToggleCompareItem}
+            />
+          )}
+
+          {route.page === 'product-detail' && (
+            <ProductDetailView
+              slug={route.slug}
+              products={locProducts}
+              categories={locCategories}
+              attributes={locAttributes}
+              brands={locBrands}
+              suppliers={locSuppliers}
+              supplyOffers={locSupplyOffers}
+              documents={locDocuments}
+              industries={locIndustries}
+              inquiryProductIds={inquiryProductIds}
+              compareProductIds={compareProductIds}
+              onNavigate={navigateTo}
+              onToggleInquiryItem={handleToggleInquiryItem}
+              onToggleCompareItem={handleToggleCompareItem}
+            />
+          )}
+
+          {route.page === 'brands' && (
+            <BrandsView
+              selectedSlug={route.slug}
+              brands={locBrands}
+              products={locProducts}
+              categories={locCategories}
+              supplyOffers={locSupplyOffers}
+              inquiryProductIds={inquiryProductIds}
+              compareProductIds={compareProductIds}
+              onNavigate={navigateTo}
+              onToggleInquiryItem={handleToggleInquiryItem}
+              onToggleCompareItem={handleToggleCompareItem}
+            />
+          )}
+
+          {route.page === 'suppliers' && (
+            <SuppliersView
+              selectedSlug={route.slug}
+              suppliers={locSuppliers}
+              supplyOffers={locSupplyOffers}
+              products={locProducts}
+              categories={locCategories}
+              brands={locBrands}
+              inquiryProductIds={inquiryProductIds}
+              compareProductIds={compareProductIds}
+              onNavigate={navigateTo}
+              onToggleInquiryItem={handleToggleInquiryItem}
+              onToggleCompareItem={handleToggleCompareItem}
+            />
+          )}
+
+          {route.page === 'industries' && (
+            <IndustriesView
+              selectedSlug={route.slug}
+              industries={locIndustries}
+              categories={locCategories}
+              products={locProducts}
+              brands={locBrands}
+              supplyOffers={locSupplyOffers}
+              inquiryProductIds={inquiryProductIds}
+              compareProductIds={compareProductIds}
+              onNavigate={navigateTo}
+              onToggleInquiryItem={handleToggleInquiryItem}
+              onToggleCompareItem={handleToggleCompareItem}
+            />
+          )}
+
+          {route.page === 'services' && (
+            <ServicesView
+              selectedSlug={route.slug}
+              services={locServices}
+              onNavigate={navigateTo}
+            />
+          )}
+
+          {route.page === 'about' && (
+            <AboutAndCoverageView
+              initialSubtab={route.subtab}
+              hubs={locHubs}
+              onNavigate={navigateTo}
+            />
+          )}
+
+          {(route.page === 'knowledge' ||
+            route.page === 'downloads' ||
+            route.page === 'search') && (
+            <KnowledgeAndDownloadsView
+              mode={route.page}
+              selectedArticleSlug={route.page === 'knowledge' ? route.slug : undefined}
+              searchQuery={route.page === 'search' ? route.query : undefined}
+              articles={locArticles}
+              documents={locDocuments}
+              products={locProducts}
+              categories={locCategories}
+              brands={locBrands}
+              suppliers={locSuppliers}
+              supplyOffers={locSupplyOffers}
+              inquiryProductIds={inquiryProductIds}
+              compareProductIds={compareProductIds}
+              onNavigate={navigateTo}
+              onToggleInquiryItem={handleToggleInquiryItem}
+              onToggleCompareItem={handleToggleCompareItem}
+            />
+          )}
+
+          {route.page === 'inquiry' && (
+            <BusinessInquiryPageView
+              initialType={route.initialType}
+              preselectedProductId={route.preselectedProductId}
+              products={locProducts}
+              onSubmitInquiryRecord={handleSubmitInquiryRecord}
+              onNavigate={navigateTo}
+            />
+          )}
+
+          {route.page === 'contact' && (
+            <ContactUsPageView
+              siteConfig={siteConfig}
+              language={language}
+              onNavigate={navigateTo}
+            />
+          )}
+
+          {route.page === 'inquiry-list' && (
+            <InquiryListView
+              mode="page"
+              items={locInquiryItems}
+              products={locProducts}
+              onUpdateItem={handleUpdateInquiryItem}
+              onRemoveItem={handleRemoveInquiryItem}
+              onClearList={handleClearInquiryList}
+              onSubmitInquiryRecord={handleSubmitInquiryRecord}
+              onNavigate={navigateTo}
+            />
+          )}
+
+          {route.page === 'admin' && (
+            <AdminCMSWorkflowView
+              products={locProducts}
+              categories={locCategories}
+              brands={locBrands}
+              suppliers={locSuppliers}
+              supplyOffers={locSupplyOffers}
+              documents={locDocuments}
+              inquiries={inquiries}
+              siteConfig={siteConfig}
+              language={language}
+              onUpdateInquiryStatus={handleUpdateInquiryStatus}
+              onVerifySupplyOfferDate={handleVerifySupplyOfferDate}
+              onAddNewProduct={handleAddNewProduct}
+              onNavigate={navigateTo}
+            />
+          )}
+        </Suspense>
+      </main>
+
+
+      {/* دکمه شناور مینیمال بازگشت به بالای صفحه پس از اسکرول */}
+      <button
+        type="button"
+        onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
+        aria-label={language === 'en' ? 'Back to top' : 'بازگشت به بالای صفحه'}
+        className={`fixed bottom-5 right-5 z-30 w-11 h-11 rounded-full bg-[#08111C]/92 backdrop-blur-md hover:bg-[#102033] text-[#DDB47B] border border-[#DDB47B]/45 hover:border-[#DDB47B] shadow-[0_12px_30px_rgba(0,0,0,0.45)] flex items-center justify-center transition-all duration-300 cursor-pointer ${
+          showBackToTop
+            ? 'opacity-100 translate-y-0 pointer-events-auto'
+            : 'opacity-0 translate-y-3 pointer-events-none'
+        }`}
+      >
+        <ArrowUp className="w-4 h-4" />
+      </button>
+
+      {/* پنل کناری فهرست استعلام (بارگذاری تنبل فقط هنگام باز شدن برای سبک‌سازی لود اولیه) */}
+      {isInquiryDrawerOpen && (
+        <Suspense fallback={null}>
+          <InquiryListView
+            mode="drawer"
+            isOpen={isInquiryDrawerOpen}
+            onClose={() => setIsInquiryDrawerOpen(false)}
+            items={locInquiryItems}
+            products={locProducts}
+            onUpdateItem={handleUpdateInquiryItem}
+            onRemoveItem={handleRemoveInquiryItem}
+            onClearList={handleClearInquiryList}
+            onSubmitInquiryRecord={handleSubmitInquiryRecord}
+            onNavigate={navigateTo}
+          />
+        </Suspense>
+      )}
+
+      {/* مودال برگه مقایسه (بارگذاری تنبل فقط هنگام باز شدن) */}
+      {isCompareModalOpen && (
+        <Suspense fallback={null}>
+          <ProductComparisonModal
+            isOpen={isCompareModalOpen}
+            onClose={() => setIsCompareModalOpen(false)}
+            compareProductIds={compareProductIds}
+            products={locProducts}
+            brands={locBrands}
+            attributes={locAttributes}
+            supplyOffers={locSupplyOffers}
+            onRemoveFromCompare={handleToggleCompareItem}
+            onToggleInquiryItem={handleToggleInquiryItem}
+            inquiryProductIds={inquiryProductIds}
+            onNavigate={navigateTo}
+          />
+        </Suspense>
+      )}
+
+      {/* فوتر سرمه‌ای تیره و طلایی هماهنگ با هدر و زبان بصری جدید */}
+      <footer className="bg-[#08111C] text-white border-t border-white/10 mt-12 cv-auto-section">
+        <div className="max-w-[1400px] mx-auto px-4 sm:px-8 py-14 lg:py-16">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-10 pb-12 border-b border-white/10">
+            {/* ستون ۱: پلاک رسمی لوگو و هویت گوهران پارس اروند (متصل به siteConfig) */}
+            <div className="lg:col-span-4 space-y-4">
+              <div className="flex items-center gap-3.5">
+                <div className="px-3 py-2 rounded-xl bg-white/[0.04] border border-[#DDB47B]/35 shadow-[0_6px_22px_rgba(221,180,123,0.14)] flex items-center justify-center shrink-0">
+                  <GpaHeaderEmblem className="h-10 w-auto" />
+                </div>
+                <div>
+                  <div className="text-base font-black text-white leading-snug">
+                    {siteConfig.identity.persianBrandName}
+                  </div>
+                  <div className="font-mono-index text-xs font-bold tracking-wider text-[#DDB47B] uppercase dir-ltr text-start mt-0.5">
+                    {siteConfig.identity.brandName}
+                  </div>
+                  <div className="text-[11px] text-white/75 mt-0.5">
+                    {siteConfig.identity.brandTagline}
+                  </div>
+                </div>
+              </div>
+              <p className="text-xs text-white/70 leading-relaxed">
+                {siteConfig.identity.footerDescription}
+              </p>
+              <div className="text-xs text-white/75 space-y-1.5 pt-1">
+                <div className="flex items-center gap-2">
+                  <Phone className="w-3.5 h-3.5 text-[#DDB47B]" />
+                  <span>{isLtr ? 'Client Desk: ' : 'تلفن ارتباط با ما: '}</span>
+                  <span className="font-mono-index dir-ltr">{siteConfig.contact.phoneDisplay}</span>
+                </div>
+                <div className="flex items-center gap-2">
+                  <Mail className="w-3.5 h-3.5 text-[#DDB47B]" />
+                  <span className="font-mono-index">{siteConfig.contact.email}</span>
+                </div>
+                <div className="flex items-center gap-2">
+                  <MapPin className="w-3.5 h-3.5 text-[#DDB47B]" />
+                  <span>{siteConfig.contact.address}</span>
+                </div>
+                <div className="flex flex-wrap items-center gap-2.5 pt-2">
+                  <a
+                    href={siteConfig.contact.whatsappUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white/8 hover:bg-[#25D366]/20 border border-white/15 hover:border-[#25D366]/60 text-[11px] font-bold text-white transition-colors"
+                  >
+                    <span>WhatsApp</span>
+                  </a>
+                  <a
+                    href={siteConfig.contact.instagramUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white/8 hover:bg-[#DD2A7B]/20 border border-white/15 hover:border-[#DD2A7B]/60 text-[11px] font-bold text-white transition-colors"
+                  >
+                    <span>Instagram</span>
+                  </a>
+                </div>
+              </div>
+            </div>
+
+            {/* ستون ۲: سنگ‌های قیمتی و جواهرات (Gemstones & Jewelry — ۸ زیرمجموعه) */}
+            <div className="lg:col-span-3 space-y-3">
+              <div className="text-xs font-bold text-[#DDB47B]">
+                {isLtr ? 'Gemstones & Jewelry' : 'سنگ‌های قیمتی و جواهرات'}
+              </div>
+              <ul className="space-y-2.5 text-xs text-white/70">
+                {(
+                  siteConfig.navigationMenu.find((m) => m.id === 'gemstones-jewelry')
+                    ?.children || []
+                ).map((sub) => (
+                  <li key={sub.id}>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        navigateTo(
+                          sub.targetPage === 'services'
+                            ? { page: 'services' }
+                            : sub.targetPage === 'knowledge'
+                              ? { page: 'knowledge' }
+                              : {
+                                  page: 'products',
+                                  searchQuery: isLtr ? sub.labelEn : sub.labelFa,
+                                }
+                        )
+                      }
+                      className="hover:text-[#DDB47B] transition-colors text-start cursor-pointer"
+                    >
+                      {isLtr ? sub.labelEn : sub.labelFa}
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            </div>
+
+            {/* ستون ۳: کلکسیون‌ها (Collections — ۷ زیرمجموعه) */}
+            <div className="lg:col-span-3 space-y-3">
+              <div className="text-xs font-bold text-[#DDB47B]">
+                {isLtr ? 'Collections' : 'کلکسیون‌های گوهران پارس'}
+              </div>
+              <ul className="space-y-2 text-xs text-white/70">
+                {(
+                  siteConfig.navigationMenu.find((m) => m.id === 'collections')?.children || []
+                ).map((col) => (
+                  <li key={col.id}>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        navigateTo({
+                          page: 'products',
+                          searchQuery: isLtr ? col.labelEn : col.labelFa,
+                        })
+                      }
+                      className="hover:text-[#DDB47B] transition-colors text-start cursor-pointer"
+                    >
+                      {isLtr ? col.labelEn : col.labelFa}
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            </div>
+
+            {/* ستون ۴: منوی اصلی شامل Catalogue، Fairs & News و Contact Us */}
+            <div className="lg:col-span-2 space-y-3">
+              <div className="text-xs font-bold text-[#DDB47B]">
+                {isLtr ? 'Main Navigation' : 'دسترسی سریع'}
+              </div>
+              <ul className="space-y-2.5 text-xs text-white/70">
+                <li>
+                  <button
+                    type="button"
+                    onClick={() => navigateTo({ page: 'about' })}
+                    className="hover:text-[#DDB47B] cursor-pointer"
+                  >
+                    {isLtr ? 'About Us' : 'درباره ما'}
+                  </button>
+                </li>
+                <li>
+                  <button
+                    type="button"
+                    onClick={() => navigateTo({ page: 'downloads' })}
+                    className="hover:text-[#DDB47B] cursor-pointer"
+                  >
+                    {isLtr ? 'Catalogue' : 'کاتالوگ'}
+                  </button>
+                </li>
+                <li>
+                  <button
+                    type="button"
+                    onClick={() => navigateTo({ page: 'knowledge' })}
+                    className="hover:text-[#DDB47B] cursor-pointer"
+                  >
+                    {isLtr ? 'Fairs & News' : 'نمایشگاه‌ها و اخبار'}
+                  </button>
+                </li>
+                <li>
+                  <button
+                    type="button"
+                    onClick={() => navigateTo({ page: 'products' })}
+                    className="hover:text-[#DDB47B] cursor-pointer"
+                  >
+                    {isLtr ? 'Shop' : 'فروشگاه'}
+                  </button>
+                </li>
+                <li>
+                  <button
+                    type="button"
+                    onClick={() => navigateTo({ page: 'contact' })}
+                    className="hover:text-[#DDB47B] cursor-pointer"
+                  >
+                    {isLtr ? 'Contact Us' : 'تماس با ما'}
+                  </button>
+                </li>
+                <li className="text-white/40 cursor-not-allowed flex items-center gap-1.5 select-none">
+                  <span>{isLtr ? 'Discover Iran' : 'کشف ایران'}</span>
+                  <span className="text-[10px] text-[#DDB47B]/75 border border-[#DDB47B]/30 rounded px-1">
+                    {isLtr ? 'Soon' : 'به‌زودی'}
+                  </span>
+                </li>
+                <li className="pt-2 border-t border-white/10">
+                  <button
+                    type="button"
+                    onClick={() => navigateTo({ page: 'admin' })}
+                    className="text-[#DDB47B] hover:underline font-bold flex items-center gap-1.5 cursor-pointer"
+                  >
+                    <LayoutDashboard className="w-3.5 h-3.5" />
+                    <span>{isLtr ? 'CMS Admin Panel' : 'پنل مدیریت کاتالوگ'}</span>
+                  </button>
+                </li>
+              </ul>
+            </div>
+          </div>
+
+          <div className="pt-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-white/50">
+            <div>{siteConfig.identity.copyrightText}</div>
+            <div className="flex items-center gap-4">
+              {siteConfig.identity.footerPromises.map((promise, idx) => (
+                <React.Fragment key={promise}>
+                  {idx > 0 && <span>•</span>}
+                  <span>{promise}</span>
+                </React.Fragment>
+              ))}
+            </div>
+          </div>
+        </div>
+      </footer>
+    </div>
+  );
+}
+
+export default App;

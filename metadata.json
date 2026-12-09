@@ -1,0 +1,6 @@
+{
+  "name": "Mola International Trading Group | هلدینگ بازرگانی مَلا",
+  "description": "پلتفرم جامع بازرگانی بین‌المللی، تامین استراتژیک مواد اولیه، مهندسی مالی، ترخیص گمرکی و لجستیک جهانی هلدینگ مَلا.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

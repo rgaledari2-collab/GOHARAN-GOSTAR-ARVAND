@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import {
   ProductItem,
   ProductDocumentItem,
@@ -107,6 +107,7 @@ export const InquiryListView: React.FC<InquiryListViewProps> = ({
   isOpen = false,
   onClose,
   items,
+  products,
   onUpdateItem,
   onRemoveItem,
   onClearList,
@@ -123,6 +124,15 @@ export const InquiryListView: React.FC<InquiryListViewProps> = ({
   const [message, setMessage] = useState('');
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [submittedTrackingCode, setSubmittedTrackingCode] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (mode !== 'drawer' || !isOpen || !onClose) return;
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') onClose();
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [mode, isOpen, onClose]);
 
   if (mode === 'drawer' && !isOpen) return null;
 
@@ -266,95 +276,129 @@ export const InquiryListView: React.FC<InquiryListViewProps> = ({
               </button>
             </div>
 
-            {items.map((item, idx) => (
-              <div key={item.productId} className="p-4 space-y-3">
-                <div className="flex items-start justify-between gap-3">
-                  <div>
-                    <div className="text-[11px] font-bold text-[#B88746]">
-                      {tr('ردیف', 'Item')}{' '}
-                      {isDocumentEn()
-                        ? `0${idx + 1}`
-                        : ['۰۱', '۰۲', '۰۳', '۰۴', '۰۵', '۰۶', '۰۷', '۰۸', '۰۹'][idx] ||
-                          idx + 1}{' '}
-                      · <span className="font-mono-index">{item.productCode}</span>
+            {items.map((item, idx) => {
+              const matchedProduct = products.find((p) => p.id === item.productId);
+              return (
+                <div key={item.productId} className="p-3.5 sm:p-4 space-y-3">
+                  <div className="flex items-start justify-between gap-2.5 sm:gap-3">
+                    <div className="flex items-start gap-2.5 sm:gap-3 min-w-0">
+                      {matchedProduct && (
+                        <button
+                          type="button"
+                          onClick={() => {
+                            if (mode === 'drawer' && onClose) onClose();
+                            onNavigate({ page: 'product-detail', slug: matchedProduct.slug });
+                          }}
+                          className="w-12 h-12 sm:w-14 sm:h-14 rounded-xl overflow-hidden bg-[#F5F2EB] border border-[#E9E6E0] shrink-0 cursor-pointer"
+                          title={item.productName}
+                        >
+                          <ResilientImage
+                            src={matchedProduct.media[0]?.url || STUDIO_IMAGES.heroFacetedGems}
+                            alt={item.productName}
+                            className="w-full h-full object-cover"
+                          />
+                        </button>
+                      )}
+                      <div className="min-w-0">
+                        <div className="text-[11px] font-bold text-[#B88746]">
+                          {tr('ردیف', 'Item')}{' '}
+                          {isDocumentEn()
+                            ? `0${idx + 1}`
+                            : ['۰۱', '۰۲', '۰۳', '۰۴', '۰۵', '۰۶', '۰۷', '۰۸', '۰۹'][idx] ||
+                              idx + 1}{' '}
+                          · <span className="font-mono-index">{item.productCode}</span>
+                        </div>
+                        <h4
+                          onClick={() => {
+                            if (!matchedProduct) return;
+                            if (mode === 'drawer' && onClose) onClose();
+                            onNavigate({ page: 'product-detail', slug: matchedProduct.slug });
+                          }}
+                          className={`text-xs sm:text-sm font-black text-[#0E1724] leading-snug break-words ${
+                            matchedProduct ? 'hover:text-[#B08246] cursor-pointer' : ''
+                          }`}
+                        >
+                          {item.productName}
+                        </h4>
+                      </div>
                     </div>
-                    <h4 className="text-sm font-black text-[#0E1724]">{item.productName}</h4>
-                  </div>
-                  <button
-                    type="button"
-                    onClick={() => onRemoveItem(item.productId)}
-                    className="text-[#5A626E] hover:text-red-600 p-1 cursor-pointer"
-                    title={tr('حذف کالا', 'Remove Item')}
-                  >
-                    <Trash2 className="w-4 h-4" />
-                  </button>
-                </div>
-
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                  <div>
-                    <label className="block text-[10px] text-[#5A626E] mb-1">
-                      {tr('مقدار موردنیاز:', 'Quantity:')}
-                    </label>
-                    <input
-                      type="text"
-                      value={item.requestedQuantity}
-                      onChange={(e) =>
-                        onUpdateItem(item.productId, { requestedQuantity: e.target.value })
-                      }
-                      className="w-full bg-[#F6F5F2] border border-[#E9E6E0] rounded-lg px-2.5 py-1.5 text-xs text-[#0E1724]"
-                    />
-                  </div>
-                  <div>
-                    <label className="block text-[10px] text-[#5A626E] mb-1">
-                      {tr('واحد:', 'Unit:')}
-                    </label>
-                    <input
-                      type="text"
-                      value={item.unit}
-                      onChange={(e) => onUpdateItem(item.productId, { unit: e.target.value })}
-                      className="w-full bg-[#F6F5F2] border border-[#E9E6E0] rounded-lg px-2.5 py-1.5 text-xs text-[#0E1724]"
-                    />
-                  </div>
-                  <div>
-                    <label className="block text-[10px] text-[#5A626E] mb-1">
-                      {tr('مسیر عرضه:', 'Supply Channel:')}
-                    </label>
-                    <select
-                      value={item.requestedSupplyChannel}
-                      onChange={(e) =>
-                        onUpdateItem(item.productId, {
-                          requestedSupplyChannel: e.target.value as 'any' | 'direct' | 'partner',
-                        })
-                      }
-                      className="w-full bg-[#F6F5F2] border border-[#E9E6E0] rounded-lg px-2 py-1.5 text-xs text-[#0E1724]"
+                    <button
+                      type="button"
+                      onClick={() => onRemoveItem(item.productId)}
+                      className="text-[#5A626E] hover:text-red-600 p-2 -m-1 rounded-lg hover:bg-red-50/70 transition-colors shrink-0 cursor-pointer"
+                      title={tr('حذف کالا', 'Remove Item')}
+                      aria-label={tr('حذف کالا', 'Remove Item')}
                     >
-                      <option value="any">
-                        {tr('مستقیم یا شبکه همکار', 'Direct or Partner Network')}
-                      </option>
-                      <option value="direct">{tr('فقط عرضه مستقیم', 'Direct Supply Only')}</option>
-                      <option value="partner">{tr('شبکه همکار', 'Partner Network')}</option>
-                    </select>
+                      <Trash2 className="w-4 h-4" />
+                    </button>
                   </div>
-                </div>
 
-                <input
-                  type="text"
-                  value={item.itemNote}
-                  onChange={(e) => onUpdateItem(item.productId, { itemNote: e.target.value })}
-                  placeholder={tr(
-                    'توضیح فنی این ردیف (گرید، ابعاد یا شرایط خاص)...',
-                    'Item specifications (cut, carat, grade, or packaging notes)...'
-                  )}
-                  className="w-full bg-[#F6F5F2] border border-[#E9E6E0] rounded-lg px-2.5 py-1.5 text-xs text-[#0E1724]"
-                />
-              </div>
-            ))}
+                  <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5 sm:gap-3">
+                    <div>
+                      <label className="block text-[10px] font-semibold text-[#5A626E] mb-1">
+                        {tr('مقدار موردنیاز:', 'Quantity:')}
+                      </label>
+                      <input
+                        type="text"
+                        value={item.requestedQuantity}
+                        onChange={(e) =>
+                          onUpdateItem(item.productId, { requestedQuantity: e.target.value })
+                        }
+                        className="w-full bg-[#F6F5F2] border border-[#E9E6E0] rounded-lg px-2.5 py-2 text-xs text-[#0E1724] outline-none focus:border-[#CFA368]"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-[10px] font-semibold text-[#5A626E] mb-1">
+                        {tr('واحد:', 'Unit:')}
+                      </label>
+                      <input
+                        type="text"
+                        value={item.unit}
+                        onChange={(e) => onUpdateItem(item.productId, { unit: e.target.value })}
+                        className="w-full bg-[#F6F5F2] border border-[#E9E6E0] rounded-lg px-2.5 py-2 text-xs text-[#0E1724] outline-none focus:border-[#CFA368]"
+                      />
+                    </div>
+                    <div className="col-span-2 sm:col-span-1">
+                      <label className="block text-[10px] font-semibold text-[#5A626E] mb-1">
+                        {tr('مسیر عرضه:', 'Supply Channel:')}
+                      </label>
+                      <select
+                        value={item.requestedSupplyChannel}
+                        onChange={(e) =>
+                          onUpdateItem(item.productId, {
+                            requestedSupplyChannel: e.target.value as 'any' | 'direct' | 'partner',
+                          })
+                        }
+                        className="w-full bg-[#F6F5F2] border border-[#E9E6E0] rounded-lg px-2.5 py-2 text-xs text-[#0E1724] outline-none focus:border-[#CFA368]"
+                      >
+                        <option value="any">
+                          {tr('مستقیم یا شبکه همکار', 'Direct or Partner Network')}
+                        </option>
+                        <option value="direct">{tr('فقط عرضه مستقیم', 'Direct Supply Only')}</option>
+                        <option value="partner">{tr('شبکه همکار', 'Partner Network')}</option>
+                      </select>
+                    </div>
+                  </div>
+
+                  <input
+                    type="text"
+                    value={item.itemNote}
+                    onChange={(e) => onUpdateItem(item.productId, { itemNote: e.target.value })}
+                    placeholder={tr(
+                      'توضیح فنی این ردیف (گرید، ابعاد یا شرایط خاص)...',
+                      'Item specifications (cut, carat, grade, or packaging notes)...'
+                    )}
+                    className="w-full bg-[#F6F5F2] border border-[#E9E6E0] rounded-lg px-2.5 py-2 text-xs text-[#0E1724] outline-none focus:border-[#CFA368]"
+                  />
+                </div>
+              );
+            })}
           </div>
 
           {/* فرم مشخصات سازمان */}
           <form
             onSubmit={handleSubmit}
-            className="bg-[#FFFFFF] rounded-2xl border border-[#E9E6E0] p-6 space-y-4 shadow-xs"
+            className="bg-[#FFFFFF] rounded-2xl border border-[#E9E6E0] p-4 sm:p-6 space-y-4 shadow-xs"
           >
             <div className="flex items-center gap-2 text-[11px] font-bold text-[#B88746]">
               <span className="w-0.5 h-3.5 bg-[#B88746]" />
@@ -374,7 +418,7 @@ export const InquiryListView: React.FC<InquiryListViewProps> = ({
               </div>
             )}
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-3.5">
               <div>
                 <label className="block text-xs font-bold text-[#0E1724] mb-1">
                   {tr('نام شرکت / گالری / سازمان *', 'Company / Gallery / Organization *')}
@@ -384,7 +428,7 @@ export const InquiryListView: React.FC<InquiryListViewProps> = ({
                   required
                   value={companyName}
                   onChange={(e) => setCompanyName(e.target.value)}
-                  className="w-full bg-[#F6F5F2] border border-[#E9E6E0] rounded-xl px-3 py-2 text-xs outline-none focus:border-[#CFA368]"
+                  className="w-full bg-[#F6F5F2] border border-[#E9E6E0] rounded-xl px-3 py-2.5 text-xs outline-none focus:border-[#CFA368]"
                 />
               </div>
               <div>
@@ -396,7 +440,7 @@ export const InquiryListView: React.FC<InquiryListViewProps> = ({
                   required
                   value={contactName}
                   onChange={(e) => setContactName(e.target.value)}
-                  className="w-full bg-[#F6F5F2] border border-[#E9E6E0] rounded-xl px-3 py-2 text-xs outline-none focus:border-[#CFA368]"
+                  className="w-full bg-[#F6F5F2] border border-[#E9E6E0] rounded-xl px-3 py-2.5 text-xs outline-none focus:border-[#CFA368]"
                 />
               </div>
               <div>
@@ -408,7 +452,7 @@ export const InquiryListView: React.FC<InquiryListViewProps> = ({
                   required
                   value={phone}
                   onChange={(e) => setPhone(e.target.value)}
-                  className="w-full bg-[#F6F5F2] border border-[#E9E6E0] rounded-xl px-3 py-2 text-xs outline-none focus:border-[#CFA368] dir-ltr text-start"
+                  className="w-full bg-[#F6F5F2] border border-[#E9E6E0] rounded-xl px-3 py-2.5 text-xs outline-none focus:border-[#CFA368] dir-ltr text-start"
                 />
               </div>
               <div>
@@ -419,7 +463,7 @@ export const InquiryListView: React.FC<InquiryListViewProps> = ({
                   type="text"
                   value={province}
                   onChange={(e) => setProvince(e.target.value)}
-                  className="w-full bg-[#F6F5F2] border border-[#E9E6E0] rounded-xl px-3 py-2 text-xs outline-none focus:border-[#CFA368]"
+                  className="w-full bg-[#F6F5F2] border border-[#E9E6E0] rounded-xl px-3 py-2.5 text-xs outline-none focus:border-[#CFA368]"
                 />
               </div>
             </div>
@@ -456,42 +500,52 @@ export const InquiryListView: React.FC<InquiryListViewProps> = ({
 
   if (mode === 'drawer') {
     return (
-      <div className="fixed inset-0 z-50 flex justify-end bg-[#08111C]/75 backdrop-blur-xs">
-        <div className="w-full max-w-xl bg-[#FAF9F6] h-full overflow-y-auto gpa-scroll-light p-6 border-s border-[#E9E6E0] shadow-2xl">
-          <div className="flex items-center justify-between pb-4 mb-6 border-b border-[#E2DFD9]">
-            <div>
-              <span className="text-[11px] font-bold text-[#B88746] block">
+      <div
+        role="dialog"
+        aria-modal="true"
+        onClick={(e) => {
+          if (e.target === e.currentTarget && onClose) onClose();
+        }}
+        className="fixed inset-0 z-50 flex justify-end bg-[#08111C]/75 backdrop-blur-xs"
+      >
+        <div className="w-full sm:max-w-xl bg-[#FAF9F6] h-[100dvh] flex flex-col border-s border-[#E9E6E0] shadow-2xl overflow-hidden">
+          <div className="shrink-0 flex items-center justify-between gap-2 px-4 py-3.5 sm:px-6 sm:py-4 border-b border-[#E2DFD9] bg-[#FAF9F6]">
+            <div className="min-w-0">
+              <span className="text-[10px] sm:text-[11px] font-bold text-[#B88746] block truncate">
                 {tr('دفتر درخواست چندکالایی', 'Multi-Item Trade Shortlist')}
               </span>
-              <h2 className="text-base font-black text-[#0E1724]">
+              <h2 className="text-sm sm:text-base font-black text-[#0E1724] truncate">
                 {tr(
                   `فهرست استعلام من · ${items.length} کالا`,
                   `My Inquiry List · ${items.length} Items`
                 )}
               </h2>
             </div>
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-2 shrink-0">
               <button
                 type="button"
                 onClick={() => {
                   if (onClose) onClose();
                   onNavigate({ page: 'inquiry-list' });
                 }}
-                className="text-xs font-bold text-[#B88746] hover:underline me-2 cursor-pointer"
+                className="text-[11px] sm:text-xs font-bold text-[#B88746] hover:underline px-2 py-1.5 cursor-pointer"
               >
                 {tr('صفحه کامل', 'Full Page')}
               </button>
               <button
                 type="button"
                 onClick={onClose}
-                className="h-9 w-9 bg-[#FFFFFF] border border-[#E9E6E0] flex items-center justify-center rounded-xl cursor-pointer"
+                aria-label={tr('بستن فهرست استعلام', 'Close Inquiry Drawer')}
+                className="h-9 w-9 bg-[#FFFFFF] border border-[#E9E6E0] hover:border-[#CFA368] flex items-center justify-center rounded-xl transition-colors cursor-pointer"
               >
-                <X className="w-4 h-4" />
+                <X className="w-4 h-4 text-[#0E1724]" />
               </button>
             </div>
           </div>
 
-          {renderShortlistBody()}
+          <div className="flex-1 overflow-y-auto overscroll-contain gpa-scroll-light px-4 py-4 sm:p-6 pb-8">
+            {renderShortlistBody()}
+          </div>
         </div>
       </div>
     );
@@ -1257,144 +1311,418 @@ export const ProductComparisonModal: React.FC<ProductComparisonModalProps> = ({
   inquiryProductIds,
   onNavigate,
 }) => {
+  const [differencesOnly, setDifferencesOnly] = useState(false);
+
+  useEffect(() => {
+    if (!isOpen) return;
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') onClose();
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [isOpen, onClose]);
+
   if (!isOpen) return null;
 
   const comparedProducts = products.filter((p) => compareProductIds.includes(p.id));
+  const naLabel = tr('اعلام نشده', 'N/A');
+
+  interface ComparisonRowData {
+    id: string;
+    label: string;
+    isMono?: boolean;
+    values: Array<{ productId: string; text: string; lines?: string[] }>;
+    hasDifference: boolean;
+  }
+
+  const allRows: ComparisonRowData[] = [];
+
+  if (comparedProducts.length > 0) {
+    const brandValues = comparedProducts.map((prod) => {
+      const b = brands.find((br) => br.id === prod.brandId);
+      return {
+        productId: prod.id,
+        text: b ? `${b.name} (${b.relationshipLabel})` : naLabel,
+      };
+    });
+    allRows.push({
+      id: '__brand__',
+      label: tr('برند و رابطه', 'Brand & Relationship'),
+      values: brandValues,
+      hasDifference: new Set(brandValues.map((v) => v.text)).size > 1,
+    });
+
+    const offerValues = comparedProducts.map((prod) => {
+      const offers = supplyOffers.filter((o) => o.productId === prod.id && o.isPublic);
+      const lines =
+        offers.length > 0
+          ? offers.map((o) => `${o.supplyChannelLabel}: ${o.minimumQuantity} ${o.quantityUnit}`)
+          : [naLabel];
+      return {
+        productId: prod.id,
+        text: lines.join(' | '),
+        lines,
+      };
+    });
+    allRows.push({
+      id: '__supply__',
+      label: tr('مسیر عرضه و حداقل سفارش', 'Supply Channel & MOQ'),
+      values: offerValues,
+      hasDifference: new Set(offerValues.map((v) => v.text)).size > 1,
+    });
+
+    attributes.forEach((attr) => {
+      const attrValues = comparedProducts.map((prod) => ({
+        productId: prod.id,
+        text: prod.attributes[attr.id] || naLabel,
+      }));
+      allRows.push({
+        id: attr.id,
+        label: attr.name,
+        isMono: true,
+        values: attrValues,
+        hasDifference: new Set(attrValues.map((v) => v.text)).size > 1,
+      });
+    });
+  }
+
+  const visibleRows =
+    differencesOnly && comparedProducts.length > 1
+      ? allRows.filter((row) => row.hasDifference)
+      : allRows;
 
   return (
-    <div className="fixed inset-0 z-50 bg-[#08111C]/80 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto gpa-scroll-dark">
-      <div className="bg-[#FFFFFF] rounded-2xl border border-[#E9E6E0] w-full max-w-6xl max-h-[90vh] overflow-y-auto gpa-scroll-light p-6 lg:p-8 shadow-2xl">
-        <div className="flex items-center justify-between pb-4 mb-6 border-b border-[#E9E6E0]">
-          <div>
-            <span className="text-xs font-bold text-[#B88746] block mb-0.5">
+    <div
+      role="dialog"
+      aria-modal="true"
+      onClick={(e) => {
+        if (e.target === e.currentTarget) onClose();
+      }}
+      className="fixed inset-0 z-50 bg-[#08111C]/80 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4"
+    >
+      <div className="bg-[#FFFFFF] w-full max-w-6xl h-[100dvh] sm:h-auto sm:max-h-[90vh] rounded-none sm:rounded-2xl border-0 sm:border sm:border-[#E9E6E0] flex flex-col overflow-hidden shadow-2xl">
+        {/* Pinned Header */}
+        <div className="shrink-0 flex items-center justify-between gap-3 px-4 py-3.5 sm:px-6 sm:py-5 border-b border-[#E9E6E0] bg-[#FFFFFF]">
+          <div className="min-w-0">
+            <span className="text-[11px] sm:text-xs font-bold text-[#B88746] block mb-0.5 truncate">
               {tr(
                 'جدول تطبیقی مشخصات فنی و شرایط عرضه',
                 'Comparative Technical Specifications & Supply Terms'
               )}
             </span>
-            <h2 className="text-lg font-black text-[#0E1724]">
+            <h2 className="text-sm sm:text-lg font-black text-[#0E1724] truncate">
               {tr(
                 `برگه مقایسه مشخصات فنی (${comparedProducts.length} از ۴ کالا)`,
                 `Technical Comparison Sheet (${comparedProducts.length} of 4 Items)`
               )}
             </h2>
           </div>
-          <button
-            type="button"
-            onClick={onClose}
-            className="h-9 w-9 bg-[#F6F5F2] border border-[#E9E6E0] flex items-center justify-center rounded-xl cursor-pointer"
-          >
-            <X className="w-4 h-4" />
-          </button>
+
+          <div className="flex items-center gap-2 shrink-0">
+            {comparedProducts.length > 1 && (
+              <button
+                type="button"
+                onClick={() => setDifferencesOnly((prev) => !prev)}
+                className={`px-2.5 sm:px-3 py-2 rounded-lg text-[11px] font-bold border transition-colors cursor-pointer ${
+                  differencesOnly
+                    ? 'bg-[#08111C] text-[#DDB47B] border-[#08111C]'
+                    : 'bg-[#FAF9F6] text-[#47505E] border-[#E5E2DC] hover:border-[#CFA368]'
+                }`}
+              >
+                {tr('فقط تفاوت‌ها', 'Differences Only')}
+              </button>
+            )}
+            <button
+              type="button"
+              onClick={onClose}
+              aria-label={tr('بستن برگه مقایسه', 'Close Comparison Sheet')}
+              className="h-9 w-9 bg-[#F6F5F2] border border-[#E9E6E0] hover:border-[#CFA368] flex items-center justify-center rounded-xl transition-colors cursor-pointer"
+            >
+              <X className="w-4 h-4 text-[#0E1724]" />
+            </button>
+          </div>
         </div>
 
-        {comparedProducts.length === 0 ? (
-          <div className="p-10 text-center text-xs text-[#5A626E]">
-            {tr('کالایی در برگه مقایسه قرار ندارد.', 'No items in the comparison sheet.')}
-          </div>
-        ) : (
-          <div className="overflow-x-auto rounded-xl border border-[#E9E6E0]">
-            <table className="w-full border-collapse text-xs">
-              <thead>
-                <tr className="bg-[#08111C] text-white">
-                  <th className="border-e border-white/10 p-4 text-start font-bold text-[#DDB47B] min-w-[170px]">
-                    {tr('ویژگی / مشخصه', 'Specification / Attribute')}
-                  </th>
-                  {comparedProducts.map((prod) => (
-                    <th
-                      key={prod.id}
-                      className="border-e border-white/10 p-4 text-start min-w-[220px] align-top"
-                    >
-                      <div className="flex items-center justify-between mb-1">
-                        <span className="font-mono-index text-[11px] text-[#DDB47B]">
-                          {prod.productCode}
-                        </span>
+        {/* Scrollable Content */}
+        <div className="flex-1 overflow-y-auto overscroll-contain gpa-scroll-light p-4 sm:p-6 lg:p-8 bg-[#FAF9F6] sm:bg-[#FFFFFF]">
+          {comparedProducts.length === 0 ? (
+            <div className="p-10 text-center text-xs text-[#5A626E]">
+              {tr('کالایی در برگه مقایسه قرار ندارد.', 'No items in the comparison sheet.')}
+            </div>
+          ) : (
+            <>
+              {/* Mobile View: Specimen Strip + Stacked Attribute Cards */}
+              <div className="md:hidden space-y-4 pb-6">
+                <div className="flex gap-3 overflow-x-auto pb-2 snap-x snap-mandatory -mx-1 px-1">
+                  {comparedProducts.map((prod) => {
+                    const isInInquiry = inquiryProductIds.includes(prod.id);
+                    return (
+                      <div
+                        key={prod.id}
+                        className="min-w-[215px] w-[72vw] max-w-[260px] shrink-0 snap-start bg-[#08111C] text-white rounded-xl p-3.5 border border-[#1E2E42] flex flex-col justify-between gap-3"
+                      >
+                        <div className="flex items-start gap-2.5">
+                          <div className="w-11 h-11 rounded-lg overflow-hidden bg-[#121F30] border border-white/10 shrink-0">
+                            <ResilientImage
+                              src={prod.media[0]?.url || STUDIO_IMAGES.heroFacetedGems}
+                              alt={prod.name}
+                              className="w-full h-full object-cover"
+                            />
+                          </div>
+                          <div className="min-w-0 flex-1">
+                            <div className="flex items-center justify-between gap-1">
+                              <span className="font-mono-index text-[10px] text-[#DDB47B] truncate">
+                                {prod.productCode}
+                              </span>
+                              <button
+                                type="button"
+                                onClick={() => onRemoveFromCompare(prod.id)}
+                                className="text-[10px] text-white/60 hover:text-[#DDB47B] cursor-pointer shrink-0"
+                              >
+                                {tr('حذف', 'Remove')}
+                              </button>
+                            </div>
+                            <button
+                              type="button"
+                              onClick={() => {
+                                onClose();
+                                onNavigate({ page: 'product-detail', slug: prod.slug });
+                              }}
+                              className="text-start text-xs font-bold text-white hover:text-[#DDB47B] leading-snug line-clamp-2 mt-0.5 cursor-pointer"
+                            >
+                              {prod.name}
+                            </button>
+                          </div>
+                        </div>
+
                         <button
                           type="button"
-                          onClick={() => onRemoveFromCompare(prod.id)}
-                          className="text-[11px] text-white/60 hover:text-[#DDB47B] font-normal cursor-pointer"
+                          onClick={() => onToggleInquiryItem(prod)}
+                          className="btn-gold-gradient w-full py-2 rounded-lg text-[11px] font-bold cursor-pointer"
                         >
-                          {tr('حذف', 'Remove')}
+                          {isInInquiry
+                            ? tr('✓ در فهرست استعلام', '✓ In Inquiry List')
+                            : tr('+ فهرست استعلام', '+ Add to Inquiry')}
                         </button>
                       </div>
+                    );
+                  })}
+                </div>
+
+                {visibleRows.length === 0 ? (
+                  <div className="bg-[#FFFFFF] border border-[#E9E6E0] rounded-xl p-6 text-center space-y-2.5">
+                    <p className="text-xs text-[#5A626E]">
+                      {tr(
+                        'همه مشخصات فنی این کالاها یکسان است.',
+                        'All specifications match across the compared items.'
+                      )}
+                    </p>
+                    <button
+                      type="button"
+                      onClick={() => setDifferencesOnly(false)}
+                      className="text-xs font-bold text-[#B88746] hover:underline cursor-pointer"
+                    >
+                      {tr('نمایش همه مشخصات', 'Show All Specifications')}
+                    </button>
+                  </div>
+                ) : (
+                  <div className="space-y-3">
+                    {visibleRows.map((row) => (
                       <div
-                        onClick={() => {
-                          onClose();
-                          onNavigate({ page: 'product-detail', slug: prod.slug });
-                        }}
-                        className="text-sm font-bold text-white hover:text-[#DDB47B] cursor-pointer mb-3"
+                        key={row.id}
+                        className="bg-[#FFFFFF] border border-[#E9E6E0] rounded-xl overflow-hidden"
                       >
-                        {prod.name}
-                      </div>
-                      <button
-                        type="button"
-                        onClick={() => onToggleInquiryItem(prod)}
-                        className="btn-gold-gradient w-full py-1.5 rounded-lg text-[11px] font-bold cursor-pointer"
-                      >
-                        {inquiryProductIds.includes(prod.id)
-                          ? tr('✓ در فهرست استعلام', '✓ In Inquiry List')
-                          : tr('+ فهرست استعلام', '+ Add to Inquiry')}
-                      </button>
-                    </th>
-                  ))}
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-[#E9E6E0]">
-                <tr>
-                  <td className="border-e border-[#E9E6E0] p-3.5 font-bold bg-[#F6F5F2]">
-                    {tr('برند و رابطه', 'Brand & Relationship')}
-                  </td>
-                  {comparedProducts.map((prod) => {
-                    const b = brands.find((br) => br.id === prod.brandId);
-                    return (
-                      <td key={prod.id} className="border-e border-[#E9E6E0] p-3.5">
-                        {b ? `${b.name} (${b.relationshipLabel})` : tr('اعلام نشده', 'N/A')}
-                      </td>
-                    );
-                  })}
-                </tr>
-                <tr>
-                  <td className="border-e border-[#E9E6E0] p-3.5 font-bold bg-[#F6F5F2]">
-                    {tr('مسیر عرضه و حداقل سفارش', 'Supply Channel & MOQ')}
-                  </td>
-                  {comparedProducts.map((prod) => {
-                    const offers = supplyOffers.filter(
-                      (o) => o.productId === prod.id && o.isPublic
-                    );
-                    return (
-                      <td key={prod.id} className="border-e border-[#E9E6E0] p-3.5 space-y-1">
-                        {offers.map((o) => (
-                          <div key={o.id}>
-                            {o.supplyChannelLabel}: {o.minimumQuantity} {o.quantityUnit}
+                        <div className="px-3.5 py-2.5 bg-[#F6F5F2] border-b border-[#EFECE6] flex items-center justify-between gap-2">
+                          <div className="flex items-center gap-2 min-w-0">
+                            {comparedProducts.length > 1 && row.hasDifference && (
+                              <span className="w-1 h-3.5 bg-[#B88746] shrink-0" />
+                            )}
+                            <span className="text-xs font-bold text-[#0E1724] truncate">
+                              {row.label}
+                            </span>
                           </div>
-                        ))}
-                      </td>
-                    );
-                  })}
-                </tr>
-                {attributes.map((attr) => (
-                  <tr key={attr.id}>
-                    <td className="border-e border-[#E9E6E0] p-3.5 font-bold bg-[#F6F5F2]">
-                      {attr.name}
-                    </td>
-                    {comparedProducts.map((prod) => (
-                      <td
-                        key={prod.id}
-                        className="border-e border-[#E9E6E0] p-3.5 font-mono-index text-[#0E1724]"
-                      >
-                        {prod.attributes[attr.id] || (
-                          <span className="font-sans text-[#5A626E]">
-                            {tr('اعلام نشده', 'N/A')}
-                          </span>
-                        )}
-                      </td>
+                          {comparedProducts.length > 1 && row.hasDifference && (
+                            <span className="text-[10px] font-semibold text-[#B08246] shrink-0">
+                              {tr('متفاوت', 'Differs')}
+                            </span>
+                          )}
+                        </div>
+                        <div className="divide-y divide-[#F3F0EA]">
+                          {comparedProducts.map((prod) => {
+                            const valObj = row.values.find((v) => v.productId === prod.id);
+                            const isMissing = !valObj || valObj.text === naLabel;
+                            return (
+                              <div
+                                key={prod.id}
+                                className="px-3.5 py-2.5 flex items-start justify-between gap-3 text-xs"
+                              >
+                                <div className="min-w-0 max-w-[44%]">
+                                  <span className="font-mono-index text-[10px] text-[#B88746] block">
+                                    {prod.productCode}
+                                  </span>
+                                  <span className="text-[11px] font-semibold text-[#47505E] line-clamp-1">
+                                    {prod.name}
+                                  </span>
+                                </div>
+                                <div
+                                  className={`text-end flex-1 break-words ${
+                                    isMissing
+                                      ? 'text-[#5A626E]'
+                                      : row.isMono
+                                        ? 'font-mono-index text-[#0E1724] font-semibold'
+                                        : 'text-[#0E1724] font-medium'
+                                  }`}
+                                >
+                                  {valObj?.lines ? (
+                                    <div className="space-y-0.5">
+                                      {valObj.lines.map((line, i) => (
+                                        <div key={i}>{line}</div>
+                                      ))}
+                                    </div>
+                                  ) : (
+                                    valObj?.text || naLabel
+                                  )}
+                                </div>
+                              </div>
+                            );
+                          })}
+                        </div>
+                      </div>
                     ))}
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        )}
+                  </div>
+                )}
+              </div>
+
+              {/* Desktop View: Full Matrix Table with Sticky First Column */}
+              <div className="hidden md:block">
+                {visibleRows.length === 0 ? (
+                  <div className="p-10 text-center border border-[#E9E6E0] rounded-xl space-y-2.5">
+                    <p className="text-xs text-[#5A626E]">
+                      {tr(
+                        'همه مشخصات فنی این کالاها یکسان است.',
+                        'All specifications match across the compared items.'
+                      )}
+                    </p>
+                    <button
+                      type="button"
+                      onClick={() => setDifferencesOnly(false)}
+                      className="text-xs font-bold text-[#B88746] hover:underline cursor-pointer"
+                    >
+                      {tr('نمایش همه مشخصات', 'Show All Specifications')}
+                    </button>
+                  </div>
+                ) : (
+                  <div className="overflow-x-auto rounded-xl border border-[#E9E6E0]">
+                    <table className="w-full border-collapse text-xs">
+                      <thead>
+                        <tr className="bg-[#08111C] text-white">
+                          <th className="sticky start-0 z-10 bg-[#08111C] border-e border-white/10 p-4 text-start font-bold text-[#DDB47B] min-w-[180px]">
+                            {tr('ویژگی / مشخصه', 'Specification / Attribute')}
+                          </th>
+                          {comparedProducts.map((prod) => (
+                            <th
+                              key={prod.id}
+                              className="border-e border-white/10 p-4 text-start min-w-[230px] align-top"
+                            >
+                              <div className="flex items-start gap-2.5 mb-3">
+                                <div className="w-11 h-11 rounded-lg overflow-hidden bg-[#121F30] border border-white/10 shrink-0">
+                                  <ResilientImage
+                                    src={prod.media[0]?.url || STUDIO_IMAGES.heroFacetedGems}
+                                    alt={prod.name}
+                                    className="w-full h-full object-cover"
+                                  />
+                                </div>
+                                <div className="min-w-0 flex-1">
+                                  <div className="flex items-center justify-between gap-2 mb-0.5">
+                                    <span className="font-mono-index text-[11px] text-[#DDB47B]">
+                                      {prod.productCode}
+                                    </span>
+                                    <button
+                                      type="button"
+                                      onClick={() => onRemoveFromCompare(prod.id)}
+                                      className="text-[11px] text-white/60 hover:text-[#DDB47B] font-normal cursor-pointer"
+                                    >
+                                      {tr('حذف', 'Remove')}
+                                    </button>
+                                  </div>
+                                  <div
+                                    onClick={() => {
+                                      onClose();
+                                      onNavigate({ page: 'product-detail', slug: prod.slug });
+                                    }}
+                                    className="text-sm font-bold text-white hover:text-[#DDB47B] cursor-pointer leading-snug"
+                                  >
+                                    {prod.name}
+                                  </div>
+                                </div>
+                              </div>
+                              <button
+                                type="button"
+                                onClick={() => onToggleInquiryItem(prod)}
+                                className="btn-gold-gradient w-full py-1.5 rounded-lg text-[11px] font-bold cursor-pointer"
+                              >
+                                {inquiryProductIds.includes(prod.id)
+                                  ? tr('✓ در فهرست استعلام', '✓ In Inquiry List')
+                                  : tr('+ فهرست استعلام', '+ Add to Inquiry')}
+                              </button>
+                            </th>
+                          ))}
+                        </tr>
+                      </thead>
+                      <tbody className="divide-y divide-[#E9E6E0]">
+                        {visibleRows.map((row) => (
+                          <tr
+                            key={row.id}
+                            className={
+                              comparedProducts.length > 1 && row.hasDifference
+                                ? 'bg-[#FDFBF7]'
+                                : 'bg-[#FFFFFF]'
+                            }
+                          >
+                            <td className="sticky start-0 z-10 border-e border-[#E9E6E0] p-3.5 font-bold bg-[#F6F5F2] text-[#0E1724]">
+                              <div className="flex items-center gap-2">
+                                {comparedProducts.length > 1 && row.hasDifference && (
+                                  <span className="w-0.5 h-3.5 bg-[#B88746] shrink-0" />
+                                )}
+                                <span>{row.label}</span>
+                              </div>
+                            </td>
+                            {comparedProducts.map((prod) => {
+                              const valObj = row.values.find((v) => v.productId === prod.id);
+                              const isMissing = !valObj || valObj.text === naLabel;
+                              return (
+                                <td
+                                  key={prod.id}
+                                  className={`border-e border-[#E9E6E0] p-3.5 ${
+                                    isMissing
+                                      ? 'text-[#5A626E]'
+                                      : row.isMono
+                                        ? 'font-mono-index text-[#0E1724]'
+                                        : 'text-[#0E1724]'
+                                  }`}
+                                >
+                                  {valObj?.lines ? (
+                                    <div className="space-y-1">
+                                      {valObj.lines.map((line, i) => (
+                                        <div key={i}>{line}</div>
+                                      ))}
+                                    </div>
+                                  ) : (
+                                    valObj?.text || naLabel
+                                  )}
+                                </td>
+                              );
+                            })}
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                )}
+              </div>
+            </>
+          )}
+        </div>
       </div>
     </div>
   );

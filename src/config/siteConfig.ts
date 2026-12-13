@@ -92,6 +92,12 @@ export function resolveAssetUrl(assetPathOrBundledUrl: string): string {
     return `${wpThemeUri}/${cleanRel}`;
   }
 
+  if (assetPathOrBundledUrl.startsWith('/assets/')) {
+    const baseUrl = import.meta.env.BASE_URL || './';
+    const normalizedBase = baseUrl.endsWith('/') ? baseUrl : `${baseUrl}/`;
+    return `${normalizedBase}${assetPathOrBundledUrl.replace(/^\//, '')}`;
+  }
+
   return assetPathOrBundledUrl;
 }
 

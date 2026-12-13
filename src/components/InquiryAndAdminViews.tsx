@@ -506,10 +506,10 @@ export const InquiryListView: React.FC<InquiryListViewProps> = ({
         onClick={(e) => {
           if (e.target === e.currentTarget && onClose) onClose();
         }}
-        className="fixed inset-0 z-50 flex justify-end bg-[#08111C]/75 backdrop-blur-xs"
+        className="fixed inset-0 z-50 flex justify-end bg-[#08111C]/70 backdrop-blur-md"
       >
         <div className="w-full sm:max-w-xl bg-[#FAF9F6] h-[100dvh] flex flex-col border-s border-[#E9E6E0] shadow-2xl overflow-hidden">
-          <div className="shrink-0 flex items-center justify-between gap-2 px-4 py-3.5 sm:px-6 sm:py-4 border-b border-[#E2DFD9] bg-[#FAF9F6]">
+          <div className="shrink-0 flex items-center justify-between gap-2 px-4 py-3.5 sm:px-6 sm:py-4 border-b border-[#E2DFD9] gpa-liquid-glass-ivory">
             <div className="min-w-0">
               <span className="text-[10px] sm:text-[11px] font-bold text-[#B88746] block truncate">
                 {tr('دفتر درخواست چندکالایی', 'Multi-Item Trade Shortlist')}
@@ -1398,11 +1398,11 @@ export const ProductComparisonModal: React.FC<ProductComparisonModalProps> = ({
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
-      className="fixed inset-0 z-50 bg-[#08111C]/80 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4"
+      className="fixed inset-0 z-50 bg-[#08111C]/72 backdrop-blur-md flex items-end sm:items-center justify-center p-0 sm:p-4"
     >
       <div className="bg-[#FFFFFF] w-full max-w-6xl h-[100dvh] sm:h-auto sm:max-h-[90vh] rounded-none sm:rounded-2xl border-0 sm:border sm:border-[#E9E6E0] flex flex-col overflow-hidden shadow-2xl">
         {/* Pinned Header */}
-        <div className="shrink-0 flex items-center justify-between gap-3 px-4 py-3.5 sm:px-6 sm:py-5 border-b border-[#E9E6E0] bg-[#FFFFFF]">
+        <div className="shrink-0 flex items-center justify-between gap-3 px-4 py-3.5 sm:px-6 sm:py-5 border-b border-[#E9E6E0] gpa-liquid-glass-ivory">
           <div className="min-w-0">
             <span className="text-[11px] sm:text-xs font-bold text-[#B88746] block mb-0.5 truncate">
               {tr(

@@ -431,16 +431,16 @@ export const TradeHouseHeader: React.FC<TradeHouseHeaderProps> = ({
   return (
     <header
       ref={headerRef}
-      className="sticky top-0 z-40 bg-[#08111C]/98 backdrop-blur-md text-white shadow-[0_10px_30px_rgba(4,9,18,0.28)]"
+      className="sticky top-0 z-40 gpa-liquid-glass-dark text-white"
     >
       {/* ردیف اول: نوار سرمه‌ای سلطنتی با نشان و عنوان متمرکز در وسط (دقیقاً مطابق مرجع GPA UNIVERSE) */}
       <div className="max-w-[1440px] mx-auto px-3 sm:px-8 h-[70px] sm:h-[74px] grid grid-cols-[1fr_auto_1fr] items-center gap-2">
-        {/* ستون اول: انتخابگر سه‌زبانه (فارسی | EN | FR) */}
+        {/* ستون اول: انتخابگر دوزبانه (فارسی | EN) */}
         <div className="flex items-center justify-start">
           <div
             role="group"
             aria-label="انتخاب زبان سایت / Language Switcher"
-            className="hidden sm:inline-flex items-center gap-0.5 bg-white/[0.06] border border-white/15 rounded-full p-0.5 text-[11px]"
+            className="hidden sm:inline-flex items-center gap-0.5 gpa-liquid-glass-control border border-white/20 rounded-full p-0.5 text-[11px]"
           >
             <button
               type="button"
@@ -468,7 +468,7 @@ export const TradeHouseHeader: React.FC<TradeHouseHeaderProps> = ({
           </div>
 
           {/* نسخه فشرده موبایل برای انتخاب زبان */}
-          <div className="sm:hidden flex items-center gap-1 bg-white/[0.06] border border-white/15 rounded-full p-0.5 text-[10px]">
+          <div className="sm:hidden flex items-center gap-1 gpa-liquid-glass-control border border-white/20 rounded-full p-0.5 text-[10px]">
             {(['fa', 'en'] as SiteLanguage[]).map((langCode) => (
               <button
                 key={langCode}
@@ -519,7 +519,7 @@ export const TradeHouseHeader: React.FC<TradeHouseHeaderProps> = ({
             className={`w-9 h-9 sm:w-10 sm:h-10 rounded-full border flex items-center justify-center transition-colors cursor-pointer ${
               globalSearchOpen
                 ? 'bg-[#DDB47B] text-[#08111C] border-[#DDB47B]'
-                : 'bg-white/[0.06] hover:bg-white/15 border-white/15 text-slate-200'
+                : 'gpa-liquid-glass-control hover:bg-white/15 border-white/20 text-slate-100'
             }`}
           >
             <Search className="w-4 h-4" />
@@ -538,7 +538,7 @@ export const TradeHouseHeader: React.FC<TradeHouseHeaderProps> = ({
             className={`xl:hidden w-9 h-9 sm:w-10 sm:h-10 rounded-full border flex items-center justify-center transition-all cursor-pointer ${
               mobileDrawerOpen
                 ? 'bg-[#DDB47B] text-[#08111C] border-[#DDB47B] shadow-[0_0_16px_rgba(221,180,123,0.45)]'
-                : 'bg-white/10 hover:bg-white/18 border-white/20 text-white'
+                : 'gpa-liquid-glass-control hover:bg-white/18 border-white/22 text-white'
             }`}
           >
             {mobileDrawerOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
@@ -546,8 +546,8 @@ export const TradeHouseHeader: React.FC<TradeHouseHeaderProps> = ({
         </div>
       </div>
 
-      {/* ردیف دوم (دسکتاپ): نوار ناوبری سفید شیری متمرکز (۹ گزینه شامل Catalogue و Fairs & News) */}
-      <div className="hidden xl:block bg-[#FAF9F6] border-t border-[#DDB47B]/40 border-b border-[#E8E5DF] text-[#08111C]">
+      {/* ردیف دوم (دسکتاپ): نوار ناوبری سفید شیری نیمه‌شفاف شیشه ویترین */}
+      <div className="hidden xl:block gpa-liquid-glass-ivory border-t border-[#DDB47B]/40 border-b border-[#E8E5DF]/80 text-[#08111C]">
         <div className="max-w-[1440px] mx-auto px-6 h-[46px] flex items-center justify-center">
           <nav
             aria-label={t('منوی اصلی سایت', 'Main Navigation Menu')}
@@ -605,7 +605,7 @@ export const TradeHouseHeader: React.FC<TradeHouseHeaderProps> = ({
       {/* ۶ Jewelry، Pearl، Accessories، Gemological services [GIA/IGI/GRS/GPA]، Education) */}
       {/* ==================================================================== */}
       {openDropdownId === 'gemstones-jewelry' && gemstonesMenu && (
-        <div className="hidden xl:block bg-[#0C1826] border-t border-b border-white/15 shadow-2xl text-white">
+        <div className="hidden xl:block gpa-liquid-glass-panel border-t border-b border-white/15 text-white">
           <div className="max-w-[1440px] mx-auto px-8 py-6">
             <div className="grid grid-cols-12 gap-8">
               {/* ستون ۱ (۴ ستون): ۸ زیرمجموعه اصلی Gemstones & Jewelry */}
@@ -743,7 +743,7 @@ export const TradeHouseHeader: React.FC<TradeHouseHeaderProps> = ({
       {/* زیرمنوی ۲: 4. Collections ▼ (فقط ۷ آیتم تصویر ۲)                      */}
       {/* ==================================================================== */}
       {openDropdownId === 'collections' && collectionsMenu && (
-        <div className="hidden xl:block bg-[#0C1826] border-t border-b border-white/15 shadow-2xl text-white">
+        <div className="hidden xl:block gpa-liquid-glass-panel border-t border-b border-white/15 text-white">
           <div className="max-w-[1440px] mx-auto px-8 py-6">
             <div className="grid grid-cols-4 gap-3.5">
               {(collectionsMenu.children || []).map((col) => (
@@ -768,7 +768,7 @@ export const TradeHouseHeader: React.FC<TradeHouseHeaderProps> = ({
       {/* زیرمنوی ۳: 5. Discover Iran (فقط ۷ آیتم تصویر ۵ — فعلاً غیرفعال)       */}
       {/* ==================================================================== */}
       {openDropdownId === 'discover-iran' && discoverIranMenu && (
-        <div className="hidden xl:block bg-[#0C1826] border-t border-b border-white/15 shadow-2xl text-white">
+        <div className="hidden xl:block gpa-liquid-glass-panel border-t border-b border-white/15 text-white">
           <div className="max-w-[1440px] mx-auto px-8 py-6">
             <div className="grid grid-cols-4 gap-3.5">
               {(discoverIranMenu.children || []).map((disc) => (
@@ -793,7 +793,7 @@ export const TradeHouseHeader: React.FC<TradeHouseHeaderProps> = ({
 
       {/* پنل جست‌وجوی سراسری به همراه Trending Searches متصل به هوک useTrendingSearches */}
       {globalSearchOpen && (
-        <div className="bg-[#0C1826] border-t border-b border-white/15 shadow-2xl text-white">
+        <div className="gpa-liquid-glass-panel border-t border-b border-white/15 text-white">
           <div className="max-w-[1100px] mx-auto px-4 sm:px-8 py-6 space-y-4">
             <form onSubmit={handleGlobalSearchSubmit} className="flex gap-2">
               <input
@@ -921,7 +921,7 @@ export const TradeHouseHeader: React.FC<TradeHouseHeaderProps> = ({
         {/* پنل کشویی موبایل */}
         <aside
           aria-label={isEn ? 'Mobile Navigation Drawer' : 'منوی کشویی موبایل'}
-          className={`absolute top-0 bottom-0 end-0 w-[88vw] max-w-[390px] bg-gradient-to-b from-[#08111C] via-[#0B1726] to-[#08111C] text-white h-[100dvh] overflow-y-auto gpa-scroll-dark border-s border-[#DDB47B]/30 shadow-[0_0_50px_rgba(0,0,0,0.75)] flex flex-col justify-between transition-transform duration-300 ease-out ${
+          className={`absolute top-0 bottom-0 end-0 w-[88vw] max-w-[390px] gpa-liquid-glass-panel text-white h-[100dvh] overflow-y-auto gpa-scroll-dark border-s border-[#DDB47B]/35 flex flex-col justify-between transition-transform duration-300 ease-out ${
             mobileDrawerOpen
               ? 'translate-x-0'
               : isEn

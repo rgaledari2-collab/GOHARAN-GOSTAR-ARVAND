@@ -986,7 +986,7 @@ export function App() {
         type="button"
         onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
         aria-label={language === 'en' ? 'Back to top' : 'بازگشت به بالای صفحه'}
-        className={`fixed bottom-5 right-5 z-30 w-11 h-11 rounded-full bg-[#08111C]/92 backdrop-blur-md hover:bg-[#102033] text-[#DDB47B] border border-[#DDB47B]/45 hover:border-[#DDB47B] shadow-[0_12px_30px_rgba(0,0,0,0.45)] flex items-center justify-center transition-all duration-300 cursor-pointer ${
+        className={`fixed bottom-5 right-5 z-30 w-11 h-11 rounded-full gpa-liquid-glass-dark hover:bg-[#102033] text-[#DDB47B] border border-[#DDB47B]/45 hover:border-[#DDB47B] flex items-center justify-center transition-all duration-300 cursor-pointer ${
           showBackToTop
             ? 'opacity-100 translate-y-0 pointer-events-auto'
             : 'opacity-0 translate-y-3 pointer-events-none'

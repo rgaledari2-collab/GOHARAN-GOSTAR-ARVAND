@@ -1,5 +1,32 @@
 @import "tailwindcss";
 
+/* ========================================================================== */
+/* فونت نمایشی «دوران» (Doran) — صرفاً برای تیترها و عناوین (وزن Bold به بالا) */
+/* ========================================================================== */
+@font-face {
+  font-family: 'Doran';
+  src: url('./assets/fonts/Doran-Bold.woff') format('woff');
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Doran';
+  src: url('./assets/fonts/Doran-ExtraBold.woff') format('woff');
+  font-weight: 800;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Doran';
+  src: url('./assets/fonts/Doran-ExtraBold.woff') format('woff');
+  font-weight: 900;
+  font-style: normal;
+  font-display: swap;
+}
+
 :root {
   --color-navy-deep: #08111C;
   --color-navy-card: #0C1826;
@@ -21,6 +48,24 @@ html {
   scroll-behavior: smooth;
   scrollbar-width: thin;
   scrollbar-color: rgba(207, 163, 104, 0.58) #08111c;
+}
+
+@layer base {
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
+    font-family: 'Doran', 'Vazirmatn', system-ui, -apple-system, sans-serif;
+    font-weight: 700;
+    font-synthesis-weight: none;
+  }
+}
+
+.font-heading-doran {
+  font-family: 'Doran', 'Vazirmatn', system-ui, -apple-system, sans-serif;
+  font-synthesis-weight: none;
 }
 
 /* ========================================================================== */

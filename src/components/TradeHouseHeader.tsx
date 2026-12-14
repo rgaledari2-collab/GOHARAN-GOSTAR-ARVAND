@@ -500,7 +500,7 @@ export const TradeHouseHeader: React.FC<TradeHouseHeaderProps> = ({
                 UNIVERSE
               </span>
             ) : (
-              <span className="text-sm sm:text-xl font-black tracking-tight text-white group-hover:text-[#F2DCBC] transition-colors leading-none whitespace-nowrap">
+              <span className="font-heading-doran text-base sm:text-[22px] font-black tracking-tight text-white group-hover:text-[#F2DCBC] transition-colors leading-none whitespace-nowrap">
                 گوهران پارس اروند
               </span>
             )}
@@ -939,7 +939,7 @@ export const TradeHouseHeader: React.FC<TradeHouseHeaderProps> = ({
               >
                 <GpaHeaderEmblem className="h-9 w-auto shrink-0" />
                 <div>
-                  <div className="text-sm font-black text-white leading-tight tracking-wide">
+                  <div className="font-heading-doran text-sm font-black text-white leading-tight tracking-wide">
                     {isEn ? 'UNIVERSE' : 'گوهران پارس اروند'}
                   </div>
                   <div className="font-mono-index text-[10px] font-bold text-[#DDB47B] mt-0.5 uppercase tracking-wider">

@@ -1043,7 +1043,7 @@ export function App() {
                   <GpaHeaderEmblem className="h-10 w-auto" />
                 </div>
                 <div>
-                  <div className="text-base font-black text-white leading-snug">
+                  <div className="font-heading-doran text-base font-black text-white leading-snug">
                     {siteConfig.identity.persianBrandName}
                   </div>
                   <div className="font-mono-index text-xs font-bold tracking-wider text-[#DDB47B] uppercase dir-ltr text-start mt-0.5">

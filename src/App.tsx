@@ -305,9 +305,6 @@ export function App() {
   // فیلتر زنده ویترین آثار صفحه اصلی
   const [homeCollectionFilter, setHomeCollectionFilter] =
     useState<HomeCollectionFilter>('all');
-  // استعلام سریع اصالت گزارش گوهرشناسی / کد اثر (کاربردی)
-  const [certInput, setCertInput] = useState('');
-  const [certQueriedCode, setCertQueriedCode] = useState<string | null>(null);
   const [showBackToTop, setShowBackToTop] = useState(false);
 
   // جست‌وجوی هیرو + هوک ردیابی و ذخیره‌سازی جست‌وجوهای پرطرفدار (Trending Searches) در localStorage
@@ -726,20 +723,14 @@ export function App() {
       categories={locCategories}
       attributes={locAttributes}
       products={locProducts}
-      documents={locDocuments}
       homeCollectionFilter={homeCollectionFilter}
       onChangeHomeCollectionFilter={setHomeCollectionFilter}
-      certInput={certInput}
-      onChangeCertInput={setCertInput}
-      certQueriedCode={certQueriedCode}
-      onVerifyCertCode={setCertQueriedCode}
       compareProductIds={compareProductIds}
       inquiryProductIds={inquiryProductIds}
       onNavigate={navigateTo}
       onToggleCompareItem={handleToggleCompareItem}
       onToggleInquiryItem={handleToggleInquiryItem}
       onOpenCompareModal={() => setIsCompareModalOpen(true)}
-      onOpenInquiryDrawer={() => setIsInquiryDrawerOpen(true)}
     />
   );
 

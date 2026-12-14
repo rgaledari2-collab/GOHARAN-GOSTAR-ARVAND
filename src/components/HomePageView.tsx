@@ -11,7 +11,6 @@ import {
 import type {
   AttributeDefinition,
   CategoryItem,
-  ProductDocumentItem,
   ProductItem,
 } from '../data/tradeHouseData';
 import type { SiteConfig, SiteLanguage } from '../config/siteConfig';
@@ -19,7 +18,6 @@ import type { TradeHouseRoute } from './TradeHouseHeader';
 import { ResilientImage } from './ResilientImage';
 import { GpaLogoMotion } from './GpaLogoMotion';
 import { VaultEmptyState } from './VaultEmptyState';
-import { VaultAuthenticityPlate } from './VaultAuthenticityPlate';
 import {
   CatalogLayoutToggle,
   getCatalogGridClasses,
@@ -49,20 +47,14 @@ interface HomePageViewProps {
   categories: CategoryItem[];
   attributes: AttributeDefinition[];
   products: ProductItem[];
-  documents: ProductDocumentItem[];
   homeCollectionFilter: HomeCollectionFilter;
   onChangeHomeCollectionFilter: (filter: HomeCollectionFilter) => void;
-  certInput: string;
-  onChangeCertInput: (value: string) => void;
-  certQueriedCode: string | null;
-  onVerifyCertCode: (code: string | null) => void;
   compareProductIds: string[];
   inquiryProductIds: string[];
   onNavigate: (route: TradeHouseRoute) => void;
   onToggleCompareItem: (productId: string) => void;
   onToggleInquiryItem: (product: ProductItem) => void;
   onOpenCompareModal: () => void;
-  onOpenInquiryDrawer: () => void;
 }
 
 export const HomePageView: React.FC<HomePageViewProps> = ({
@@ -81,20 +73,14 @@ export const HomePageView: React.FC<HomePageViewProps> = ({
   categories,
   attributes,
   products,
-  documents,
   homeCollectionFilter,
   onChangeHomeCollectionFilter,
-  certInput,
-  onChangeCertInput,
-  certQueriedCode,
-  onVerifyCertCode,
   compareProductIds,
   inquiryProductIds,
   onNavigate,
   onToggleCompareItem,
   onToggleInquiryItem,
   onOpenCompareModal,
-  onOpenInquiryDrawer,
 }) => {
   const isLtr = language === 'en';
 
@@ -193,47 +179,6 @@ export const HomePageView: React.FC<HomePageViewProps> = ({
     return byTab.slice(0, 6);
   }, [products, homeCollectionFilter]);
 
-  // استعلام سریع کد اثر یا گزارش گوهرشناسی از خزانه (بخش ۴)
-  const verifiedCertResult = useMemo(() => {
-    if (!certQueriedCode) return null;
-    const q = certQueriedCode.trim().toLowerCase();
-    if (!q) return null;
-
-    const matchedProduct = products.find(
-      (p) =>
-        p.productCode.toLowerCase() === q ||
-        p.productCode.toLowerCase().includes(q) ||
-        p.name.toLowerCase().includes(q)
-    );
-
-    if (!matchedProduct) {
-      return { found: false as const, code: certQueriedCode.trim() };
-    }
-
-    const matchedDocs = documents.filter((doc) => doc.productId === matchedProduct.id);
-    const matchedCategory = categories.find((c) => c.id === matchedProduct.primaryCategoryId);
-
-    return {
-      found: true as const,
-      code: matchedProduct.productCode,
-      product: matchedProduct,
-      categoryName: matchedCategory?.name || '',
-      primaryDoc: matchedDocs[0] || null,
-    };
-  }, [certQueriedCode, products, documents, categories]);
-
-  const handleCertVerifySubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    const cleaned = certInput.trim();
-    if (!cleaned) return;
-    onVerifyCertCode(cleaned);
-  };
-
-  const handleSampleCertVerify = (code: string) => {
-    onChangeCertInput(code);
-    onVerifyCertCode(code);
-  };
-
   const filterTabs: { id: HomeCollectionFilter; label: string }[] = [
     {
       id: 'all',
@@ -256,8 +201,6 @@ export const HomePageView: React.FC<HomePageViewProps> = ({
       label: isLtr ? 'Pearls & Collections' : 'مروارید و کلکسیون‌ها',
     },
   ];
-
-  const sampleVaultCodes = ['GPA-GEM-001', 'GPA-CAB-002', 'GPA-JWL-003', 'GPA-COL-007'];
 
   return (
     <div
@@ -399,15 +342,12 @@ export const HomePageView: React.FC<HomePageViewProps> = ({
                 </button>
                 <button
                   type="button"
-                  onClick={() => {
-                    const el = document.getElementById('vault-verify');
-                    if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
-                  }}
+                  onClick={() => onNavigate({ page: 'services' })}
                   className="px-5 py-3 rounded-lg border border-white/20 hover:border-[#DDB47B]/60 text-white/90 hover:text-white text-xs sm:text-sm font-medium inline-flex items-center gap-2 transition-colors whitespace-nowrap"
                 >
                   <ShieldCheck className="w-4 h-4 text-[#DDB47B]" />
                   <span>
-                    {isLtr ? 'Verify Vault Code' : 'استعلام اصالت و کد اثر'}
+                    {isLtr ? 'Gemological Services' : 'خدمات گوهرشناسی و کارشناسی'}
                   </span>
                 </button>
               </div>
@@ -1053,262 +993,68 @@ export const HomePageView: React.FC<HomePageViewProps> = ({
       </section>
 
       {/* ================================================================ */}
-      {/* بخش ۴: ابزار کاربردی استعلام اصالت کد اثر + استاندارد آزمایشگاه   */}
+      {/* بخش ۴: ارکان استاندارد آزمایشگاه گوهرشناسی و تأمین مستقیم         */}
       {/* ================================================================ */}
       <section
-        id="vault-verify"
-        aria-labelledby="vault-verify-heading"
+        aria-label={isLtr ? 'Gemological Standards & Direct Supply' : 'استانداردهای گوهرشناسی و تأمین مستقیم'}
         className="bg-[#08111C] text-white border-t border-white/10"
       >
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-20">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-14 items-start">
-            {/* ستون اول (۷ ستون): فرم زنده استعلام کد اثر و شناسنامه */}
-            <div className="lg:col-span-7 space-y-6">
-              <div>
-                <p className="text-[11px] font-semibold tracking-[0.2em] uppercase text-[#DDB47B] mb-2">
-                  {isLtr ? 'Instant Vault & Lab Lookup' : 'ابزار کاربردی بررسی اصالت'}
-                </p>
-                <h2
-                  id="vault-verify-heading"
-                  className="text-2xl sm:text-3xl font-bold text-white leading-snug"
-                >
-                  {isLtr
-                    ? 'Verify a Vault Code or Gemological Report'
-                    : 'استعلام فوری کد اثر و شناسنامه گوهرشناسی'}
-                </h2>
-                <p className="mt-2.5 text-sm text-white/70 leading-relaxed max-w-xl">
-                  {isLtr
-                    ? 'Enter any GPA vault code to immediately verify stone provenance, linked laboratory report, and open its full technical dossier.'
-                    : 'کد اختصاصی اثر (مانند GPA-GEM-001) را وارد کنید تا اصالت، خاستگاه و گزارش آزمایشگاهی متصل به آن را به‌صورت آنی بررسی کنید.'}
-                </p>
-              </div>
-
-              <form onSubmit={handleCertVerifySubmit} className="max-w-xl">
-                <div className="flex items-center rounded-xl bg-white/[0.06] border border-white/15 focus-within:border-[#DDB47B]/75 transition-colors">
-                  <ShieldCheck className="w-4 h-4 text-[#DDB47B] shrink-0 mx-4" />
-                  <input
-                    type="text"
-                    value={certInput}
-                    onChange={(e) => onChangeCertInput(e.target.value)}
-                    dir="ltr"
-                    placeholder="GPA-GEM-001"
-                    className="w-full py-3.5 bg-transparent text-sm text-white font-mono placeholder:text-white/35 focus:outline-none text-start"
-                  />
-                  {certInput && (
-                    <button
-                      type="button"
-                      onClick={() => {
-                        onChangeCertInput('');
-                        onVerifyCertCode(null);
-                      }}
-                      aria-label={isLtr ? 'Clear code' : 'پاک کردن کد'}
-                      className="p-2 text-white/45 hover:text-white transition-colors"
-                    >
-                      <X className="w-4 h-4" />
-                    </button>
-                  )}
-                  <button
-                    type="submit"
-                    className="shrink-0 m-1.5 px-5 py-2.5 rounded-lg bg-[#DDB47B] hover:bg-[#E7C695] text-[#08111C] text-xs sm:text-sm font-bold transition-colors whitespace-nowrap"
-                  >
-                    {isLtr ? 'Verify' : 'بررسی اصالت'}
-                  </button>
-                </div>
-
-                {/* کدهای نمونه برای آزمایش یک‌کلیک */}
-                <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs text-white/55">
-                  <span>{isLtr ? 'Try code:' : 'نمونه کدهای فعال:'}</span>
-                  {sampleVaultCodes.map((code) => (
-                    <button
-                      key={code}
-                      type="button"
-                      onClick={() => handleSampleCertVerify(code)}
-                      className="font-mono text-[#DDB47B]/90 hover:text-[#DDB47B] underline-offset-4 hover:underline transition-colors"
-                    >
-                      {code}
-                    </button>
-                  ))}
-                </div>
-              </form>
-
-              {/* نتیجه آنی بررسی اصالت با انیمیشن نرم پلاک هولوگرام و مهر برنجی */}
-              {verifiedCertResult && (
-                <div
-                  key={`${verifiedCertResult.found ? 'ok' : 'miss'}-${verifiedCertResult.code}`}
-                  className="gpa-cert-card-reveal max-w-xl rounded-xl border border-[#DDB47B]/35 bg-white/[0.04] p-5"
-                >
-                  {verifiedCertResult.found ? (
-                    <div className="space-y-4">
-                      <VaultAuthenticityPlate
-                        code={verifiedCertResult.code}
-                        language={language}
-                        certificateLabel={
-                          verifiedCertResult.primaryDoc
-                            ? `${verifiedCertResult.primaryDoc.version} · ${verifiedCertResult.primaryDoc.documentType}`
-                            : undefined
-                        }
-                      />
-
-                      <div>
-                        <p className="text-[11px] font-semibold text-[#DDB47B] mb-1">
-                          {isLtr
-                            ? 'Verified GPA Vault Record'
-                            : 'تأییدشده در ثبت رسمی خزانه گوهران پارس اروند'}
-                        </p>
-                        <h3 className="text-base font-bold text-white">
-                          {verifiedCertResult.product.name}
-                        </h3>
-                      </div>
-
-                      <dl className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-3 border-t border-white/10 text-xs">
-                        <div>
-                          <dt className="text-white/45 mb-0.5">
-                            {isLtr ? 'Division' : 'گروه تخصصی'}
-                          </dt>
-                          <dd className="text-white/90 font-medium">
-                            {verifiedCertResult.categoryName}
-                          </dd>
-                        </div>
-                        <div>
-                          <dt className="text-white/45 mb-0.5">
-                            {isLtr ? 'Provenance' : 'خاستگاه ثبت‌شده'}
-                          </dt>
-                          <dd className="text-white/90 font-medium">
-                            {verifiedCertResult.product.originInfo}
-                          </dd>
-                        </div>
-                        {verifiedCertResult.primaryDoc && (
-                          <div className="sm:col-span-2">
-                            <dt className="text-white/45 mb-0.5">
-                              {isLtr ? 'Attached Laboratory Report' : 'گزارش و مستند متصل'}
-                            </dt>
-                            <dd className="text-white/90 font-medium">
-                              {verifiedCertResult.primaryDoc.title} (
-                              {verifiedCertResult.primaryDoc.version})
-                            </dd>
-                          </div>
-                        )}
-                      </dl>
-
-                      <div className="pt-2 flex flex-wrap items-center gap-3">
-                        <button
-                          type="button"
-                          onClick={() =>
-                            onNavigate({
-                              page: 'product-detail',
-                              slug: verifiedCertResult.product.slug,
-                            })
-                          }
-                          className="px-4 py-2 rounded-lg bg-[#DDB47B] hover:bg-[#E7C695] text-[#08111C] text-xs font-bold inline-flex items-center gap-1.5 transition-colors"
-                        >
-                          <span>
-                            {isLtr ? 'Open Full Dossier' : 'مشاهده پرونده کامل اثر'}
-                          </span>
-                          <ArrowLeft className={`w-3.5 h-3.5 ${isLtr ? 'rotate-180' : ''}`} />
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => {
-                            if (!inquiryProductIds.includes(verifiedCertResult.product.id)) {
-                              onToggleInquiryItem(verifiedCertResult.product);
-                            }
-                            onOpenInquiryDrawer();
-                          }}
-                          className="px-4 py-2 rounded-lg border border-white/20 hover:border-[#DDB47B]/60 text-white text-xs font-medium transition-colors"
-                        >
-                          {isLtr ? 'Request Availability' : 'درخواست استعلام این اثر'}
-                        </button>
-                      </div>
-                    </div>
-                  ) : (
-                    <div className="space-y-3">
-                      <p className="text-sm font-semibold text-white">
-                        {isLtr
-                          ? `Code "${verifiedCertResult.code}" was not found in the public vault index.`
-                          : `کد «${verifiedCertResult.code}» در فهرست آنلاین یافت نشد.`}
-                      </p>
-                      <p className="text-xs text-white/65 leading-relaxed">
-                        {isLtr
-                          ? 'For external GIA, IGI, or GRS report numbers or private archive stones, our gemologists can verify it directly.'
-                          : 'اگر شماره گزارش شما مربوط به گواهینامه خارجی (GIA / IGI / GRS) یا آرشیو خصوصی است، می‌توانید آن را برای بررسی مستقیم آزمایشگاه ارسال کنید.'}
-                      </p>
-                      <button
-                        type="button"
-                        onClick={() => onNavigate({ page: 'inquiry', initialType: 'technical' })}
-                        className="text-xs font-semibold text-[#DDB47B] hover:underline inline-flex items-center gap-1.5"
-                      >
-                        <span>
-                          {isLtr
-                            ? 'Submit to GPA Gemological Lab'
-                            : 'ارسال شماره گزارش به آزمایشگاه گوهرشناسی'}
-                        </span>
-                        <ArrowLeft className={`w-3.5 h-3.5 ${isLtr ? 'rotate-180' : ''}`} />
-                      </button>
-                    </div>
-                  )}
-                </div>
-              )}
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 sm:py-16">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-8 lg:gap-10">
+            <div className="space-y-2">
+              <h3 className="text-base font-bold text-white">
+                {isLtr
+                  ? 'Independent Laboratory Certification'
+                  : 'شناسنامه معتبر و آزمایشگاه گوهرشناسی'}
+              </h3>
+              <p className="text-xs sm:text-sm text-white/65 leading-relaxed">
+                {isLtr
+                  ? 'Every natural gemstone is documented with verifiable grading, origin testing, and treatment disclosure.'
+                  : 'ارزیابی دقیق اصالت، تشخیص بهسازی و صدور یا تطبیق گزارش‌های بین‌المللی GIA، IGI، GRS و آزمایشگاه GPA.'}
+              </p>
             </div>
 
-            {/* ستون دوم (۵ ستون): ۳ رکن شفاف خدمات آزمایشگاهی و تأمین مستقیم */}
-            <div className="lg:col-span-5 lg:border-s lg:border-white/10 lg:ps-10">
-              <div className="divide-y divide-white/10">
-                <div className="pb-5">
-                  <h3 className="text-sm font-bold text-white mb-1.5">
-                    {isLtr
-                      ? 'Independent Laboratory Certification'
-                      : 'شناسنامه معتبر و آزمایشگاه گوهرشناسی'}
-                  </h3>
-                  <p className="text-xs text-white/65 leading-relaxed">
-                    {isLtr
-                      ? 'Every natural gemstone is documented with verifiable grading, origin testing, and treatment disclosure.'
-                      : 'ارزیابی دقیق اصالت، تشخیص بهسازی و صدور یا تطبیق گزارش‌های بین‌المللی GIA، IGI، GRS و آزمایشگاه GPA.'}
-                  </p>
-                </div>
-
-                <div className="py-5">
-                  <h3 className="text-sm font-bold text-white mb-1.5">
-                    {isLtr
-                      ? 'Direct Mine-to-Vault Sourcing'
-                      : 'تأمین مستقیم از خزانه با شفافیت خاستگاه'}
-                  </h3>
-                  <p className="text-xs text-white/65 leading-relaxed">
-                    {isLtr
-                      ? 'Direct access to faceted gems, cabochons, natural rough, and fine Persian collections for jewelers and collectors.'
-                      : 'عرضه مستقیم سنگ‌های تراش‌خورده، کابوشن، راف و کلکسیون‌های ایرانی برای جواهرسازان و کلکسیونرها بدون واسطه.'}
-                  </p>
-                </div>
-
-                <div className="pt-5">
-                  <h3 className="text-sm font-bold text-white mb-1.5">
-                    {isLtr
-                      ? 'Side-by-Side Comparison & Private Desk'
-                      : 'مقایسه فنی آثار و مشاوره اختصاصی'}
-                  </h3>
-                  <p className="text-xs text-white/65 leading-relaxed">
-                    {isLtr
-                      ? 'Compare up to 4 stones side by side and submit a single consolidated inquiry directly to our desk.'
-                      : 'امکان مقایسه هم‌زمان تا ۴ اثر در کنار هم و ثبت یکجای استعلام موجودی و قیمت برای کارگاه‌ها و خریداران.'}
-                  </p>
-                </div>
-              </div>
-
-              <div className="mt-8 pt-6 border-t border-white/10 flex flex-wrap items-center justify-between gap-4">
-                <button
-                  type="button"
-                  onClick={() => onNavigate({ page: 'services' })}
-                  className="text-xs font-semibold text-[#DDB47B] hover:text-[#E7C695] inline-flex items-center gap-1.5 transition-colors"
-                >
-                  <span>
-                    {isLtr ? 'Gemological Lab Services' : 'خدمات آزمایشگاه و کارشناسی'}
-                  </span>
-                  <ArrowLeft className={`w-3.5 h-3.5 ${isLtr ? 'rotate-180' : ''}`} />
-                </button>
-                <span className="text-[11px] font-mono tracking-[0.18em] text-white/40">
-                  GIA · IGI · GRS · GPA LAB
-                </span>
-              </div>
+            <div className="space-y-2 md:border-s md:border-white/10 md:ps-8">
+              <h3 className="text-base font-bold text-white">
+                {isLtr
+                  ? 'Direct Mine-to-Vault Sourcing'
+                  : 'تأمین مستقیم از خزانه با شفافیت خاستگاه'}
+              </h3>
+              <p className="text-xs sm:text-sm text-white/65 leading-relaxed">
+                {isLtr
+                  ? 'Direct access to faceted gems, cabochons, natural rough, and fine Persian collections for jewelers and collectors.'
+                  : 'عرضه مستقیم سنگ‌های تراش‌خورده، کابوشن، راف و کلکسیون‌های ایرانی برای جواهرسازان و کلکسیونرها بدون واسطه.'}
+              </p>
             </div>
+
+            <div className="space-y-2 md:border-s md:border-white/10 md:ps-8">
+              <h3 className="text-base font-bold text-white">
+                {isLtr
+                  ? 'Side-by-Side Comparison & Private Desk'
+                  : 'مقایسه فنی آثار و مشاوره اختصاصی'}
+              </h3>
+              <p className="text-xs sm:text-sm text-white/65 leading-relaxed">
+                {isLtr
+                  ? 'Compare up to 4 stones side by side and submit a single consolidated inquiry directly to our desk.'
+                  : 'امکان مقایسه هم‌زمان تا ۴ اثر در کنار هم و ثبت یکجای استعلام موجودی و قیمت برای کارگاه‌ها و خریداران.'}
+              </p>
+            </div>
+          </div>
+
+          <div className="mt-8 pt-6 border-t border-white/10 flex flex-wrap items-center justify-between gap-4">
+            <button
+              type="button"
+              onClick={() => onNavigate({ page: 'services' })}
+              className="text-xs font-semibold text-[#DDB47B] hover:text-[#E7C695] inline-flex items-center gap-1.5 transition-colors cursor-pointer"
+            >
+              <span>
+                {isLtr ? 'Gemological Lab Services' : 'خدمات آزمایشگاه و کارشناسی'}
+              </span>
+              <ArrowLeft className={`w-3.5 h-3.5 ${isLtr ? 'rotate-180' : ''}`} />
+            </button>
+            <span className="text-[11px] font-mono tracking-[0.18em] text-white/40">
+              GIA · IGI · GRS · GPA LAB
+            </span>
           </div>
         </div>
       </section>

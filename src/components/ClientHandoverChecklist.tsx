@@ -29,7 +29,7 @@ import type {
 } from '../data/tradeHouseData';
 import type { SiteConfig, SiteLanguage } from '../config/siteConfig';
 import type { TradeHouseRoute } from './TradeHouseHeader';
-import { isDocumentEn } from '../utils/i18nCatalog';
+import { getDocumentLang, tr } from '../utils/i18nCatalog';
 
 const HANDOVER_STORAGE_KEY = 'gpa_handover_checklist_v1';
 
@@ -40,8 +40,10 @@ interface HandoverChecklistItem {
   pillarId: PillarId;
   titleFa: string;
   titleEn: string;
+  titleFr?: string;
   detailFa: string;
   detailEn: string;
+  detailFr?: string;
   priority: 'critical' | 'recommended';
   isCustom?: boolean;
 }
@@ -57,14 +59,15 @@ interface StoredHandoverState {
 }
 
 const COMMERCIAL_HANDOVER_ITEMS: HandoverChecklistItem[] = [
-  // ۱. هویت برند، حقوقی و کانال‌های تماس
   {
     id: 'brand-contacts',
     pillarId: 'brand',
     titleFa: 'تأیید نهایی تلفن، واتساپ، اینستاگرام و ایمیل رسمی info@',
     titleEn: 'Verify official phone, WhatsApp, Instagram & info@ email',
+    titleFr: 'Valider téléphone, WhatsApp, Instagram et e-mail info@ officiels',
     detailFa: 'جایگزینی شماره‌های نمونه با خطوط رسمی پاسخگویی و تست ارسال مستقیم ایمیل و واتساپ.',
     detailEn: 'Confirm live business phone numbers, WhatsApp concierge link, Instagram handle, and corporate email.',
+    detailFr: 'Confirmer les lignes professionnelles actives, le lien WhatsApp concierge, Instagram et la messagerie officielle.',
     priority: 'critical',
   },
   {
@@ -72,8 +75,10 @@ const COMMERCIAL_HANDOVER_ITEMS: HandoverChecklistItem[] = [
     pillarId: 'brand',
     titleFa: 'تطبیق نشانی دفتر مرکزی، خزانه و ساعات پاسخگویی',
     titleEn: 'Confirm physical vault/office address & response hours',
+    titleFr: 'Confirmer l’adresse du coffre/siège et les horaires d’accueil',
     detailFa: 'بررسی دقیق نشانی نمایش داده‌شده در فوتر، صفحه تماس با ما و بخش استعلام تجاری.',
     detailEn: 'Verify headquarters address and working hours across the footer, Contact page, and inquiry confirmation.',
+    detailFr: 'Vérifier l’adresse du siège et les horaires affichés dans le pied de page, Contact et confirmations de demande.',
     priority: 'critical',
   },
   {
@@ -81,28 +86,32 @@ const COMMERCIAL_HANDOVER_ITEMS: HandoverChecklistItem[] = [
     pillarId: 'brand',
     titleFa: 'تأیید متن قوانین و شرایط عمومی و کپی‌رایت برند',
     titleEn: 'Approve general terms, privacy notice & copyright statement',
+    titleFr: 'Approuver conditions générales, confidentialité et mentions légales',
     detailFa: 'مرور بندهای قوانین در فرم تماس و کپی‌رایت رسمی گوهران پارس اروند / GPA UNIVERSE.',
     detailEn: 'Review legal disclosures in the contact form and footer copyright for commercial compliance.',
+    detailFr: 'Relire les mentions légales du formulaire de contact et le copyright officiel GPA UNIVERSE.',
     priority: 'recommended',
   },
   {
     id: 'brand-identity',
     pillarId: 'brand',
     titleFa: 'تأیید نهایی لوگو، نام فارسی و انگلیسی و رنگ‌بندی سازمانی',
-    titleEn: 'Sign off on emblem, bilingual brand naming & visual identity',
-    detailFa: 'اطمینان از یکپارچگی نام «گوهران پارس اروند» در فارسی و «GPA UNIVERSE» در انگلیسی.',
-    detailEn: 'Confirm emblem rendering, typography, and consistent Persian/English brand presentation.',
+    titleEn: 'Sign off on emblem, multilingual brand naming & visual identity',
+    titleFr: 'Valider l’emblème, les dénominations multilingues et l’identité visuelle',
+    detailFa: 'اطمینان از یکپارچگی نام «گوهران پارس اروند» در فارسی و «GPA UNIVERSE» در نسخه‌های بین‌المللی.',
+    detailEn: 'Confirm emblem rendering, typography, and consistent Persian/English/French brand presentation.',
+    detailFr: 'Vérifier le rendu du blason, la typographie et la cohérence de la Maison en persan, anglais et français.',
     priority: 'critical',
   },
-
-  // ۲. موجودی خزانه، شناسنامه‌ها و شرایط تجاری
   {
     id: 'inv-real-stock',
     pillarId: 'inventory',
     titleFa: 'به‌روزرسانی کاتالوگ با موجودی واقعی خزانه',
     titleEn: 'Populate catalog with final live vault inventory',
+    titleFr: 'Mettre à jour le catalogue avec l’inventaire réel du coffre',
     detailFa: 'بررسی یا جایگزینی آثار نمونه با گوهرسنگ‌ها، جواهرات و کلکسیون‌های آماده عرضه فعلی.',
     detailEn: 'Replace or verify sample pieces against live gemstones, fine jewelry, and Persian collections.',
+    detailFr: 'Contrôler ou remplacer les pièces d’exemple par les gemmes, joailleries et collections disponibles.',
     priority: 'critical',
   },
   {
@@ -110,8 +119,10 @@ const COMMERCIAL_HANDOVER_ITEMS: HandoverChecklistItem[] = [
     pillarId: 'inventory',
     titleFa: 'اتصال شماره گزارش‌ها و PDF شناسنامه‌های GIA / IGI / GRS / GPA',
     titleEn: 'Attach verified GIA / IGI / GRS / GPA lab reports & PDFs',
+    titleFr: 'Associer les numéros et PDF de certificats GIA / IGI / GRS / GPA',
     detailFa: 'تطبیق کدهای اصالت گوهرسنگ‌ها با اسناد آزمایشگاهی و اطمینان از صحت دانلود مستندات.',
     detailEn: 'Ensure every certified specimen links to its real report number and downloadable dossier.',
+    detailFr: 'Vérifier que chaque spécimen certifié renvoie à son numéro de rapport réel et à son dossier PDF.',
     priority: 'critical',
   },
   {
@@ -119,8 +130,10 @@ const COMMERCIAL_HANDOVER_ITEMS: HandoverChecklistItem[] = [
     pillarId: 'inventory',
     titleFa: 'بررسی وضعیت موجودی، حداقل سفارش (MOQ) و زمان تحویل',
     titleEn: 'Validate availability statuses, MOQ & dispatch lead times',
+    titleFr: 'Valider disponibilités, quantités minimales (MOQ) et délais d’expédition',
     detailFa: 'بازبینی مسیرهای عرضه، تاریخ آخرین تأیید و شرایط ارسال بیمه‌شده داخلی و بین‌المللی.',
     detailEn: 'Audit supply offers, verification dates, and insured domestic/international dispatch windows.',
+    detailFr: 'Contrôler les offres d’approvisionnement, dates de vérification et délais d’expédition assurée.',
     priority: 'recommended',
   },
   {
@@ -128,19 +141,21 @@ const COMMERCIAL_HANDOVER_ITEMS: HandoverChecklistItem[] = [
     pillarId: 'inventory',
     titleFa: 'تأیید کیفیت تصاویر استودیویی تمامی دسته‌بندی‌ها و آثار شاخص',
     titleEn: 'Approve studio photography across all divisions & key pieces',
+    titleFr: 'Approuver les photographies studio de toutes les divisions & pièces phares',
     detailFa: 'کنترل وضوح، کادربندی و عدم وجود تصویر شکسته در کارت‌های شبکه استاندارد، فشرده و فهرست باز.',
     detailEn: 'Verify crisp aspect ratios and zero broken thumbnails across Standard, Compact, and Expanded layouts.',
+    detailFr: 'Contrôler la netteté et l’affichage des miniatures en grilles Standard, Compacte et Liste détaillée.',
     priority: 'recommended',
   },
-
-  // ۳. کیفیت دوزبانه، واکنش‌گرایی و ابزارهای کلیدی
   {
     id: 'ux-bilingual',
     pillarId: 'ux',
-    titleFa: 'بازبینی کامل نسخه فارسی (RTL) و انگلیسی (LTR)',
-    titleEn: 'Audit Persian (RTL) and English (LTR) experience end-to-end',
-    detailFa: 'اطمینان از سوییچ فوری زبان بدون نشت متن فارسی در انگلیسی و جهت صحیح آیکون‌ها و چیدمان.',
-    detailEn: 'Confirm instant FA/EN switching, natural English copy, proper LTR alignment, and directional icons.',
+    titleFa: 'بازبینی کامل نسخه فارسی (RTL)، انگلیسی و فرانسوی (LTR)',
+    titleEn: 'Audit Persian (RTL), English & French (LTR) experience end-to-end',
+    titleFr: 'Auditer intégralement les versions Persane (RTL), Anglaise & Française (LTR)',
+    detailFa: 'اطمینان از سوییچ فوری زبان بدون نشت متن غیرهم‌زبان و جهت صحیح آیکون‌ها و چیدمان.',
+    detailEn: 'Confirm instant FA/EN/FR switching, natural copy, proper LTR alignment, and directional icons.',
+    detailFr: 'Confirmer le basculement instantané FA/EN/FR, la terminologie joaillière et l’orientation des icônes.',
     priority: 'critical',
   },
   {
@@ -148,8 +163,10 @@ const COMMERCIAL_HANDOVER_ITEMS: HandoverChecklistItem[] = [
     pillarId: 'ux',
     titleFa: 'آزمون فیلترهای کاتالوگ و تغییر چینش ستونی در موبایل و دسکتاپ',
     titleEn: 'Test catalog filters & grid/list layout modes on mobile & desktop',
+    titleFr: 'Tester filtres du catalogue & modes grille/liste sur mobile et ordinateur',
     detailFa: 'بررسی جست‌وجوی هوشمند، فیلترهای گوهرشناسی و حالت‌های شبکه استاندارد، فشرده و فهرست باز.',
     detailEn: 'Verify live search, gemological filters, and Standard / Compact Grid / Expanded List responsiveness.',
+    detailFr: 'Vérifier la recherche dynamique, les filtres gemmologiques et l’adaptabilité des trois vues.',
     priority: 'critical',
   },
   {
@@ -157,8 +174,10 @@ const COMMERCIAL_HANDOVER_ITEMS: HandoverChecklistItem[] = [
     pillarId: 'ux',
     titleFa: 'تست ابزار استعلام کد اصالت و انیمیشن پلاک هولوگرام و مهر برنجی',
     titleEn: 'Test vault authenticity lookup, hologram plate & brass seal reveal',
+    titleFr: 'Tester la vérification du code d’authenticité, plaque hologramme & sceau',
     detailFa: 'آزمایش کدهای معتبر و نامعتبر در بخش استعلام اصالت صفحه اصلی و بررسی هدایت به پرونده اثر.',
     detailEn: 'Verify valid and invalid vault code lookups, plate animation, and deep-linking to full dossiers.',
+    detailFr: 'Tester codes valides et invalides dans la section d’authenticité et la redirection vers la fiche pièce.',
     priority: 'recommended',
   },
   {
@@ -166,19 +185,21 @@ const COMMERCIAL_HANDOVER_ITEMS: HandoverChecklistItem[] = [
     pillarId: 'ux',
     titleFa: 'آزمون کامل مقایسه فنی (تا ۴ اثر)، سبد استعلام و فرم تماس در موبایل',
     titleEn: 'End-to-end mobile & desktop test of comparison, inquiry drawer & contact form',
+    titleFr: 'Tester de bout en bout comparateur (4 pièces), liste de demande & contact',
     detailFa: 'ثبت یک درخواست آزمایشی و بررسی نمایش جدول مقایسه و دراور استعلام در صفحه‌نمایش‌های کوچک.',
     detailEn: 'Test responsive mobile comparison cards, inquiry drawer, tracking codes, and CMS inbox updates.',
+    detailFr: 'Contrôler cartes de comparaison sur mobile, tiroir de demande, codes de suivi et boîte CMS.',
     priority: 'critical',
   },
-
-  // ۴. انتشار نهایی، سئو و تحویل به تیم مشتری
   {
     id: 'launch-domain-ssl',
     pillarId: 'launch',
     titleFa: 'اتصال دامنه رسمی، گواهی امنیتی SSL (HTTPS) و هاست تولید',
     titleEn: 'Connect live production domain, HTTPS SSL & hosting environment',
+    titleFr: 'Connecter le domaine officiel, certificat SSL (HTTPS) & hébergement',
     detailFa: 'فعال‌سازی ریدایرکت امن HTTPS و بررسی سرعت بارگذاری اولیه روی دامنه نهایی مشتری.',
     detailEn: 'Confirm HTTPS enforcement, production build assets, and initial page load speed on live domain.',
+    detailFr: 'Vérifier la redirection HTTPS, les ressources de production et le temps de chargement initial.',
     priority: 'critical',
   },
   {
@@ -186,8 +207,10 @@ const COMMERCIAL_HANDOVER_ITEMS: HandoverChecklistItem[] = [
     pillarId: 'launch',
     titleFa: 'نصب پوسته وردپرس، اتصال ووکامرس و درون‌ریزی فیلدهای ACF',
     titleEn: 'Install WordPress theme, connect WooCommerce & import ACF fields',
+    titleFr: 'Installer le thème WordPress, relier WooCommerce & importer les champs ACF',
     detailFa: 'بارگذاری فایل‌های پوشه wordpress-theme و فایل JSON فیلدهای گوهرشناسی روی هاست وردپرسی.',
     detailEn: 'Upload wordpress-theme package, import ACF gemology JSON, and verify REST catalog sync.',
+    detailFr: 'Déployer le thème wordpress-theme, importer le JSON ACF gemmologie et vérifier la synchro REST.',
     priority: 'critical',
   },
   {
@@ -195,8 +218,10 @@ const COMMERCIAL_HANDOVER_ITEMS: HandoverChecklistItem[] = [
     pillarId: 'launch',
     titleFa: 'کنترل عنوان صفحات، توضیحات متا، OpenGraph و آماده بودن برای گوگل',
     titleEn: 'Verify SEO meta tags, OpenGraph social cards & search indexing',
+    titleFr: 'Contrôler balises SEO, cartes OpenGraph et indexation moteurs',
     detailFa: 'تأیید نمایش صحیح عنوان و توضیحات برند هنگام اشتراک‌گذاری لینک در واتساپ و موتورهای جست‌وجو.',
     detailEn: 'Confirm clean title/description metadata, share previews, and robots/sitemap readiness.',
+    detailFr: 'Vérifier les titres, descriptions méta et aperçus de partage social avant mise en ligne.',
     priority: 'recommended',
   },
   {
@@ -204,8 +229,10 @@ const COMMERCIAL_HANDOVER_ITEMS: HandoverChecklistItem[] = [
     pillarId: 'launch',
     titleFa: 'آموزش کوتاه تیم مشتری برای ثبت محصول و مدیریت استعلام‌ها',
     titleEn: 'Brief client team on CMS catalog publishing & inquiry management',
+    titleFr: 'Former l’équipe cliente à la publication catalogue et gestion des demandes',
     detailFa: 'تحویل راهنمای کاربری پنل مدیریت، دسترسی‌ها و روند ۵ مرحله‌ای افزودن گوهرسنگ جدید.',
     detailEn: 'Walk the client through adding certified stones, verifying supply dates, and updating inquiry statuses.',
+    detailFr: 'Présenter l’ajout de gemmes certifiées en 5 étapes, la mise à jour des offres et le suivi des demandes.',
     priority: 'recommended',
   },
 ];
@@ -297,7 +324,14 @@ export const ClientHandoverChecklist: React.FC<ClientHandoverChecklistProps> = (
   onNavigate,
   onJumpToTab,
 }) => {
-  const isEn = language ? language === 'en' : isDocumentEn();
+  const activeLang: SiteLanguage = language ?? getDocumentLang();
+  const isLtr = activeLang !== 'fa';
+  const t = (fa: string, en: string, fr: string) => tr(fa, en, fr, activeLang);
+  const getItemTitle = (item: HandoverChecklistItem) =>
+    activeLang === 'en' ? item.titleEn : activeLang === 'fr' ? item.titleFr || item.titleEn : item.titleFa;
+  const getItemDetail = (item: HandoverChecklistItem) =>
+    activeLang === 'en' ? item.detailEn : activeLang === 'fr' ? item.detailFr || item.detailEn : item.detailFa;
+
   const [state, setState] = useState<StoredHandoverState>(loadHandoverState);
   const [filterMode, setFilterMode] = useState<'all' | 'critical' | 'remaining' | 'completed'>('all');
   const [searchQuery, setSearchQuery] = useState('');
@@ -347,70 +381,118 @@ export const ClientHandoverChecklist: React.FC<ClientHandoverChecklistProps> = (
         id: 'auto-catalog',
         passed: publishedProducts.length > 0 && productsWithCover.length === publishedProducts.length,
         metric: `${productsWithCover.length} / ${publishedProducts.length}`,
-        title: isEn ? 'Published Catalog & Visual Media' : 'کاتالوگ منتشرشده و پوشش تصاویر آثار',
-        detail: isEn
-          ? 'Every published gemstone and jewelry piece has an active cover image.'
-          : 'تمامی آثار منتشرشده دارای تصویر شاخص فعال و آماده نمایش هستند.',
-        actionLabel: isEn ? 'Add Product' : 'افزودن محصول',
+        title: tr(
+          'کاتالوگ منتشرشده و پوشش تصاویر آثار',
+          'Published Catalog & Visual Media',
+          'Catalogue publié & Couverture visuelle',
+          activeLang
+        ),
+        detail: tr(
+          'تمامی آثار منتشرشده دارای تصویر شاخص فعال و آماده نمایش هستند.',
+          'Every published gemstone and jewelry piece has an active cover image.',
+          'Chaque gemme et pièce de joaillerie publiée dispose d’une image de couverture active.',
+          activeLang
+        ),
+        actionLabel: tr('افزودن محصول', 'Add Product', 'Ajouter une pièce', activeLang),
         onAction: () => onJumpToTab?.('add_product'),
       },
       {
         id: 'auto-divisions',
         passed: categories.length >= 5,
         metric: `${categories.length}`,
-        title: isEn ? 'Core Gemstone & Collection Divisions' : 'ساختار دسته‌بندی‌های تخصصی و کلکسیون‌ها',
-        detail: isEn
-          ? 'Faceted, cabochon, rough, fine jewelry, pearls, and Persian collections are structured.'
-          : 'شاخه‌های گوهرسنگ تراش‌خورده، کابوشن، راف، جواهرات، مروارید و کلکسیون‌ها فعال‌اند.',
-        actionLabel: isEn ? 'Open Catalog' : 'مشاهده کاتالوگ',
+        title: tr(
+          'ساختار دسته‌بندی‌های تخصصی و کلکسیون‌ها',
+          'Core Gemstone & Collection Divisions',
+          'Divisions gemmes & Collections clés',
+          activeLang
+        ),
+        detail: tr(
+          'شاخه‌های گوهرسنگ تراش‌خورده، کابوشن، راف، جواهرات، مروارید و کلکسیون‌ها فعال‌اند.',
+          'Faceted, cabochon, rough, fine jewelry, pearls, and Persian collections are structured.',
+          'Les pôles facettés, cabochons, bruts, haute joaillerie, perles et patrimoine persan sont structurés.',
+          activeLang
+        ),
+        actionLabel: tr('مشاهده کاتالوگ', 'Open Catalog', 'Ouvrir le catalogue', activeLang),
         onAction: () => onNavigate({ page: 'products' }),
       },
       {
         id: 'auto-codes',
         passed: productsWithCodes.length === publishedProducts.length && documents.length > 0,
-        metric: `${documents.length} ${isEn ? 'docs' : 'مستند'}`,
-        title: isEn ? 'Vault Codes & Gemological Dossiers' : 'کدهای اصالت خزانه و شناسنامه‌های متصل',
-        detail: isEn
-          ? 'All active pieces carry unique GPA vault codes linked with downloadable documentation.'
-          : 'کد اختصاصی هر اثر و فایل‌های شناسنامه برای استعلام اصالت متصل هستند.',
-        actionLabel: isEn ? 'Test Verifier' : 'آزمون استعلام اصالت',
+        metric: `${documents.length} ${tr('مستند', 'docs', 'docs', activeLang)}`,
+        title: tr(
+          'کدهای اصالت خزانه و شناسنامه‌های متصل',
+          'Vault Codes & Gemological Dossiers',
+          'Codes du coffre & Dossiers gemmologiques',
+          activeLang
+        ),
+        detail: tr(
+          'کد اختصاصی هر اثر و فایل‌های شناسنامه برای استعلام اصالت متصل هستند.',
+          'All active pieces carry unique GPA vault codes linked with downloadable documentation.',
+          'Chaque pièce active porte un code coffre GPA unique lié à sa documentation téléchargeable.',
+          activeLang
+        ),
+        actionLabel: tr('آزمون استعلام اصالت', 'Test Verifier', 'Tester l’authenticité', activeLang),
         onAction: () => onNavigate({ page: 'home' }),
       },
       {
         id: 'auto-supply',
         passed: supplyOffers.length > 0 && verifiedOffers.length === supplyOffers.length,
         metric: `${verifiedOffers.length} / ${supplyOffers.length}`,
-        title: isEn ? 'Verified Supply Channels & Dates' : 'مسیرهای عرضه و تاریخ آخرین تأیید',
-        detail: isEn
-          ? 'Active direct vault and partner supply channels include verification timestamps.'
-          : 'تمامی مسیرهای تأمین دارای وضعیت موجودی و تاریخ تأیید معتبر هستند.',
-        actionLabel: isEn ? 'Audit Supply' : 'بررسی مسیرهای عرضه',
+        title: tr(
+          'مسیرهای عرضه و تاریخ آخرین تأیید',
+          'Verified Supply Channels & Dates',
+          'Canaux d’approvisionnement & Dates vérifiées',
+          activeLang
+        ),
+        detail: tr(
+          'تمامی مسیرهای تأمین دارای وضعیت موجودی و تاریخ تأیید معتبر هستند.',
+          'Active direct vault and partner supply channels include verification timestamps.',
+          'Les canaux directs du coffre et partenaires incluent leurs horodatages de vérification.',
+          activeLang
+        ),
+        actionLabel: tr('بررسی مسیرهای عرضه', 'Audit Supply', 'Auditer les canaux', activeLang),
         onAction: () => onJumpToTab?.('supply_audit'),
       },
       {
         id: 'auto-bilingual',
         passed: navCount >= 7,
-        metric: 'FA · EN',
-        title: isEn ? 'Bilingual Persian (RTL) & English (LTR)' : 'پشتیبانی کامل دوزبانه فارسی و انگلیسی',
-        detail: isEn
-          ? 'Streamlined Persian and English architecture with instant DOM direction synchronization.'
-          : 'معماری تمیز فارسی (راست‌چین) و انگلیسی (چپ‌چین) با همگام‌سازی فوری بدون باگ.',
-        actionLabel: isEn ? 'Preview Storefront' : 'پیش‌نمایش سایت',
+        metric: 'FA · EN · FR',
+        title: tr(
+          'پشتیبانی کامل سه‌زبانه فارسی، انگلیسی و فرانسوی',
+          'Trilingual Persian (RTL), English & French (LTR)',
+          'Architecture trilingue Persan (RTL), Anglais & Français (LTR)',
+          activeLang
+        ),
+        detail: tr(
+          'معماری تمیز فارسی (راست‌چین)، انگلیسی و فرانسوی (چپ‌چین) با همگام‌سازی فوری بدون باگ.',
+          'Streamlined Persian, English, and French architecture with instant DOM direction synchronization.',
+          'Architecture trilingue fluide avec synchronisation instantanée du sens d’écriture RTL/LTR.',
+          activeLang
+        ),
+        actionLabel: tr('پیش‌نمایش سایت', 'Preview Storefront', 'Aperçu du site', activeLang),
         onAction: () => onNavigate({ page: 'home' }),
       },
       {
         id: 'auto-concierge',
         passed: hasContactChannels || inquiries.length > 0,
-        metric: `${inquiries.length} ${isEn ? 'records' : 'پرونده'}`,
-        title: isEn ? 'Concierge Desk & Inquiry Pipeline' : 'میز ارتباط با مشتری و چرخه استعلام تجاری',
-        detail: isEn
-          ? 'Direct WhatsApp, Instagram, info@ email, and multi-item inquiry workflow are active.'
-          : 'واتساپ، اینستاگرام، ایمیل رسمی و ثبت استعلام چندکالایی به پنل مدیریت متصل هستند.',
-        actionLabel: isEn ? 'View Inquiries' : 'مشاهده استعلام‌ها',
+        metric: `${inquiries.length} ${tr('پرونده', 'records', 'dossiers', activeLang)}`,
+        title: tr(
+          'میز ارتباط با مشتری و چرخه استعلام تجاری',
+          'Concierge Desk & Inquiry Pipeline',
+          'Service Conciergerie & Suivi des demandes',
+          activeLang
+        ),
+        detail: tr(
+          'واتساپ، اینستاگرام، ایمیل رسمی و ثبت استعلام چندکالایی به پنل مدیریت متصل هستند.',
+          'Direct WhatsApp, Instagram, info@ email, and multi-item inquiry workflow are active.',
+          'WhatsApp direct, Instagram, messagerie info@ et suivi multi-pièces connectés au CMS.',
+          activeLang
+        ),
+        actionLabel: tr('مشاهده استعلام‌ها', 'View Inquiries', 'Voir les demandes', activeLang),
         onAction: () => onJumpToTab?.('inquiries'),
       },
     ];
-  }, [products, categories, supplyOffers, documents, inquiries, siteConfig, isEn, onNavigate, onJumpToTab]);
+  }, [products, categories, supplyOffers, documents, inquiries, siteConfig, activeLang, onNavigate, onJumpToTab]);
 
   const pillars: {
     id: PillarId;
@@ -422,50 +504,74 @@ export const ClientHandoverChecklist: React.FC<ClientHandoverChecklistProps> = (
     () => [
       {
         id: 'brand',
-        indexLabel: isEn ? '01' : '۰۱',
-        title: isEn
-          ? 'Brand Identity, Legal & Contact Channels'
-          : 'هویت برند، مسائل حقوقی و کانال‌های تماس',
-        shortTitle: isEn ? 'Brand & Legal' : 'برند و حقوقی',
-        subtitle: isEn
-          ? 'Official numbers, domain mailbox, physical address, and brand sign-off'
-          : 'شماره‌های رسمی، ایمیل سازمانی، نشانی خزانه و تأیید نهایی هویت بصری',
+        indexLabel: isLtr ? '01' : '۰۱',
+        title: tr(
+          'هویت برند، مسائل حقوقی و کانال‌های تماس',
+          'Brand Identity, Legal & Contact Channels',
+          'Identité de Maison, Mentions légales & Contacts',
+          activeLang
+        ),
+        shortTitle: tr('برند و حقوقی', 'Brand & Legal', 'Maison & Légal', activeLang),
+        subtitle: tr(
+          'شماره‌های رسمی، ایمیل سازمانی، نشانی خزانه و تأیید نهایی هویت بصری',
+          'Official numbers, domain mailbox, physical address, and brand sign-off',
+          'Numéros officiels, messagerie du domaine, adresse du coffre et validation graphique',
+          activeLang
+        ),
       },
       {
         id: 'inventory',
-        indexLabel: isEn ? '02' : '۰۲',
-        title: isEn
-          ? 'Vault Inventory, Certificates & Commercial Terms'
-          : 'موجودی خزانه، شناسنامه‌ها و شرایط بازرگانی',
-        shortTitle: isEn ? 'Vault & Certificates' : 'خزانه و شناسنامه',
-        subtitle: isEn
-          ? 'Live gemstone stock, laboratory PDFs, pricing terms, and studio imagery'
-          : 'تطبیق آثار با موجودی واقعی، اتصال PDF گواهی‌ها، حداقل سفارش و تصاویر',
+        indexLabel: isLtr ? '02' : '۰۲',
+        title: tr(
+          'موجودی خزانه، شناسنامه‌ها و شرایط بازرگانی',
+          'Vault Inventory, Certificates & Commercial Terms',
+          'Inventaire du coffre, Certificats & Conditions commerciales',
+          activeLang
+        ),
+        shortTitle: tr('خزانه و شناسنامه', 'Vault & Certificates', 'Coffre & Certificats', activeLang),
+        subtitle: tr(
+          'تطبیق آثار با موجودی واقعی، اتصال PDF گواهی‌ها، حداقل سفارش و تصاویر',
+          'Live gemstone stock, laboratory PDFs, pricing terms, and studio imagery',
+          'Stock réel de gemmes, PDF de laboratoires, conditions MOQ et visuels studio',
+          activeLang
+        ),
       },
       {
         id: 'ux',
-        indexLabel: isEn ? '03' : '۰۳',
-        title: isEn
-          ? 'Bilingual QA, Responsive Views & Core Tools'
-          : 'کیفیت دوزبانه، واکنش‌گرایی و ابزارهای کلیدی',
-        shortTitle: isEn ? 'Bilingual & Mobile QA' : 'دوزبانه و موبایل',
-        subtitle: isEn
-          ? 'Persian/English copy check, layout toggles, mobile drawer & comparison sheet'
-          : 'بررسی فارسی و انگلیسی، تغییر چینش کاتالوگ، استعلام اصالت و نمای موبایل',
+        indexLabel: isLtr ? '03' : '۰۳',
+        title: tr(
+          'کیفیت سه‌زبانه، واکنش‌گرایی و ابزارهای کلیدی',
+          'Trilingual QA, Responsive Views & Core Tools',
+          'Qualité trilingue, Responsive & Outils clés',
+          activeLang
+        ),
+        shortTitle: tr('سه‌زبانه و موبایل', 'Multilingual & Mobile QA', 'Trilingue & Mobile QA', activeLang),
+        subtitle: tr(
+          'بررسی فارسی، انگلیسی و فرانسه، تغییر چینش کاتالوگ، استعلام اصالت و نمای موبایل',
+          'FA/EN/FR copy check, layout toggles, mobile drawer & comparison sheet',
+          'Relecture FA/EN/FR, modes d’affichage, tiroir mobile et comparateur technique',
+          activeLang
+        ),
       },
       {
         id: 'launch',
-        indexLabel: isEn ? '04' : '۰۴',
-        title: isEn
-          ? 'Production Deployment, SEO & Team Handover'
-          : 'انتشار نهایی، سئو و تحویل به تیم مشتری',
-        shortTitle: isEn ? 'Launch & WordPress' : 'انتشار و وردپرس',
-        subtitle: isEn
-          ? 'Domain SSL, WordPress/WooCommerce bridge, search metadata & admin briefing'
-          : 'دامنه و SSL، اتصال وردپرس و ووکامرس، متاهای سئو و آموزش کار با پنل مدیریت',
+        indexLabel: isLtr ? '04' : '۰۴',
+        title: tr(
+          'انتشار نهایی، سئو و تحویل به تیم مشتری',
+          'Production Deployment, SEO & Team Handover',
+          'Mise en production, SEO & Transmission client',
+          activeLang
+        ),
+        shortTitle: tr('انتشار و وردپرس', 'Launch & WordPress', 'Lancement & WordPress', activeLang),
+        subtitle: tr(
+          'دامنه و SSL، اتصال وردپرس و ووکامرس، متاهای سئو و آموزش کار با پنل مدیریت',
+          'Domain SSL, WordPress/WooCommerce bridge, search metadata & admin briefing',
+          'Domaine SSL, passerelle WordPress/WooCommerce, métadonnées SEO et formation',
+          activeLang
+        ),
       },
     ],
-    [isEn]
+    [activeLang, isLtr]
   );
 
   const autoPassedCount = automatedChecks.filter((c) => c.passed).length;
@@ -518,16 +624,20 @@ export const ClientHandoverChecklist: React.FC<ClientHandoverChecklistProps> = (
     if (!cleanedTitle) return;
     const cleanedDetail =
       newItemDetail.trim() ||
-      (isEn
-        ? 'Custom commercial requirement added for client handover review.'
-        : 'بند سفارشی اضافه‌شده جهت کنترل نهایی و تأیید کارفرما.');
+      t(
+        'بند سفارشی اضافه‌شده جهت کنترل نهایی و تأیید کارفرما.',
+        'Custom commercial requirement added for client handover review.',
+        'Exigence commerciale personnalisée ajoutée pour validation finale client.'
+      );
     const customItem: HandoverChecklistItem = {
       id: `custom-${Date.now()}`,
       pillarId: newItemPillar,
       titleFa: cleanedTitle,
       titleEn: cleanedTitle,
+      titleFr: cleanedTitle,
       detailFa: cleanedDetail,
       detailEn: cleanedDetail,
+      detailFr: cleanedDetail,
       priority: newItemPriority,
       isCustom: true,
     };
@@ -539,7 +649,13 @@ export const ClientHandoverChecklist: React.FC<ClientHandoverChecklistProps> = (
     setNewItemTitle('');
     setNewItemDetail('');
     setShowAddForm(false);
-    showTimedNotice(isEn ? 'Custom standard added.' : 'استاندارد سفارشی به چک‌لیست اضافه شد.');
+    showTimedNotice(
+      t(
+        'استاندارد سفارشی به چک‌لیست اضافه شد.',
+        'Custom standard added.',
+        'Exigence personnalisée ajoutée à la liste.'
+      )
+    );
   };
 
   const handleRemoveCustomItem = (id: string) => {
@@ -604,62 +720,89 @@ export const ClientHandoverChecklist: React.FC<ClientHandoverChecklistProps> = (
         pillarId: item.pillarId,
         priority: item.priority,
         completed: checkedSet.has(item.id),
-        title: isEn ? item.titleEn : item.titleFa,
-        detail: isEn ? item.detailEn : item.detailFa,
+        title: getItemTitle(item),
+        detail: getItemDetail(item),
         isCustom: Boolean(item.isCustom),
       })),
       handoverNote: state.handoverNote || null,
     };
   };
 
+  const dateLocale = activeLang === 'fr' ? 'fr-FR' : activeLang === 'en' ? 'en-US' : 'fa-IR';
+
   const handleCopySummaryReport = async () => {
-    const dateStr = new Date().toLocaleDateString(isEn ? 'en-US' : 'fa-IR');
+    const dateStr = new Date().toLocaleDateString(dateLocale);
     const lines: string[] = [
-      isEn
-        ? 'GPA UNIVERSE — Executive Client Handover & Commercial Standards Report'
-        : 'گزارش جامع تحویل پروژه و ممیزی استانداردهای تجاری — گوهران پارس اروند (GPA UNIVERSE)',
-      `${isEn ? 'Report Date' : 'تاریخ گزارش'}: ${dateStr}`,
+      t(
+        'گزارش جامع تحویل پروژه و ممیزی استانداردهای تجاری — گوهران پارس اروند (GPA UNIVERSE)',
+        'GPA UNIVERSE — Executive Client Handover & Commercial Standards Report',
+        'GPA UNIVERSE — Rapport exécutif de livraison et d’audit des standards commerciaux'
+      ),
+      `${t('تاریخ گزارش', 'Report Date', 'Date du rapport')}: ${dateStr}`,
       ...(state.clientName.trim()
-        ? [`${isEn ? 'Client' : 'کارفرما'}: ${state.clientName.trim()}`]
+        ? [`${t('کارفرما', 'Client', 'Client')}: ${state.clientName.trim()}`]
         : []),
       ...(state.reviewerName.trim()
-        ? [`${isEn ? 'Reviewed By' : 'تأییدکننده کنترل کیفیت'}: ${state.reviewerName.trim()}`]
+        ? [`${t('تأییدکننده کنترل کیفیت', 'Reviewed By', 'Validé par')}: ${state.reviewerName.trim()}`]
         : []),
       ...(state.targetLaunchDate.trim()
-        ? [`${isEn ? 'Target Launch' : 'تاریخ هدف انتشار'}: ${state.targetLaunchDate.trim()}`]
+        ? [`${t('تاریخ هدف انتشار', 'Target Launch', 'Lancement prévu')}: ${state.targetLaunchDate.trim()}`]
         : []),
-      `${isEn ? 'Overall Readiness' : 'امتیاز آمادگی کل'}: ${readinessPercent}% (${totalCompleted}/${totalChecks})`,
-      `${isEn ? 'Automated Technical Audit' : 'ممیزی فنی خودکار'}: ${autoPassedCount}/${automatedChecks.length}`,
-      `${isEn ? 'Critical Items Remaining' : 'موارد حیاتی باقی‌مانده'}: ${criticalRemainingCount}`,
+      `${t('امتیاز آمادگی کل', 'Overall Readiness', 'Score de préparation global')}: ${readinessPercent}% (${totalCompleted}/${totalChecks})`,
+      `${t('ممیزی فنی خودکار', 'Automated Technical Audit', 'Audit technique automatisé')}: ${autoPassedCount}/${automatedChecks.length}`,
+      `${t('موارد حیاتی باقی‌مانده', 'Critical Items Remaining', 'Points critiques restants')}: ${criticalRemainingCount}`,
       '',
-      isEn ? '=== Compliance By Commercial Pillar ===' : '=== امتیاز انطباق به تفکیک محورهای تجاری ===',
+      t(
+        '=== امتیاز انطباق به تفکیک محورهای تجاری ===',
+        '=== Compliance By Commercial Pillar ===',
+        '=== Conformité par pilier commercial ==='
+      ),
       ...pillarMetrics.map(
         (p) =>
           `${p.indexLabel}. ${p.title}: ${p.percent}% (${p.completed}/${p.total})`
       ),
       '',
-      isEn ? '=== Detailed Standards Sign-Off ===' : '=== وضعیت تفصیلی چک‌لیست استانداردها ===',
+      t(
+        '=== وضعیت تفصیلی چک‌لیست استانداردها ===',
+        '=== Detailed Standards Sign-Off ===',
+        '=== Détail de validation des standards ==='
+      ),
       ...pillars.flatMap((pillar) => {
         const items = allChecklistItems.filter((item) => item.pillarId === pillar.id);
         return [
           `\n[${pillar.indexLabel}] ${pillar.title}`,
           ...items.map((item) => {
             const mark = checkedSet.has(item.id) ? '[✓]' : '[ ]';
-            const tag = item.priority === 'critical' ? (isEn ? ' (CRITICAL)' : ' (ضروری)') : '';
-            return `${mark} ${isEn ? item.titleEn : item.titleFa}${tag}`;
+            const tag =
+              item.priority === 'critical'
+                ? t(' (ضروری)', ' (CRITICAL)', ' (CRITIQUE)')
+                : '';
+            return `${mark} ${getItemTitle(item)}${tag}`;
           }),
         ];
       }),
       ...(state.handoverNote.trim()
-        ? ['', `${isEn ? 'Handover Notes' : 'یادداشت نهایی تحویل'}: ${state.handoverNote.trim()}`]
+        ? ['', `${t('یادداشت نهایی تحویل', 'Handover Notes', 'Notes de transmission')}: ${state.handoverNote.trim()}`]
         : []),
     ];
 
     try {
       await navigator.clipboard.writeText(lines.join('\n'));
-      showTimedNotice(isEn ? 'Executive report copied to clipboard.' : 'گزارش جامع در کلیپ‌بورد کپی شد.');
+      showTimedNotice(
+        t(
+          'گزارش جامع در کلیپ‌بورد کپی شد.',
+          'Executive report copied to clipboard.',
+          'Rapport exécutif copié dans le presse-papiers.'
+        )
+      );
     } catch {
-      showTimedNotice(isEn ? 'Clipboard unavailable — use HTML or JSON export.' : 'کلیپ‌بورد در دسترس نیست؛ از خروجی HTML یا JSON استفاده کنید.');
+      showTimedNotice(
+        t(
+          'کلیپ‌بورد در دسترس نیست؛ از خروجی HTML یا JSON استفاده کنید.',
+          'Clipboard unavailable — use HTML or JSON export.',
+          'Presse-papiers indisponible — utilisez l’export HTML ou JSON.'
+        )
+      );
     }
   };
 
@@ -671,14 +814,20 @@ export const ClientHandoverChecklist: React.FC<ClientHandoverChecklistProps> = (
       `gpa-handover-audit-${dateStamp}.json`,
       'application/json;charset=utf-8'
     );
-    showTimedNotice(isEn ? 'JSON audit snapshot downloaded.' : 'فایل JSON گزارش ممیزی دانلود شد.');
+    showTimedNotice(
+      t(
+        'فایل JSON گزارش ممیزی دانلود شد.',
+        'JSON audit snapshot downloaded.',
+        'Snapshot d’audit JSON téléchargé.'
+      )
+    );
   };
 
   const handleExportPrintableHtmlReport = () => {
-    const dateStr = new Date().toLocaleDateString(isEn ? 'en-US' : 'fa-IR');
+    const dateStr = new Date().toLocaleDateString(dateLocale);
     const dateStamp = new Date().toISOString().slice(0, 10);
-    const dir = isEn ? 'ltr' : 'rtl';
-    const langAttr = isEn ? 'en' : 'fa';
+    const dir = isLtr ? 'ltr' : 'rtl';
+    const langAttr = activeLang;
 
     const pillarRowsHtml = pillarMetrics
       .map(
@@ -699,7 +848,11 @@ export const ClientHandoverChecklist: React.FC<ClientHandoverChecklistProps> = (
           <tr>
             <td>${escapeHtml(c.title)}</td>
             <td class="mono">${escapeHtml(c.metric)}</td>
-            <td class="${c.passed ? 'ok' : 'warn'}">${c.passed ? (isEn ? 'Verified' : 'تأییدشده') : isEn ? 'Attention' : 'نیاز به بررسی'}</td>
+            <td class="${c.passed ? 'ok' : 'warn'}">${
+          c.passed
+            ? t('تأییدشده', 'Verified', 'Vérifié')
+            : t('نیاز به بررسی', 'Attention', 'À vérifier')
+        }</td>
           </tr>`
       )
       .join('');
@@ -711,9 +864,13 @@ export const ClientHandoverChecklist: React.FC<ClientHandoverChecklistProps> = (
         return `
           <tr>
             <td class="status-cell ${done ? 'ok' : 'pending'}">${done ? '✓' : '○'}</td>
-            <td><strong>${escapeHtml(isEn ? item.titleEn : item.titleFa)}</strong><div class="sub">${escapeHtml(isEn ? item.detailEn : item.detailFa)}</div></td>
+            <td><strong>${escapeHtml(getItemTitle(item))}</strong><div class="sub">${escapeHtml(getItemDetail(item))}</div></td>
             <td>${escapeHtml(pillarTitle)}</td>
-            <td>${item.priority === 'critical' ? (isEn ? 'Critical' : 'ضروری') : isEn ? 'Recommended' : 'تکمیلی'}</td>
+            <td>${
+          item.priority === 'critical'
+            ? t('ضروری', 'Critical', 'Critique')
+            : t('تکمیلی', 'Recommended', 'Recommandé')
+        }</td>
           </tr>`;
       })
       .join('');
@@ -722,7 +879,13 @@ export const ClientHandoverChecklist: React.FC<ClientHandoverChecklistProps> = (
 <html lang="${langAttr}" dir="${dir}">
 <head>
   <meta charset="utf-8" />
-  <title>${escapeHtml(isEn ? 'GPA UNIVERSE — Client Handover Report' : 'گزارش رسمی تحویل پروژه — گوهران پارس اروند')}</title>
+  <title>${escapeHtml(
+    t(
+      'گزارش رسمی تحویل پروژه — گوهران پارس اروند',
+      'GPA UNIVERSE — Client Handover Report',
+      'GPA UNIVERSE — Rapport officiel de livraison client'
+    )
+  )}</title>
   <style>
     body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Tahoma, sans-serif; background: #FAF9F6; color: #0E1724; margin: 0; padding: 32px; line-height: 1.65; }
     .sheet { max-width: 960px; margin: 0 auto; background: #FFFFFF; border: 1px solid #E9E6E0; border-radius: 16px; overflow: hidden; }
@@ -759,46 +922,52 @@ export const ClientHandoverChecklist: React.FC<ClientHandoverChecklistProps> = (
   <div class="sheet">
     <div class="hero">
       <div class="kicker">GPA UNIVERSE · COMMERCIAL HANDOVER CERTIFICATE</div>
-      <h1>${escapeHtml(isEn ? 'Final Client Delivery & Commercial Standards Audit' : 'گزارش نهایی آماده‌سازی تحویل پروژه و ممیزی استانداردهای تجاری')}</h1>
+      <h1>${escapeHtml(
+        t(
+          'گزارش نهایی آماده‌سازی تحویل پروژه و ممیزی استانداردهای تجاری',
+          'Final Client Delivery & Commercial Standards Audit',
+          'Audit final de livraison client & Standards commerciaux'
+        )
+      )}</h1>
       <div class="meta">
-        <span>${escapeHtml(isEn ? 'Client' : 'کارفرما')}: ${escapeHtml(state.clientName || 'GPA UNIVERSE')}</span>
-        <span>${escapeHtml(isEn ? 'Date' : 'تاریخ')}: ${escapeHtml(dateStr)}</span>
-        ${state.reviewerName ? `<span>${escapeHtml(isEn ? 'QA Lead' : 'تأییدکننده')}: ${escapeHtml(state.reviewerName)}</span>` : ''}
-        ${state.targetLaunchDate ? `<span>${escapeHtml(isEn ? 'Target Launch' : 'زمان هدف انتشار')}: ${escapeHtml(state.targetLaunchDate)}</span>` : ''}
+        <span>${escapeHtml(t('کارفرما', 'Client', 'Client'))}: ${escapeHtml(state.clientName || 'GPA UNIVERSE')}</span>
+        <span>${escapeHtml(t('تاریخ', 'Date', 'Date'))}: ${escapeHtml(dateStr)}</span>
+        ${state.reviewerName ? `<span>${escapeHtml(t('تأییدکننده', 'QA Lead', 'Responsable QA'))}: ${escapeHtml(state.reviewerName)}</span>` : ''}
+        ${state.targetLaunchDate ? `<span>${escapeHtml(t('زمان هدف انتشار', 'Target Launch', 'Lancement prévu'))}: ${escapeHtml(state.targetLaunchDate)}</span>` : ''}
       </div>
     </div>
     <div class="body">
       <div class="score-grid">
-        <div class="score-box"><div class="score-val mono">${readinessPercent}%</div><div class="score-lbl">${escapeHtml(isEn ? 'Overall Commercial Readiness' : 'امتیاز کل آمادگی تحویل')}</div></div>
-        <div class="score-box"><div class="score-val mono">${autoPassedCount} / ${automatedChecks.length}</div><div class="score-lbl">${escapeHtml(isEn ? 'Automated System Audits Passed' : 'کنترل‌های فنی خودکار')}</div></div>
-        <div class="score-box"><div class="score-val mono">${criticalRemainingCount}</div><div class="score-lbl">${escapeHtml(isEn ? 'Critical Items Remaining' : 'موارد حیاتی باقی‌مانده')}</div></div>
+        <div class="score-box"><div class="score-val mono">${readinessPercent}%</div><div class="score-lbl">${escapeHtml(t('امتیاز کل آمادگی تحویل', 'Overall Commercial Readiness', 'Préparation commerciale globale'))}</div></div>
+        <div class="score-box"><div class="score-val mono">${autoPassedCount} / ${automatedChecks.length}</div><div class="score-lbl">${escapeHtml(t('کنترل‌های فنی خودکار', 'Automated System Audits Passed', 'Contrôles techniques automatisés'))}</div></div>
+        <div class="score-box"><div class="score-val mono">${criticalRemainingCount}</div><div class="score-lbl">${escapeHtml(t('موارد حیاتی باقی‌مانده', 'Critical Items Remaining', 'Points critiques restants'))}</div></div>
       </div>
 
-      <h2>${escapeHtml(isEn ? '1. Compliance Breakdown by Commercial Pillar' : '۱. امتیاز انطباق به تفکیک محورهای تجاری')}</h2>
+      <h2>${escapeHtml(t('۱. امتیاز انطباق به تفکیک محورهای تجاری', '1. Compliance Breakdown by Commercial Pillar', '1. Conformité par pilier commercial'))}</h2>
       <div class="pillar-grid">${pillarRowsHtml}</div>
 
-      <h2>${escapeHtml(isEn ? '2. Live Automated System Diagnostics' : '۲. نتایج ممیزی فنی خودکار سامانه')}</h2>
+      <h2>${escapeHtml(t('۲. نتایج ممیزی فنی خودکار سامانه', '2. Live Automated System Diagnostics', '2. Diagnostics techniques en direct'))}</h2>
       <table>
-        <thead><tr><th>${escapeHtml(isEn ? 'Diagnostic Check' : 'شاخص بررسی')}</th><th>${escapeHtml(isEn ? 'Metric' : 'مقدار ثبت‌شده')}</th><th>${escapeHtml(isEn ? 'Status' : 'وضعیت')}</th></tr></thead>
+        <thead><tr><th>${escapeHtml(t('شاخص بررسی', 'Diagnostic Check', 'Contrôle'))}</th><th>${escapeHtml(t('مقدار ثبت‌شده', 'Metric', 'Mesure'))}</th><th>${escapeHtml(t('وضعیت', 'Status', 'Statut'))}</th></tr></thead>
         <tbody>${autoRowsHtml}</tbody>
       </table>
 
-      <h2>${escapeHtml(isEn ? '3. Commercial Standards Checklist Sign-Off' : '۳. چک‌لیست کامل استانداردهای تجاری تحویل')}</h2>
+      <h2>${escapeHtml(t('۳. چک‌لیست کامل استانداردهای تجاری تحویل', '3. Commercial Standards Checklist Sign-Off', '3. Validation des standards commerciaux'))}</h2>
       <table>
-        <thead><tr><th>#</th><th>${escapeHtml(isEn ? 'Standard Requirement' : 'شرح بند استاندارد')}</th><th>${escapeHtml(isEn ? 'Pillar' : 'محور')}</th><th>${escapeHtml(isEn ? 'Priority' : 'اولویت')}</th></tr></thead>
+        <thead><tr><th>#</th><th>${escapeHtml(t('شرح بند استاندارد', 'Standard Requirement', 'Exigence'))}</th><th>${escapeHtml(t('محور', 'Pillar', 'Pilier'))}</th><th>${escapeHtml(t('اولویت', 'Priority', 'Priorité'))}</th></tr></thead>
         <tbody>${checklistRowsHtml}</tbody>
       </table>
 
-      ${state.handoverNote.trim() ? `<h2>${escapeHtml(isEn ? '4. Delivery & Launch Notes' : '۴. یادداشت‌های تکمیلی تحویل')}</h2><div class="notes">${escapeHtml(state.handoverNote.trim())}</div>` : ''}
+      ${state.handoverNote.trim() ? `<h2>${escapeHtml(t('۴. یادداشت‌های تکمیلی تحویل', '4. Delivery & Launch Notes', '4. Notes de livraison'))}</h2><div class="notes">${escapeHtml(state.handoverNote.trim())}</div>` : ''}
 
       <div class="signatures">
         <div>
-          <strong>${escapeHtml(isEn ? 'Technical Delivery Approval' : 'تأیید تیم فنی و تحویل پروژه')}</strong>
-          <div class="sig-line">${escapeHtml(state.reviewerName || (isEn ? 'Name & Signature' : 'نام، تاریخ و امضا'))}</div>
+          <strong>${escapeHtml(t('تأیید تیم فنی و تحویل پروژه', 'Technical Delivery Approval', 'Approbation technique de livraison'))}</strong>
+          <div class="sig-line">${escapeHtml(state.reviewerName || t('نام، تاریخ و امضا', 'Name & Signature', 'Nom, date et signature'))}</div>
         </div>
         <div>
-          <strong>${escapeHtml(isEn ? 'Client Representative Sign-Off' : 'تأیید نماینده رسمی کارفرما')}</strong>
-          <div class="sig-line">${escapeHtml(state.clientName || (isEn ? 'Name & Signature' : 'نام، تاریخ و امضا'))}</div>
+          <strong>${escapeHtml(t('تأیید نماینده رسمی کارفرما', 'Client Representative Sign-Off', 'Signature du représentant client'))}</strong>
+          <div class="sig-line">${escapeHtml(state.clientName || t('نام، تاریخ و امضا', 'Name & Signature', 'Nom, date et signature'))}</div>
         </div>
       </div>
     </div>
@@ -808,29 +977,39 @@ export const ClientHandoverChecklist: React.FC<ClientHandoverChecklistProps> = (
 
     triggerFileDownload(html, `gpa-handover-report-${dateStamp}.html`, 'text/html;charset=utf-8');
     showTimedNotice(
-      isEn
-        ? 'Printable HTML/PDF handover report downloaded.'
-        : 'گزارش رسمی چاپی (قابل ذخیره به PDF) دانلود شد.'
+      t(
+        'گزارش رسمی چاپی (قابل ذخیره به PDF) دانلود شد.',
+        'Printable HTML/PDF handover report downloaded.',
+        'Rapport imprimable HTML/PDF téléchargé.'
+      )
     );
   };
 
   const readinessBanner =
     readinessPercent >= 85 && criticalRemainingCount === 0
       ? {
-          label: isEn ? 'Ready for Client Handover' : 'آماده ارائه و تحویل تجاری به مشتری',
+          label: t(
+            'آماده ارائه و تحویل تجاری به مشتری',
+            'Ready for Client Handover',
+            'Prêt pour la remise commerciale au client'
+          ),
           tone: 'text-[#DDB47B]',
         }
       : criticalRemainingCount > 0
       ? {
-          label: isEn
-            ? `${criticalRemainingCount} critical commercial items remaining before launch`
-            : `${criticalRemainingCount} مورد حیاتی تجاری پیش از انتشار نهایی باقی مانده است`,
+          label: t(
+            `${criticalRemainingCount} مورد حیاتی تجاری پیش از انتشار نهایی باقی مانده است`,
+            `${criticalRemainingCount} critical commercial items remaining before launch`,
+            `${criticalRemainingCount} points commerciaux critiques restants avant mise en ligne`
+          ),
           tone: 'text-amber-300',
         }
       : {
-          label: isEn
-            ? 'Core critical checks signed off — review final recommendations'
-            : 'موارد حیاتی تأیید شده‌اند؛ توصیه‌های تکمیلی را مرور کنید',
+          label: t(
+            'موارد حیاتی تأیید شده‌اند؛ توصیه‌های تکمیلی را مرور کنید',
+            'Core critical checks signed off — review final recommendations',
+            'Points critiques validés — veuillez vérifier les recommandations finales'
+          ),
           tone: 'text-[#DDB47B]',
         };
 
@@ -845,15 +1024,19 @@ export const ClientHandoverChecklist: React.FC<ClientHandoverChecklistProps> = (
             <div className="flex items-center gap-2 text-[11px] font-bold tracking-[0.18em] uppercase text-[#DDB47B]">
               <ClipboardCheck className="w-4 h-4 shrink-0" />
               <span>
-                {isEn
-                  ? 'CLIENT HANDOVER MANAGEMENT & REPORTING'
-                  : 'مدیریت تحویل پروژه به مشتری و گزارش‌گیری پیشرفته استانداردها'}
+                {t(
+                  'مدیریت تحویل پروژه به مشتری و گزارش‌گیری پیشرفته استانداردها',
+                  'CLIENT HANDOVER MANAGEMENT & REPORTING',
+                  'GESTION DE LIVRAISON CLIENT & RAPPORTS AVANCÉS'
+                )}
               </span>
             </div>
-            <h2 className="text-xl sm:text-2xl lg:text-3xl font-bold text-white leading-snug">
-              {isEn
-                ? 'Commercial Launch Readiness & Standards Audit'
-                : 'ارزیابی نهایی، چک‌لیست استانداردهای تجاری و خروجی گزارش کارفرما'}
+            <h2 className="font-heading-doran text-xl sm:text-2xl lg:text-3xl font-bold text-white leading-snug">
+              {t(
+                'ارزیابی نهایی، چک‌لیست استانداردهای تجاری و خروجی گزارش کارفرما',
+                'Commercial Launch Readiness & Standards Audit',
+                'Évaluation finale, standards commerciaux & rapport exécutif'
+              )}
             </h2>
             <p className={`text-xs sm:text-sm font-medium ${readinessBanner.tone}`}>
               {readinessBanner.label}
@@ -868,7 +1051,13 @@ export const ClientHandoverChecklist: React.FC<ClientHandoverChecklistProps> = (
               className="btn-gold-gradient px-4 py-2.5 rounded-xl text-xs font-bold inline-flex items-center gap-2 cursor-pointer"
             >
               <FileText className="w-4 h-4" />
-              <span>{isEn ? 'Printable Report (HTML/PDF)' : 'گزارش رسمی چاپی (HTML/PDF)'}</span>
+              <span>
+                {t(
+                  'گزارش رسمی چاپی (HTML/PDF)',
+                  'Printable Report (HTML/PDF)',
+                  'Rapport imprimable (HTML/PDF)'
+                )}
+              </span>
             </button>
             <button
               type="button"
@@ -876,7 +1065,7 @@ export const ClientHandoverChecklist: React.FC<ClientHandoverChecklistProps> = (
               className="px-3.5 py-2.5 rounded-xl bg-white/10 hover:bg-white/16 border border-white/15 text-white text-xs font-semibold inline-flex items-center gap-1.5 transition-colors cursor-pointer"
             >
               <FileJson className="w-4 h-4 text-[#DDB47B]" />
-              <span>{isEn ? 'Export JSON' : 'خروجی JSON'}</span>
+              <span>{t('خروجی JSON', 'Export JSON', 'Exporter JSON')}</span>
             </button>
             <button
               type="button"
@@ -884,14 +1073,14 @@ export const ClientHandoverChecklist: React.FC<ClientHandoverChecklistProps> = (
               className="px-3.5 py-2.5 rounded-xl bg-white/10 hover:bg-white/16 border border-white/15 text-white text-xs font-semibold inline-flex items-center gap-1.5 transition-colors cursor-pointer"
             >
               <Copy className="w-3.5 h-3.5 text-[#DDB47B]" />
-              <span>{isEn ? 'Copy Report' : 'کپی گزارش'}</span>
+              <span>{t('کپی گزارش', 'Copy Report', 'Copier le rapport')}</span>
             </button>
             <button
               type="button"
               onClick={() => onNavigate({ page: 'home' })}
               className="px-3.5 py-2.5 rounded-xl border border-white/20 hover:border-[#DDB47B]/60 text-white/90 hover:text-white text-xs font-semibold inline-flex items-center gap-1.5 transition-colors cursor-pointer"
             >
-              <span>{isEn ? 'Preview Site' : 'پیش‌نمایش سایت'}</span>
+              <span>{t('پیش‌نمایش سایت', 'Preview Site', 'Aperçu du site')}</span>
               <ExternalLink className="w-3.5 h-3.5 text-[#DDB47B]" />
             </button>
           </div>
@@ -909,7 +1098,7 @@ export const ClientHandoverChecklist: React.FC<ClientHandoverChecklistProps> = (
             <button
               type="button"
               onClick={() => setExportNotice(null)}
-              aria-label={isEn ? 'Dismiss notice' : 'بستن اعلان'}
+              aria-label={t('بستن اعلان', 'Dismiss notice', 'Fermer la notification')}
               className="text-white/70 hover:text-white cursor-pointer"
             >
               <X className="w-3.5 h-3.5" />
@@ -922,9 +1111,13 @@ export const ClientHandoverChecklist: React.FC<ClientHandoverChecklistProps> = (
           <div className="space-y-2">
             <div className="flex items-center justify-between text-xs">
               <span className="text-white/75 font-medium">
-                {isEn ? 'Overall Commercial Readiness Score' : 'درصد آمادگی کلی تحویل پروژه'}
+                {t(
+                  'درصد آمادگی کلی تحویل پروژه',
+                  'Overall Commercial Readiness Score',
+                  'Score global de préparation commerciale'
+                )}
               </span>
-              <span className="font-mono text-base font-bold text-[#DDB47B]">
+              <span className="font-mono text-base font-bold text-[#DDB47B] tabular-nums">
                 {readinessPercent}% ({totalCompleted}/{totalChecks})
               </span>
             </div>
@@ -944,8 +1137,8 @@ export const ClientHandoverChecklist: React.FC<ClientHandoverChecklistProps> = (
                 className="rounded-xl bg-white/[0.04] border border-white/10 p-4 space-y-2.5"
               >
                 <div className="flex items-center justify-between gap-2 text-[11px]">
-                  <span className="font-mono font-bold text-[#DDB47B]">{pillar.indexLabel}</span>
-                  <span className="font-mono font-bold text-white">{pillar.percent}%</span>
+                  <span className="font-heading-doran font-bold text-[#DDB47B] tabular-nums">{pillar.indexLabel}</span>
+                  <span className="font-mono font-bold text-white tabular-nums">{pillar.percent}%</span>
                 </div>
                 <div className="text-xs font-bold text-white leading-snug">
                   {pillar.shortTitle}
@@ -958,7 +1151,7 @@ export const ClientHandoverChecklist: React.FC<ClientHandoverChecklistProps> = (
                 </div>
                 <div className="flex items-center justify-between text-[11px] text-white/60">
                   <span>
-                    {pillar.completed}/{pillar.total} {isEn ? 'done' : 'تأییدشده'}
+                    {pillar.completed}/{pillar.total} {t('تأییدشده', 'done', 'validés')}
                   </span>
                   <span
                     className={
@@ -966,12 +1159,12 @@ export const ClientHandoverChecklist: React.FC<ClientHandoverChecklistProps> = (
                     }
                   >
                     {pillar.criticalLeft === 0
-                      ? isEn
-                        ? 'Clear'
-                        : 'بدون مانع'
-                      : isEn
-                      ? `${pillar.criticalLeft} critical`
-                      : `${pillar.criticalLeft} ضروری`}
+                      ? t('بدون مانع', 'Clear', 'Conforme')
+                      : t(
+                          `${pillar.criticalLeft} ضروری`,
+                          `${pillar.criticalLeft} critical`,
+                          `${pillar.criticalLeft} critiques`
+                        )}
                   </span>
                 </div>
               </div>
@@ -981,24 +1174,32 @@ export const ClientHandoverChecklist: React.FC<ClientHandoverChecklistProps> = (
       </section>
 
       {/* ۲. ممیزی خودکار زنده سامانه */}
-      <section className="bg-white rounded-2xl border border-[#E9E6E0] p-5 sm:p-6 lg:p-8 space-y-5">
-        <div className="flex flex-wrap items-end justify-between gap-4 pb-4 border-b border-[#E9E6E0]">
+      <section className="bg-white rounded-2xl border border-[#E9E6E0]/90 p-5 sm:p-6 lg:p-8 space-y-5">
+        <div className="flex flex-wrap items-end justify-between gap-4 pb-4 border-b border-[#E9E6E0]/90">
           <div>
             <p className="text-[11px] font-semibold tracking-[0.16em] uppercase text-[#B08246] mb-1">
-              {isEn ? 'LIVE SYSTEM DIAGNOSTICS' : 'ممیزی خودکار وضعیت فعلی پروژه'}
+              {t(
+                'ممیزی خودکار وضعیت فعلی پروژه',
+                'LIVE SYSTEM DIAGNOSTICS',
+                'DIAGNOSTICS SYSTÈME EN DIRECT'
+              )}
             </p>
-            <h3 className="text-lg font-bold text-[#0E1724]">
-              {isEn
-                ? `Automated Technical Checks (${autoPassedCount}/${automatedChecks.length} Passed)`
-                : `تست زنده زیرساخت کاتالوگ، دوزبانه‌سازی و استعلام (${autoPassedCount} از ${automatedChecks.length})`}
+            <h3 className="font-heading-doran text-lg font-bold text-[#0E1724]">
+              {t(
+                `تست زنده زیرساخت کاتالوگ، دوزبانه‌سازی و استعلام (${autoPassedCount} از ${automatedChecks.length})`,
+                `Automated Technical Checks (${autoPassedCount}/${automatedChecks.length} Passed)`,
+                `Contrôles techniques automatisés (${autoPassedCount}/${automatedChecks.length} validés)`
+              )}
             </h3>
           </div>
           <div className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#5A626E]">
             <ShieldCheck className="w-4 h-4 text-[#B08246]" />
             <span>
-              {isEn
-                ? 'Computed live from catalog & site settings'
-                : 'محاسبه‌شده به‌صورت زنده از داده‌های فعلی سایت'}
+              {t(
+                'محاسبه‌شده به‌صورت زنده از داده‌های فعلی سایت',
+                'Computed live from catalog & site settings',
+                'Calculé en direct depuis le catalogue et les réglages'
+              )}
             </span>
           </div>
         </div>
@@ -1007,7 +1208,7 @@ export const ClientHandoverChecklist: React.FC<ClientHandoverChecklistProps> = (
           {automatedChecks.map((check) => (
             <div
               key={check.id}
-              className="rounded-xl bg-[#FAF9F6] p-4 flex flex-col justify-between gap-3"
+              className="rounded-xl bg-[#FAF9F6] border border-[#E9E6E0]/90 hover:border-[#CFA368]/60 transition-colors p-4 flex flex-col justify-between gap-3"
             >
               <div className="space-y-2">
                 <div className="flex items-center justify-between gap-2">
@@ -1023,19 +1224,15 @@ export const ClientHandoverChecklist: React.FC<ClientHandoverChecklistProps> = (
                     )}
                     <span>
                       {check.passed
-                        ? isEn
-                          ? 'Verified'
-                          : 'تأییدشده'
-                        : isEn
-                        ? 'Attention'
-                        : 'نیاز به بررسی'}
+                        ? t('تأییدشده', 'Verified', 'Vérifié')
+                        : t('نیاز به بررسی', 'Attention', 'À vérifier')}
                     </span>
                   </span>
-                  <span className="font-mono text-xs font-bold text-[#0E1724]">
+                  <span className="font-mono text-xs font-bold text-[#0E1724] tabular-nums">
                     {check.metric}
                   </span>
                 </div>
-                <h4 className="text-sm font-bold text-[#0E1724] leading-snug">{check.title}</h4>
+                <h4 className="font-heading-doran text-sm font-bold text-[#0E1724] leading-snug">{check.title}</h4>
                 <p className="text-xs text-[#5A626E] leading-relaxed">{check.detail}</p>
               </div>
 
@@ -1045,7 +1242,7 @@ export const ClientHandoverChecklist: React.FC<ClientHandoverChecklistProps> = (
                 className="self-start text-xs font-bold text-[#B08246] hover:text-[#0E1724] inline-flex items-center gap-1 transition-colors cursor-pointer"
               >
                 <span>{check.actionLabel}</span>
-                <ArrowLeft className={`w-3.5 h-3.5 ${isEn ? 'rotate-180' : ''}`} />
+                <ArrowLeft className={`w-3.5 h-3.5 ${isLtr ? 'rotate-180' : ''}`} />
               </button>
             </div>
           ))}
@@ -1053,16 +1250,22 @@ export const ClientHandoverChecklist: React.FC<ClientHandoverChecklistProps> = (
       </section>
 
       {/* ۳. مدیریت چک‌لیست استانداردهای تجاری (جست‌وجو، فیلتر اولویت، افزودن بند سفارشی) */}
-      <section className="bg-white rounded-2xl border border-[#E9E6E0] p-5 sm:p-6 lg:p-8 space-y-6">
-        <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4 pb-5 border-b border-[#E9E6E0]">
+      <section className="bg-white rounded-2xl border border-[#E9E6E0]/90 p-5 sm:p-6 lg:p-8 space-y-6">
+        <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4 pb-5 border-b border-[#E9E6E0]/90">
           <div>
             <p className="text-[11px] font-semibold tracking-[0.16em] uppercase text-[#B08246] mb-1">
-              {isEn ? 'COMMERCIAL STANDARDS MANAGEMENT' : 'مدیریت چک‌لیست استانداردهای تجاری'}
+              {t(
+                'مدیریت چک‌لیست استانداردهای تجاری',
+                'COMMERCIAL STANDARDS MANAGEMENT',
+                'GESTION DES STANDARDS COMMERCIAUX'
+              )}
             </p>
-            <h3 className="text-lg font-bold text-[#0E1724]">
-              {isEn
-                ? `${allChecklistItems.length}-Point Client Handover Checklist`
-                : `چک‌لیست ${allChecklistItems.length} بندی تأیید نهایی پیش از تحویل به کارفرما`}
+            <h3 className="font-heading-doran text-lg font-bold text-[#0E1724]">
+              {t(
+                `چک‌لیست ${allChecklistItems.length} بندی تأیید نهایی پیش از تحویل به کارفرما`,
+                `${allChecklistItems.length}-Point Client Handover Checklist`,
+                `Liste de contrôle livraison en ${allChecklistItems.length} points`
+              )}
             </h3>
           </div>
 
@@ -1073,14 +1276,14 @@ export const ClientHandoverChecklist: React.FC<ClientHandoverChecklistProps> = (
               className="px-3.5 py-2 rounded-lg text-xs font-bold bg-[#08111C] text-[#DDB47B] hover:bg-[#132236] inline-flex items-center gap-1.5 transition-colors cursor-pointer"
             >
               <Plus className="w-3.5 h-3.5" />
-              <span>{isEn ? 'Add Custom Item' : 'افزودن بند سفارشی'}</span>
+              <span>{t('افزودن بند سفارشی', 'Add Custom Item', 'Ajouter un critère')}</span>
             </button>
             <button
               type="button"
               onClick={handleMarkAllComplete}
               className="px-3 py-2 rounded-lg text-xs font-semibold text-[#0E1724] bg-[#F6F4EF] hover:bg-[#EFEAE0] transition-colors cursor-pointer"
             >
-              {isEn ? 'Approve All' : 'تأیید همه'}
+              {t('تأیید همه', 'Approve All', 'Tout valider')}
             </button>
             <button
               type="button"
@@ -1088,7 +1291,7 @@ export const ClientHandoverChecklist: React.FC<ClientHandoverChecklistProps> = (
               className="px-3 py-2 rounded-lg text-xs font-semibold text-[#5A626E] hover:text-[#0E1724] inline-flex items-center gap-1 transition-colors cursor-pointer"
             >
               <RotateCcw className="w-3.5 h-3.5" />
-              <span>{isEn ? 'Reset' : 'بازنشانی'}</span>
+              <span>{t('بازنشانی', 'Reset', 'Réinitialiser')}</span>
             </button>
           </div>
         </div>
@@ -1101,9 +1304,11 @@ export const ClientHandoverChecklist: React.FC<ClientHandoverChecklistProps> = (
           >
             <div className="flex items-center justify-between gap-2">
               <span className="text-xs font-bold text-[#0E1724]">
-                {isEn
-                  ? 'Add Client-Specific Handover Requirement'
-                  : 'افزودن استاندارد یا درخواست اختصاصی کارفرما به چک‌لیست'}
+                {t(
+                  'افزودن استاندارد یا درخواست اختصاصی کارفرما به چک‌لیست',
+                  'Add Client-Specific Handover Requirement',
+                  'Ajouter une exigence spécifique client à la liste'
+                )}
               </span>
               <button
                 type="button"
@@ -1120,11 +1325,11 @@ export const ClientHandoverChecklist: React.FC<ClientHandoverChecklistProps> = (
                   required
                   value={newItemTitle}
                   onChange={(e) => setNewItemTitle(e.target.value)}
-                  placeholder={
-                    isEn
-                      ? 'Requirement title (e.g. Connect client SMTP credentials)...'
-                      : 'عنوان بند استاندارد (مثلاً: اتصال درگاه ایمیل اختصاصی کارفرما)...'
-                  }
+                  placeholder={t(
+                    'عنوان بند استاندارد (مثلاً: اتصال درگاه ایمیل اختصاصی کارفرما)...',
+                    'Requirement title (e.g. Connect client SMTP credentials)...',
+                    'Titre du critère (ex. Configurer les accès SMTP client)...'
+                  )}
                   className="w-full px-3.5 py-2.5 rounded-lg border border-[#E2DDD4] bg-white text-xs text-[#0E1724] focus:outline-none focus:border-[#B08246]"
                 />
               </div>
@@ -1150,10 +1355,10 @@ export const ClientHandoverChecklist: React.FC<ClientHandoverChecklistProps> = (
                   className="w-full px-3 py-2.5 rounded-lg border border-[#E2DDD4] bg-white text-xs text-[#0E1724] focus:outline-none focus:border-[#B08246]"
                 >
                   <option value="critical">
-                    {isEn ? 'Critical Priority' : 'اولویت ضروری'}
+                    {t('اولویت ضروری', 'Critical Priority', 'Priorité critique')}
                   </option>
                   <option value="recommended">
-                    {isEn ? 'Recommended' : 'اولویت تکمیلی'}
+                    {t('اولویت تکمیلی', 'Recommended', 'Recommandé')}
                   </option>
                 </select>
               </div>
@@ -1162,11 +1367,11 @@ export const ClientHandoverChecklist: React.FC<ClientHandoverChecklistProps> = (
                   type="text"
                   value={newItemDetail}
                   onChange={(e) => setNewItemDetail(e.target.value)}
-                  placeholder={
-                    isEn
-                      ? 'Short verification note or acceptance criteria (optional)...'
-                      : 'توضیح کوتاه یا معیار تأیید (اختیاری)...'
-                  }
+                  placeholder={t(
+                    'توضیح کوتاه یا معیار تأیید (اختیاری)...',
+                    'Short verification note or acceptance criteria (optional)...',
+                    'Note de vérification ou critère d’acceptation (optionnel)...'
+                  )}
                   className="w-full px-3.5 py-2.5 rounded-lg border border-[#E2DDD4] bg-white text-xs text-[#0E1724] focus:outline-none focus:border-[#B08246]"
                 />
               </div>
@@ -1175,7 +1380,7 @@ export const ClientHandoverChecklist: React.FC<ClientHandoverChecklistProps> = (
                   type="submit"
                   className="btn-gold-gradient w-full py-2.5 rounded-lg text-xs font-bold cursor-pointer"
                 >
-                  {isEn ? 'Save Requirement' : 'ذخیره در چک‌لیست'}
+                  {t('ذخیره در چک‌لیست', 'Save Requirement', 'Enregistrer le critère')}
                 </button>
               </div>
             </div>
@@ -1190,9 +1395,11 @@ export const ClientHandoverChecklist: React.FC<ClientHandoverChecklistProps> = (
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder={
-                isEn ? 'Search standards checklist...' : 'جست‌وجو در بندهای استاندارد...'
-              }
+              placeholder={t(
+                'جست‌وجو در بندهای استاندارد...',
+                'Search standards checklist...',
+                'Rechercher dans la liste de contrôle...'
+              )}
               className="w-full ps-10 pe-3.5 py-2 rounded-xl border border-[#E2DDD4] bg-[#FAF9F6] text-xs text-[#0E1724] focus:outline-none focus:border-[#B08246]"
             />
           </div>
@@ -1200,10 +1407,10 @@ export const ClientHandoverChecklist: React.FC<ClientHandoverChecklistProps> = (
           <div className="inline-flex items-center p-1 rounded-xl bg-[#F3EFE7] overflow-x-auto">
             {(
               [
-                { id: 'all', label: isEn ? 'All' : 'همه' },
-                { id: 'critical', label: isEn ? 'Critical' : 'ضروری' },
-                { id: 'remaining', label: isEn ? 'Remaining' : 'باقی‌مانده' },
-                { id: 'completed', label: isEn ? 'Completed' : 'تأییدشده' },
+                { id: 'all', label: t('همه', 'All', 'Tous') },
+                { id: 'critical', label: t('ضروری', 'Critical', 'Critiques') },
+                { id: 'remaining', label: t('باقی‌مانده', 'Remaining', 'Restants') },
+                { id: 'completed', label: t('تأییدشده', 'Completed', 'Validés') },
               ] as const
             ).map((opt) => (
               <button
@@ -1234,7 +1441,7 @@ export const ClientHandoverChecklist: React.FC<ClientHandoverChecklistProps> = (
               if (filterMode === 'remaining' && checkedSet.has(item.id)) return false;
               if (filterMode === 'completed' && !checkedSet.has(item.id)) return false;
               if (normalizedQuery) {
-                const hay = `${item.titleFa} ${item.titleEn} ${item.detailFa} ${item.detailEn}`.toLowerCase();
+                const hay = `${item.titleFa} ${item.titleEn} ${item.titleFr || ''} ${item.detailFa} ${item.detailEn} ${item.detailFr || ''}`.toLowerCase();
                 if (!hay.includes(normalizedQuery)) return false;
               }
               return true;
@@ -1243,19 +1450,19 @@ export const ClientHandoverChecklist: React.FC<ClientHandoverChecklistProps> = (
             return (
               <div
                 key={pillar.id}
-                className="rounded-xl bg-[#FAF9F6] p-4 sm:p-5 flex flex-col justify-between space-y-4"
+                className="rounded-xl bg-[#FAF9F6] border border-[#E9E6E0]/90 p-4 sm:p-5 flex flex-col justify-between space-y-4"
               >
-                <div className="flex items-start justify-between gap-3 pb-3 border-b border-[#E9E6E0]">
+                <div className="flex items-start justify-between gap-3 pb-3 border-b border-[#E9E6E0]/90">
                   <div>
-                    <div className="text-[11px] font-mono font-bold text-[#B08246] mb-0.5">
+                    <div className="text-[11px] font-heading-doran font-bold text-[#B08246] mb-0.5">
                       {pillar.indexLabel}
                     </div>
-                    <h4 className="text-sm sm:text-base font-bold text-[#0E1724] leading-snug">
+                    <h4 className="font-heading-doran text-sm sm:text-base font-bold text-[#0E1724] leading-snug">
                       {pillar.title}
                     </h4>
                     <p className="text-xs text-[#616B7A] mt-0.5">{pillar.subtitle}</p>
                   </div>
-                  <span className="font-mono text-xs font-bold text-[#0E1724] shrink-0">
+                  <span className="font-mono text-xs font-bold text-[#0E1724] shrink-0 tabular-nums">
                     {completedInPillar}/{pillarItems.length}
                   </span>
                 </div>
@@ -1263,16 +1470,22 @@ export const ClientHandoverChecklist: React.FC<ClientHandoverChecklistProps> = (
                 {visibleItems.length === 0 ? (
                   <p className="text-xs text-[#7C8594] py-4 text-center">
                     {normalizedQuery
-                      ? isEn
-                        ? 'No matching standards in this pillar.'
-                        : 'موردی با این جست‌وجو در این محور یافت نشد.'
+                      ? t(
+                          'موردی با این جست‌وجو در این محور یافت نشد.',
+                          'No matching standards in this pillar.',
+                          'Aucun standard correspondant dans ce pilier.'
+                        )
                       : filterMode === 'remaining'
-                      ? isEn
-                        ? 'All items in this pillar are signed off.'
-                        : 'تمامی موارد این محور تأیید شده‌اند.'
-                      : isEn
-                      ? 'No items match the selected filter.'
-                      : 'موردی مطابق فیلتر انتخابی وجود ندارد.'}
+                      ? t(
+                          'تمامی موارد این محور تأیید شده‌اند.',
+                          'All items in this pillar are signed off.',
+                          'Tous les éléments de ce pilier sont validés.'
+                        )
+                      : t(
+                          'موردی مطابق فیلتر انتخابی وجود ندارد.',
+                          'No items match the selected filter.',
+                          'Aucun élément ne correspond au filtre sélectionné.'
+                        )}
                   </p>
                 ) : (
                   <ul className="space-y-2.5">
@@ -1284,7 +1497,7 @@ export const ClientHandoverChecklist: React.FC<ClientHandoverChecklistProps> = (
                             <button
                               type="button"
                               onClick={() => toggleItem(item.id)}
-                              className={`flex-1 min-w-0 text-start p-3.5 rounded-xl transition-colors flex items-start gap-3 cursor-pointer ${
+                              className={`flex-1 min-w-0 text-start p-3.5 rounded-xl border border-[#E9E6E0]/90 hover:border-[#CFA368]/60 transition-colors flex items-start gap-3 cursor-pointer ${
                                 isChecked
                                   ? 'bg-white text-[#5A626E]'
                                   : 'bg-white hover:bg-[#FFFFFF] shadow-[0_1px_2px_rgba(14,23,36,0.04)]'
@@ -1309,16 +1522,16 @@ export const ClientHandoverChecklist: React.FC<ClientHandoverChecklistProps> = (
                                         : 'text-[#0E1724]'
                                     }`}
                                   >
-                                    {isEn ? item.titleEn : item.titleFa}
+                                    {getItemTitle(item)}
                                   </span>
                                   {item.priority === 'critical' && !isChecked && (
                                     <span className="text-[10px] font-bold uppercase tracking-wider text-[#B08246]">
-                                      {isEn ? 'Critical' : 'ضروری'}
+                                      {t('ضروری', 'Critical', 'Critique')}
                                     </span>
                                   )}
                                 </div>
                                 <p className="text-[11px] text-[#6E7787] leading-relaxed">
-                                  {isEn ? item.detailEn : item.detailFa}
+                                  {getItemDetail(item)}
                                 </p>
                               </div>
                             </button>
@@ -1327,9 +1540,9 @@ export const ClientHandoverChecklist: React.FC<ClientHandoverChecklistProps> = (
                               <button
                                 type="button"
                                 onClick={() => handleRemoveCustomItem(item.id)}
-                                aria-label={isEn ? 'Remove custom item' : 'حذف بند سفارشی'}
-                                title={isEn ? 'Remove custom item' : 'حذف بند سفارشی'}
-                                className="px-2.5 rounded-xl bg-white text-[#7C8594] hover:text-red-600 transition-colors cursor-pointer shrink-0"
+                                aria-label={t('حذف بند سفارشی', 'Remove custom item', 'Supprimer ce critère')}
+                                title={t('حذف بند سفارشی', 'Remove custom item', 'Supprimer ce critère')}
+                                className="px-2.5 rounded-xl bg-white border border-[#E9E6E0]/90 text-[#7C8594] hover:text-red-600 transition-colors cursor-pointer shrink-0"
                               >
                                 <Trash2 className="w-3.5 h-3.5" />
                               </button>
@@ -1347,29 +1560,53 @@ export const ClientHandoverChecklist: React.FC<ClientHandoverChecklistProps> = (
       </section>
 
       {/* ۴. مشخصات صورت‌جلسه و امضای تحویل */}
-      <section className="bg-white rounded-2xl border border-[#E9E6E0] p-5 sm:p-6 lg:p-8">
+      <section className="bg-white rounded-2xl border border-[#E9E6E0]/90 p-5 sm:p-6 lg:p-8">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
           <div className="lg:col-span-4 space-y-2">
             <div className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.16em] text-[#B08246]">
               <FileCheck2 className="w-4 h-4" />
-              <span>{isEn ? 'HANDOVER SIGN-OFF LOG' : 'ثبت صورت‌جلسه و مشخصات تحویل'}</span>
+              <span>
+                {t(
+                  'ثبت صورت‌جلسه و مشخصات تحویل',
+                  'HANDOVER SIGN-OFF LOG',
+                  'JOURNAL DE VALIDATION CLIENT'
+                )}
+              </span>
             </div>
-            <h3 className="text-base font-bold text-[#0E1724]">
-              {isEn ? 'Client & Reviewer Metadata' : 'مشخصات کارفرما، تأییدکننده و یادداشت تحویل'}
+            <h3 className="font-heading-doran text-base font-bold text-[#0E1724]">
+              {t(
+                'مشخصات کارفرما، تأییدکننده و یادداشت تحویل',
+                'Client & Reviewer Metadata',
+                'Métadonnées client & réviseur'
+              )}
             </h3>
             <p className="text-xs text-[#616B7A] leading-relaxed">
-              {isEn
-                ? 'Automatically saved in your browser and embedded inside exported HTML/PDF, JSON, and copied handover reports.'
-                : 'تمامی اطلاعات این بخش به‌صورت خودکار ذخیره شده و در گزارش رسمی چاپی (HTML/PDF)، فایل JSON و گزارش متنی درج می‌شود.'}
+              {t(
+                'تمامی اطلاعات این بخش به‌صورت خودکار ذخیره شده و در گزارش رسمی چاپی (HTML/PDF)، فایل JSON و گزارش متنی درج می‌شود.',
+                'Automatically saved in your browser and embedded inside exported HTML/PDF, JSON, and copied handover reports.',
+                'Enregistré automatiquement dans votre navigateur et inclus dans les exports HTML/PDF, JSON et presse-papiers.'
+              )}
             </p>
             <div className="pt-2 flex flex-wrap items-center gap-3 text-[11px] text-[#7C8594]">
               <span className="inline-flex items-center gap-1">
                 <Globe className="w-3.5 h-3.5 text-[#B08246]" />
-                <span>{isEn ? 'Bilingual FA / EN Ready' : 'دوزبانه فارسی و انگلیسی'}</span>
+                <span>
+                  {t(
+                    'سه‌زبانه فارسی، انگلیسی و فرانسوی',
+                    'Trilingual FA / EN / FR Ready',
+                    'Trilingue FA / EN / FR prêt'
+                  )}
+                </span>
               </span>
               <span className="inline-flex items-center gap-1">
                 <Sparkles className="w-3.5 h-3.5 text-[#B08246]" />
-                <span>{isEn ? 'WordPress Theme Packaged' : 'پوسته وردپرس آماده نصب'}</span>
+                <span>
+                  {t(
+                    'پوسته وردپرس آماده نصب',
+                    'WordPress Theme Packaged',
+                    'Thème WordPress prêt à installer'
+                  )}
+                </span>
               </span>
             </div>
           </div>
@@ -1380,7 +1617,7 @@ export const ClientHandoverChecklist: React.FC<ClientHandoverChecklistProps> = (
                 htmlFor="gpa-handover-client"
                 className="block text-xs font-semibold text-[#0E1724]"
               >
-                {isEn ? 'Client / Organization' : 'نام کارفرما / مجموعه'}
+                {t('نام کارفرما / مجموعه', 'Client / Organization', 'Client / Maison')}
               </label>
               <input
                 id="gpa-handover-client"
@@ -1402,7 +1639,7 @@ export const ClientHandoverChecklist: React.FC<ClientHandoverChecklistProps> = (
                 htmlFor="gpa-handover-reviewer"
                 className="block text-xs font-semibold text-[#0E1724]"
               >
-                {isEn ? 'Project Lead / Reviewer' : 'نام مدیر پروژه / کنترل کیفیت'}
+                {t('نام مدیر پروژه / کنترل کیفیت', 'Project Lead / Reviewer', 'Responsable projet / QA')}
               </label>
               <input
                 id="gpa-handover-reviewer"
@@ -1415,7 +1652,7 @@ export const ClientHandoverChecklist: React.FC<ClientHandoverChecklistProps> = (
                     updatedAt: new Date().toISOString(),
                   }))
                 }
-                placeholder={isEn ? 'e.g. Delivery Lead' : 'مثلاً: مدیر پروژه'}
+                placeholder={t('مثلاً: مدیر پروژه', 'e.g. Delivery Lead', 'ex. Chef de projet')}
                 className="w-full px-3.5 py-2.5 rounded-xl border border-[#E2DDD4] bg-[#FAF9F6] text-xs text-[#0E1724] focus:outline-none focus:border-[#B08246]"
               />
             </div>
@@ -1425,7 +1662,7 @@ export const ClientHandoverChecklist: React.FC<ClientHandoverChecklistProps> = (
                 htmlFor="gpa-handover-launch-date"
                 className="block text-xs font-semibold text-[#0E1724]"
               >
-                {isEn ? 'Target Launch Date' : 'تاریخ هدف انتشار'}
+                {t('تاریخ هدف انتشار', 'Target Launch Date', 'Date de lancement prévue')}
               </label>
               <input
                 id="gpa-handover-launch-date"
@@ -1438,7 +1675,7 @@ export const ClientHandoverChecklist: React.FC<ClientHandoverChecklistProps> = (
                     updatedAt: new Date().toISOString(),
                   }))
                 }
-                placeholder={isEn ? 'e.g. 2026-12-20' : 'مثلاً: ۱۴۰۵/۰۹/۳۰'}
+                placeholder={t('مثلاً: ۱۴۰۵/۰۹/۳۰', 'e.g. 2026-12-20', 'ex. 20/12/2026')}
                 className="w-full px-3.5 py-2.5 rounded-xl border border-[#E2DDD4] bg-[#FAF9F6] text-xs text-[#0E1724] focus:outline-none focus:border-[#B08246]"
               />
             </div>
@@ -1448,7 +1685,11 @@ export const ClientHandoverChecklist: React.FC<ClientHandoverChecklistProps> = (
                 htmlFor="gpa-handover-note"
                 className="block text-xs font-semibold text-[#0E1724]"
               >
-                {isEn ? 'Final Commercial Notes for Client' : 'یادداشت تکمیلی تحویل برای کارفرما'}
+                {t(
+                  'یادداشت تکمیلی تحویل برای کارفرما',
+                  'Final Commercial Notes for Client',
+                  'Notes commerciales finales pour le client'
+                )}
               </label>
               <textarea
                 id="gpa-handover-note"
@@ -1461,11 +1702,11 @@ export const ClientHandoverChecklist: React.FC<ClientHandoverChecklistProps> = (
                     updatedAt: new Date().toISOString(),
                   }))
                 }
-                placeholder={
-                  isEn
-                    ? 'Record pending domain credentials, WordPress installation notes, or scheduled go-live date...'
-                    : 'موارد در انتظار تأیید کارفرما (دامنه، نصب پوسته وردپرس یا زمان انتشار رسمی) را ثبت کنید...'
-                }
+                placeholder={t(
+                  'موارد در انتظار تأیید کارفرما (دامنه، نصب پوسته وردپرس یا زمان انتشار رسمی) را ثبت کنید...',
+                  'Record pending domain credentials, WordPress installation notes, or scheduled go-live date...',
+                  'Consignez les accès domaine en attente, notes WordPress ou date de mise en ligne...'
+                )}
                 className="w-full px-3.5 py-2.5 rounded-xl border border-[#E2DDD4] bg-[#FAF9F6] text-xs text-[#0E1724] focus:outline-none focus:border-[#B08246] resize-y"
               />
             </div>
@@ -1477,16 +1718,18 @@ export const ClientHandoverChecklist: React.FC<ClientHandoverChecklistProps> = (
                 className="text-xs font-bold text-[#B08246] hover:text-[#0E1724] inline-flex items-center gap-1.5 transition-colors cursor-pointer"
               >
                 <span>
-                  {isEn
-                    ? 'Open WordPress Theme, WooCommerce & ACF Package'
-                    : 'مشاهده تب قالب وردپرس، ووکامرس و فیلدهای ACF'}
+                  {t(
+                    'مشاهده تب قالب وردپرس، ووکامرس و فیلدهای ACF',
+                    'Open WordPress Theme, WooCommerce & ACF Package',
+                    'Ouvrir le module Thème WordPress, WooCommerce & ACF'
+                  )}
                 </span>
-                <ArrowLeft className={`w-3.5 h-3.5 ${isEn ? 'rotate-180' : ''}`} />
+                <ArrowLeft className={`w-3.5 h-3.5 ${isLtr ? 'rotate-180' : ''}`} />
               </button>
               {state.updatedAt && (
                 <span className="text-[11px] text-[#7C8594]">
-                  {isEn ? 'Last updated:' : 'آخرین ذخیره:'}{' '}
-                  {new Date(state.updatedAt).toLocaleTimeString(isEn ? 'en-US' : 'fa-IR', {
+                  {t('آخرین ذخیره:', 'Last updated:', 'Dernière mise à jour :')}{' '}
+                  {new Date(state.updatedAt).toLocaleTimeString(dateLocale, {
                     hour: '2-digit',
                     minute: '2-digit',
                   })}

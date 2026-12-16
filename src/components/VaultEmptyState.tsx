@@ -1,6 +1,6 @@
 import React from 'react';
 import { ArrowLeft, ClipboardList, Gem, RotateCcw } from 'lucide-react';
-import { isDocumentEn, tr } from '../utils/i18nCatalog';
+import { isDocumentLtr, tr } from '../utils/i18nCatalog';
 
 interface EmptyStateAction {
   label: string;
@@ -30,11 +30,11 @@ export const VaultEmptyState: React.FC<VaultEmptyStateProps> = ({
   compact = false,
   actions = [],
 }) => {
-  const isEn = isDocumentEn();
+  const isLtr = isDocumentLtr();
 
   return (
     <div
-      className={`rounded-2xl bg-gradient-to-b from-[#F6F3EC] to-[#FAF9F6] text-center ${
+      className={`rounded-2xl border border-[#E9E6E0] bg-gradient-to-b from-[#F6F3EC] to-[#FAF9F6] text-center ${
         compact ? 'px-6 py-10' : 'px-6 py-14 sm:px-10 sm:py-16'
       }`}
     >
@@ -56,7 +56,7 @@ export const VaultEmptyState: React.FC<VaultEmptyStateProps> = ({
           </p>
         )}
 
-        <h3 className="text-base sm:text-lg font-bold text-[#0E1724] leading-snug mb-2.5">
+        <h3 className="font-heading-doran text-base sm:text-lg font-extrabold text-[#0E1724] leading-snug mb-2.5">
           {title}
         </h3>
 
@@ -119,7 +119,7 @@ export const VaultEmptyState: React.FC<VaultEmptyStateProps> = ({
                 {action.icon === 'reset' && <RotateCcw className="w-3.5 h-3.5" />}
                 <span>{action.label}</span>
                 {action.icon === 'arrow' && (
-                  <ArrowLeft className={`w-3.5 h-3.5 ${isEn ? 'rotate-180' : ''}`} />
+                  <ArrowLeft className={`w-3.5 h-3.5 ${isLtr ? 'rotate-180' : ''}`} />
                 )}
               </button>
             ))}
@@ -152,7 +152,12 @@ export const VaultCatalogLoadingPlaceholder: React.FC<VaultCatalogLoadingPlaceho
         <div className="flex items-center gap-2.5">
           <span className="w-2 h-2 rounded-full bg-[#C89D62] animate-pulse" />
           <span className="text-xs font-medium text-[#7C7466]">
-            {label || tr('در حال آماده‌سازی آثار خزانه...', 'Preparing vault catalog...')}
+            {label ||
+              tr(
+                'در حال آماده‌سازی آثار خزانه...',
+                'Preparing vault catalog...',
+                'Préparation du catalogue...'
+              )}
           </span>
         </div>
         <div className="h-2 w-24 rounded-full bg-[#EFEBE2] animate-pulse" />

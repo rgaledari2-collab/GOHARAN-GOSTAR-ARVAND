@@ -1,7 +1,7 @@
 import React, { useState, useCallback, useEffect } from 'react';
 import { Grid3x3, LayoutGrid, List } from 'lucide-react';
 import type { SiteLanguage } from '../config/siteConfig';
-import { isDocumentEn } from '../utils/i18nCatalog';
+import { getDocumentLang, tr } from '../utils/i18nCatalog';
 
 export type CatalogLayoutMode = 'standard' | 'compact' | 'list';
 
@@ -80,7 +80,7 @@ export const CatalogLayoutToggle: React.FC<CatalogLayoutToggleProps> = ({
   onChange,
   language,
 }) => {
-  const isEn = language ? language === 'en' : isDocumentEn();
+  const activeLang = language ?? getDocumentLang();
 
   const options: {
     id: CatalogLayoutMode;
@@ -89,17 +89,17 @@ export const CatalogLayoutToggle: React.FC<CatalogLayoutToggleProps> = ({
   }[] = [
     {
       id: 'standard',
-      label: isEn ? 'Standard' : 'شبکه استاندارد',
+      label: tr('شبکه استاندارد', 'Standard', 'Classique', activeLang),
       Icon: LayoutGrid,
     },
     {
       id: 'compact',
-      label: isEn ? 'Compact Grid' : 'شبکه فشرده',
+      label: tr('شبکه فشرده', 'Compact Grid', 'Grille compacte', activeLang),
       Icon: Grid3x3,
     },
     {
       id: 'list',
-      label: isEn ? 'Expanded List' : 'فهرست باز',
+      label: tr('فهرست باز', 'Expanded List', 'Liste détaillée', activeLang),
       Icon: List,
     },
   ];
@@ -107,8 +107,8 @@ export const CatalogLayoutToggle: React.FC<CatalogLayoutToggleProps> = ({
   return (
     <div
       role="group"
-      aria-label={isEn ? 'Catalog layout' : 'تغییر چینش کاتالوگ'}
-      className="inline-flex items-center p-1 rounded-xl bg-[#F3EFE7] shrink-0"
+      aria-label={tr('تغییر چینش کاتالوگ', 'Catalog layout', 'Disposition du catalogue', activeLang)}
+      className="inline-flex items-center p-1 rounded-xl border border-[#E9E6E0] bg-[#F3EFE7] shrink-0"
     >
       {options.map(({ id, label, Icon }) => {
         const isActive = value === id;

@@ -35,7 +35,7 @@ import { preloadImageAsset } from './components/ResilientImage';
 import { useTrendingSearches } from './hooks/useTrendingSearches';
 import { HomePageView, HomeCollectionFilter } from './components/HomePageView';
 import { VaultCatalogLoadingPlaceholder } from './components/VaultEmptyState';
-import { localizeCatalogBundle } from './utils/i18nCatalog';
+import { localizeCatalogBundle, tr } from './utils/i18nCatalog';
 
 // بارگذاری تنبل (True Code-Splitting) برای نماهای فرعی و مودال‌ها
 const ProductDirectoryView = lazy(() =>
@@ -122,10 +122,8 @@ export function App() {
     let initialLang: SiteLanguage = 'fa';
     try {
       const savedLang = localStorage.getItem('gpa_site_lang_v1');
-      if (savedLang === 'en' || savedLang === 'fa') {
+      if (savedLang === 'en' || savedLang === 'fa' || savedLang === 'fr') {
         initialLang = savedLang;
-      } else if (savedLang === 'fr') {
-        initialLang = 'en';
       }
     } catch {
       // ignore storage errors
@@ -137,7 +135,7 @@ export function App() {
     return initialLang;
   });
 
-  const isLtr = language === 'en';
+  const isLtr = language !== 'fa';
 
   const handleLanguageChange = useCallback((nextLang: SiteLanguage) => {
     if (typeof document !== 'undefined') {
@@ -567,8 +565,10 @@ export function App() {
           productId: product.id,
           productName: product.name,
           productCode: product.productCode,
-          requestedQuantity: primaryOffer?.minimumQuantity || '۱',
-          unit: primaryOffer?.quantityUnit || 'قیراط (ct)',
+          requestedQuantity: primaryOffer?.minimumQuantity || (language === 'fa' ? '۱' : '1'),
+          unit:
+            primaryOffer?.quantityUnit ||
+            tr('قیراط (ct)', 'Carat (ct)', 'Carat (ct)', language),
           requestedSupplyChannel: primaryOffer?.supplyChannel || 'any',
           itemNote: '',
         },
@@ -615,8 +615,18 @@ export function App() {
       id: `inq-${Date.now()}`,
       inquiryCode: code,
       status: 'new',
-      assignedUnit: 'میز بازرگانی و بررسی شرایط عرضه',
-      createdAt: '۱۴۰۴/۰۸/۱۵ - ثبت آنلاین',
+      assignedUnit: tr(
+        'میز بازرگانی و بررسی شرایط عرضه',
+        'Trade Desk & Supply Allocation Review',
+        'Bureau Commercial & Allocation de Stocks',
+        language
+      ),
+      createdAt: tr(
+        '۱۴۰۴/۰۸/۱۵ - ثبت آنلاین',
+        'Registered Online · Today',
+        'Enregistré en ligne · Aujourd’hui',
+        language
+      ),
     };
     setInquiries((prev) => [newRecord, ...prev]);
     void submitInquiryToWordPress(newRecord);
@@ -631,7 +641,11 @@ export function App() {
 
   const handleVerifySupplyOfferDate = (offerId: string) => {
     setSupplyOffers((prev) =>
-      prev.map((o) => (o.id === offerId ? { ...o, lastVerifiedAt: '۱۴۰۴/۰۸/۱۵' } : o))
+      prev.map((o) =>
+        o.id === offerId
+          ? { ...o, lastVerifiedAt: tr('۱۴۰۴/۰۸/۱۵', 'Verified Today', 'Vérifié ce jour', language) }
+          : o
+      )
     );
   };
 
@@ -770,11 +784,12 @@ export function App() {
             <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 sm:py-16">
               <VaultCatalogLoadingPlaceholder
                 count={6}
-                label={
-                  isLtr
-                    ? 'Loading GPA vault catalog...'
-                    : 'در حال آماده‌سازی کاتالوگ گوهران پارس اروند...'
-                }
+                label={tr(
+                  'در حال آماده‌سازی کاتالوگ گوهران پارس اروند...',
+                  'Loading GPA vault catalog...',
+                  'Chargement du catalogue GPA Universe...',
+                  language
+                )}
               />
             </div>
           }
@@ -976,7 +991,7 @@ export function App() {
       <button
         type="button"
         onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
-        aria-label={language === 'en' ? 'Back to top' : 'بازگشت به بالای صفحه'}
+        aria-label={tr('بازگشت به بالای صفحه', 'Back to top', 'Haut de page', language)}
         className={`fixed bottom-5 right-5 z-30 w-11 h-11 rounded-full gpa-liquid-glass-dark hover:bg-[#102033] text-[#DDB47B] border border-[#DDB47B]/45 hover:border-[#DDB47B] flex items-center justify-center transition-all duration-300 cursor-pointer ${
           showBackToTop
             ? 'opacity-100 translate-y-0 pointer-events-auto'
@@ -1051,7 +1066,7 @@ export function App() {
               <div className="text-xs text-white/75 space-y-1.5 pt-1">
                 <div className="flex items-center gap-2">
                   <Phone className="w-3.5 h-3.5 text-[#DDB47B]" />
-                  <span>{isLtr ? 'Client Desk: ' : 'تلفن ارتباط با ما: '}</span>
+                  <span>{tr('تلفن ارتباط با ما: ', 'Client Desk: ', 'Conciergerie : ', language)}</span>
                   <span className="font-mono-index dir-ltr">{siteConfig.contact.phoneDisplay}</span>
                 </div>
                 <div className="flex items-center gap-2">
@@ -1085,70 +1100,101 @@ export function App() {
 
             {/* ستون ۲: سنگ‌های قیمتی و جواهرات (Gemstones & Jewelry — ۸ زیرمجموعه) */}
             <div className="lg:col-span-3 space-y-3">
-              <div className="text-xs font-bold text-[#DDB47B]">
-                {isLtr ? 'Gemstones & Jewelry' : 'سنگ‌های قیمتی و جواهرات'}
-              </div>
+              <h3 className="font-heading-doran text-sm font-bold tracking-wide text-[#DDB47B]">
+                {tr(
+                  'سنگ‌های قیمتی و جواهرات',
+                  'Gemstones & Jewelry',
+                  'Gemmes & Joaillerie',
+                  language
+                )}
+              </h3>
               <ul className="space-y-2.5 text-xs text-white/70">
                 {(
                   siteConfig.navigationMenu.find((m) => m.id === 'gemstones-jewelry')
                     ?.children || []
-                ).map((sub) => (
-                  <li key={sub.id}>
-                    <button
-                      type="button"
-                      onClick={() =>
-                        navigateTo(
-                          sub.targetPage === 'services'
-                            ? { page: 'services' }
-                            : sub.targetPage === 'knowledge'
-                              ? { page: 'knowledge' }
-                              : {
-                                  page: 'products',
-                                  searchQuery: isLtr ? sub.labelEn : sub.labelFa,
-                                }
-                        )
-                      }
-                      className="hover:text-[#DDB47B] transition-colors text-start cursor-pointer"
-                    >
-                      {isLtr ? sub.labelEn : sub.labelFa}
-                    </button>
-                  </li>
-                ))}
+                ).map((sub) => {
+                  const subLabel =
+                    language === 'en'
+                      ? sub.labelEn
+                      : language === 'fr'
+                        ? sub.labelFr || sub.labelEn
+                        : sub.labelFa;
+                  return (
+                    <li key={sub.id}>
+                      <button
+                        type="button"
+                        onClick={() =>
+                          navigateTo(
+                            sub.targetPage === 'services'
+                              ? { page: 'services' }
+                              : sub.targetPage === 'knowledge'
+                                ? { page: 'knowledge' }
+                                : {
+                                    page: 'products',
+                                    searchQuery: subLabel,
+                                  }
+                          )
+                        }
+                        className="hover:text-[#DDB47B] transition-colors text-start cursor-pointer"
+                      >
+                        {subLabel}
+                      </button>
+                    </li>
+                  );
+                })}
               </ul>
             </div>
 
             {/* ستون ۳: کلکسیون‌ها (Collections — ۷ زیرمجموعه) */}
             <div className="lg:col-span-3 space-y-3">
-              <div className="text-xs font-bold text-[#DDB47B]">
-                {isLtr ? 'Collections' : 'کلکسیون‌های گوهران پارس'}
-              </div>
+              <h3 className="font-heading-doran text-sm font-bold tracking-wide text-[#DDB47B]">
+                {tr(
+                  'کلکسیون‌های گوهران پارس',
+                  'Collections',
+                  'Collections',
+                  language
+                )}
+              </h3>
               <ul className="space-y-2 text-xs text-white/70">
                 {(
                   siteConfig.navigationMenu.find((m) => m.id === 'collections')?.children || []
-                ).map((col) => (
-                  <li key={col.id}>
-                    <button
-                      type="button"
-                      onClick={() =>
-                        navigateTo({
-                          page: 'products',
-                          searchQuery: isLtr ? col.labelEn : col.labelFa,
-                        })
-                      }
-                      className="hover:text-[#DDB47B] transition-colors text-start cursor-pointer"
-                    >
-                      {isLtr ? col.labelEn : col.labelFa}
-                    </button>
-                  </li>
-                ))}
+                ).map((col) => {
+                  const colLabel =
+                    language === 'en'
+                      ? col.labelEn
+                      : language === 'fr'
+                        ? col.labelFr || col.labelEn
+                        : col.labelFa;
+                  return (
+                    <li key={col.id}>
+                      <button
+                        type="button"
+                        onClick={() =>
+                          navigateTo({
+                            page: 'products',
+                            searchQuery: colLabel,
+                          })
+                        }
+                        className="hover:text-[#DDB47B] transition-colors text-start cursor-pointer"
+                      >
+                        {colLabel}
+                      </button>
+                    </li>
+                  );
+                })}
               </ul>
             </div>
 
             {/* ستون ۴: منوی اصلی شامل Catalogue، Fairs & News و Contact Us */}
             <div className="lg:col-span-2 space-y-3">
-              <div className="text-xs font-bold text-[#DDB47B]">
-                {isLtr ? 'Main Navigation' : 'دسترسی سریع'}
-              </div>
+              <h3 className="font-heading-doran text-sm font-bold tracking-wide text-[#DDB47B]">
+                {tr(
+                  'دسترسی سریع',
+                  'Main Navigation',
+                  'Navigation Principale',
+                  language
+                )}
+              </h3>
               <ul className="space-y-2.5 text-xs text-white/70">
                 <li>
                   <button
@@ -1156,7 +1202,7 @@ export function App() {
                     onClick={() => navigateTo({ page: 'about' })}
                     className="hover:text-[#DDB47B] cursor-pointer"
                   >
-                    {isLtr ? 'About Us' : 'درباره ما'}
+                    {tr('درباره ما', 'About Us', 'À propos', language)}
                   </button>
                 </li>
                 <li>
@@ -1165,7 +1211,7 @@ export function App() {
                     onClick={() => navigateTo({ page: 'downloads' })}
                     className="hover:text-[#DDB47B] cursor-pointer"
                   >
-                    {isLtr ? 'Catalogue' : 'کاتالوگ'}
+                    {tr('کاتالوگ', 'Catalogue', 'Catalogue', language)}
                   </button>
                 </li>
                 <li>
@@ -1174,7 +1220,7 @@ export function App() {
                     onClick={() => navigateTo({ page: 'knowledge' })}
                     className="hover:text-[#DDB47B] cursor-pointer"
                   >
-                    {isLtr ? 'Fairs & News' : 'نمایشگاه‌ها و اخبار'}
+                    {tr('نمایشگاه‌ها و اخبار', 'Fairs & News', 'Salons & Actualités', language)}
                   </button>
                 </li>
                 <li>
@@ -1183,7 +1229,7 @@ export function App() {
                     onClick={() => navigateTo({ page: 'products' })}
                     className="hover:text-[#DDB47B] cursor-pointer"
                   >
-                    {isLtr ? 'Shop' : 'فروشگاه'}
+                    {tr('فروشگاه', 'Shop', 'Boutique', language)}
                   </button>
                 </li>
                 <li>
@@ -1192,13 +1238,13 @@ export function App() {
                     onClick={() => navigateTo({ page: 'contact' })}
                     className="hover:text-[#DDB47B] cursor-pointer"
                   >
-                    {isLtr ? 'Contact Us' : 'تماس با ما'}
+                    {tr('تماس با ما', 'Contact Us', 'Contactez-nous', language)}
                   </button>
                 </li>
                 <li className="text-white/40 cursor-not-allowed flex items-center gap-1.5 select-none">
-                  <span>{isLtr ? 'Discover Iran' : 'کشف ایران'}</span>
+                  <span>{tr('کشف ایران', 'Discover Iran', 'Découvrir l’Iran', language)}</span>
                   <span className="text-[10px] text-[#DDB47B]/75 border border-[#DDB47B]/30 rounded px-1">
-                    {isLtr ? 'Soon' : 'به‌زودی'}
+                    {tr('به‌زودی', 'Soon', 'Bientôt', language)}
                   </span>
                 </li>
                 <li className="pt-2 border-t border-white/10">
@@ -1208,7 +1254,14 @@ export function App() {
                     className="text-[#DDB47B] hover:underline font-bold flex items-center gap-1.5 cursor-pointer"
                   >
                     <LayoutDashboard className="w-3.5 h-3.5" />
-                    <span>{isLtr ? 'CMS Admin Panel' : 'پنل مدیریت کاتالوگ'}</span>
+                    <span>
+                      {tr(
+                        'پنل مدیریت کاتالوگ',
+                        'CMS Admin Panel',
+                        'Console d’Administration',
+                        language
+                      )}
+                    </span>
                   </button>
                 </li>
               </ul>

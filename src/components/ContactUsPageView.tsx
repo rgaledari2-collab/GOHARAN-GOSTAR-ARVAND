@@ -5,6 +5,7 @@ import {
   submitContactMessageToWordPress,
 } from '../config/siteConfig';
 import { TradeHouseRoute } from './TradeHouseHeader';
+import { tr } from '../utils/i18nCatalog';
 import {
   Mail,
   Phone,
@@ -55,7 +56,9 @@ export const ContactUsPageView: React.FC<ContactUsPageViewProps> = ({
   language,
   onNavigate,
 }) => {
-  const isEn = language !== 'fa';
+  const t = (fa: string, en: string, fr: string) => tr(fa, en, fr, language);
+  const isEn = language === 'en';
+  const isFr = language === 'fr';
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [message, setMessage] = useState('');
@@ -90,12 +93,14 @@ export const ContactUsPageView: React.FC<ContactUsPageViewProps> = ({
 
   const buildMailtoHref = (senderName: string, senderEmail: string, bodyText: string) => {
     const subject = encodeURIComponent(
-      isEn
-        ? `Website Inquiry from ${senderName}`
-        : `پیام جدید از وب‌سایت گوهران پارس اروند — ${senderName}`
+      t(
+        `پیام جدید از وب‌سایت گوهران پارس اروند — ${senderName}`,
+        `Website Inquiry from ${senderName}`,
+        `Demande depuis le site GPA UNIVERSE — ${senderName}`
+      )
     );
     const body = encodeURIComponent(
-      `${isEn ? 'Name' : 'نام'}: ${senderName}\n${isEn ? 'Email' : 'ایمیل'}: ${senderEmail}\n\n${bodyText}`
+      `${t('نام', 'Name', 'Nom')}: ${senderName}\n${t('ایمیل', 'Email', 'E-mail')}: ${senderEmail}\n\n${bodyText}`
     );
     return `mailto:${companyEmail}?subject=${subject}&body=${body}`;
   };
@@ -109,28 +114,42 @@ export const ContactUsPageView: React.FC<ContactUsPageViewProps> = ({
     const trimmedMessage = message.trim();
 
     if (!trimmedName) {
-      setErrorMsg(isEn ? 'Please enter your name.' : 'لطفاً نام و نام خانوادگی خود را وارد کنید.');
+      setErrorMsg(
+        t(
+          'لطفاً نام و نام خانوادگی خود را وارد کنید.',
+          'Please enter your name.',
+          'Veuillez saisir votre nom complet.'
+        )
+      );
       return;
     }
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmedEmail)) {
       setErrorMsg(
-        isEn ? 'Please enter a valid email address.' : 'لطفاً یک نشانی ایمیل معتبر وارد کنید.'
+        t(
+          'لطفاً یک نشانی ایمیل معتبر وارد کنید.',
+          'Please enter a valid email address.',
+          'Veuillez saisir une adresse e-mail valide.'
+        )
       );
       return;
     }
     if (trimmedMessage.length < 6) {
       setErrorMsg(
-        isEn
-          ? 'Please write a brief message so our team can assist you.'
-          : 'لطفاً متن پیام خود را (حداقل ۶ کاراکتر) وارد نمایید.'
+        t(
+          'لطفاً متن پیام خود را (حداقل ۶ کاراکتر) وارد نمایید.',
+          'Please write a brief message so our team can assist you.',
+          'Veuillez rédiger un court message afin que notre équipe puisse vous répondre.'
+        )
       );
       return;
     }
     if (!acceptedTerms) {
       setErrorMsg(
-        isEn
-          ? 'Please accept the general terms and conditions before submitting.'
-          : 'لطفاً پیش از ارسال، تیک پذیرش قوانین و شرایط عمومی را فعال نمایید.'
+        t(
+          'لطفاً پیش از ارسال، تیک پذیرش قوانین و شرایط عمومی را فعال نمایید.',
+          'Please accept the general terms and conditions before submitting.',
+          'Veuillez accepter les conditions générales avant l’envoi.'
+        )
       );
       return;
     }
@@ -175,30 +194,35 @@ export const ContactUsPageView: React.FC<ContactUsPageViewProps> = ({
         <div className="relative max-w-[1200px] mx-auto px-4 sm:px-8 py-12 sm:py-16">
           <div className="max-w-2xl space-y-3">
             <div className="font-mono-index text-[11px] uppercase tracking-[0.22em] text-[#DDB47B] font-bold">
-              {isEn ? 'GOHARAN PARS ARVAND • DIRECT CONCIERGE' : 'گوهران پارس اروند • ارتباط مستقیم'}
+              {t(
+                'گوهران پارس اروند • ارتباط مستقیم',
+                'GOHARAN PARS ARVAND • DIRECT CONCIERGE',
+                'GOHARAN PARS ARVAND • CONCIERGERIE DIRECTE'
+              )}
             </div>
-            <h1 className="text-3xl sm:text-4xl lg:text-5xl font-black tracking-tight text-white">
-              {isEn ? 'Contact Us' : 'تماس با ما'}
+            <h1 className="font-heading-doran text-3xl sm:text-4xl lg:text-5xl font-black tracking-tight text-white">
+              {t('تماس با ما', 'Contact Us', 'Contactez-nous')}
             </h1>
             <p className="text-sm sm:text-base text-slate-300 leading-relaxed">
-              {isEn
-                ? 'Connect directly with our gemstone specialists via WhatsApp, Instagram, or send a direct email message to our official corporate desk.'
-                : 'از طریق واتساپ، اینستاگرام یا فرم ارسال ایمیل زیر مستقیماً با کارشناسان گوهران پارس اروند در ارتباط باشید.'}
+              {t(
+                'از طریق واتساپ، اینستاگرام یا فرم ارسال ایمیل زیر مستقیماً با کارشناسان گوهران پارس اروند در ارتباط باشید.',
+                'Connect directly with our gemstone specialists via WhatsApp, Instagram, or send a direct email message to our official corporate desk.',
+                'Échangez directement avec nos gemmologues via WhatsApp, Instagram, ou adressez un message à notre bureau officiel.'
+              )}
             </p>
           </div>
         </div>
       </section>
 
-      {/* بدنه اصلی: آیکون‌های برجسته واتساپ و اینستاگرام در بالا + فرم SEND A MESSAGE مطابق طرح ارسالی */}
+      {/* بدنه اصلی */}
       <section className="max-w-[1200px] mx-auto px-4 sm:px-8 py-10 sm:py-14">
-        {/* ردیف اول: آیکون واتساپ و آیکون اینستاگرام (برجسته و مستقیم مطابق تصویر ارسالی کاربر) */}
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-6 mb-10">
           {/* کارت واتساپ */}
           <a
             href={whatsappUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="group relative flex items-center justify-between gap-4 p-5 sm:p-6 rounded-2xl bg-white border border-[#0E1724]/12 hover:border-[#25D366] shadow-[0_12px_34px_-16px_rgba(8,17,28,0.18)] hover:shadow-[0_18px_40px_-14px_rgba(37,211,102,0.28)] transition-all duration-300"
+            className="group relative flex items-center justify-between gap-4 p-5 sm:p-6 rounded-2xl bg-white border border-[#E9E6E0] hover:border-[#25D366] shadow-[0_12px_34px_-16px_rgba(8,17,28,0.14)] hover:shadow-[0_18px_40px_-14px_rgba(37,211,102,0.24)] transition-all duration-300"
           >
             <div className="flex items-center gap-4">
               <div className="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-[#25D366]/12 text-[#128C7E] group-hover:bg-[#25D366] group-hover:text-white flex items-center justify-center shrink-0 transition-colors duration-300 shadow-inner">
@@ -206,11 +230,11 @@ export const ContactUsPageView: React.FC<ContactUsPageViewProps> = ({
               </div>
               <div className="space-y-1">
                 <div className="text-xs font-bold uppercase tracking-wider text-[#128C7E]">
-                  {isEn ? 'WhatsApp Direct' : 'ارتباط مستقیم واتساپ'}
+                  {t('ارتباط مستقیم واتساپ', 'WhatsApp Direct', 'Ligne Directe WhatsApp')}
                 </div>
-                <div className="text-lg sm:text-xl font-black text-[#08111C] group-hover:text-[#128C7E] transition-colors">
-                  {isEn ? 'WhatsApp' : 'واتساپ گوهران پارس'}
-                </div>
+                <h2 className="font-heading-doran text-lg sm:text-xl font-black text-[#08111C] group-hover:text-[#128C7E] transition-colors">
+                  {t('واتساپ گوهران پارس', 'WhatsApp', 'WhatsApp GPA')}
+                </h2>
                 <div className="font-mono-index text-xs sm:text-sm text-slate-600 dir-ltr text-start">
                   {whatsappDisplay}
                 </div>
@@ -226,7 +250,7 @@ export const ContactUsPageView: React.FC<ContactUsPageViewProps> = ({
             href={instagramUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="group relative flex items-center justify-between gap-4 p-5 sm:p-6 rounded-2xl bg-white border border-[#0E1724]/12 hover:border-[#C13584] shadow-[0_12px_34px_-16px_rgba(8,17,28,0.18)] hover:shadow-[0_18px_40px_-14px_rgba(193,53,132,0.28)] transition-all duration-300"
+            className="group relative flex items-center justify-between gap-4 p-5 sm:p-6 rounded-2xl bg-white border border-[#E9E6E0] hover:border-[#C13584] shadow-[0_12px_34px_-16px_rgba(8,17,28,0.14)] hover:shadow-[0_18px_40px_-14px_rgba(193,53,132,0.24)] transition-all duration-300"
           >
             <div className="flex items-center gap-4">
               <div className="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-gradient-to-tr from-[#F58529]/15 via-[#DD2A7B]/15 to-[#8134AF]/15 text-[#C13584] group-hover:from-[#F58529] group-hover:via-[#DD2A7B] group-hover:to-[#8134AF] group-hover:text-white flex items-center justify-center shrink-0 transition-all duration-300 shadow-inner">
@@ -234,11 +258,11 @@ export const ContactUsPageView: React.FC<ContactUsPageViewProps> = ({
               </div>
               <div className="space-y-1">
                 <div className="text-xs font-bold uppercase tracking-wider text-[#C13584]">
-                  {isEn ? 'Instagram Official' : 'صفحه رسمی اینستاگرام'}
+                  {t('صفحه رسمی اینستاگرام', 'Instagram Official', 'Compte Officiel Instagram')}
                 </div>
-                <div className="text-lg sm:text-xl font-black text-[#08111C] group-hover:text-[#C13584] transition-colors">
-                  {isEn ? 'Instagram' : 'اینستاگرام گوهران پارس'}
-                </div>
+                <h2 className="font-heading-doran text-lg sm:text-xl font-black text-[#08111C] group-hover:text-[#C13584] transition-colors">
+                  {t('اینستاگرام گوهران پارس', 'Instagram', 'Instagram GPA')}
+                </h2>
                 <div className="font-mono-index text-xs sm:text-sm text-slate-600 dir-ltr text-start">
                   {instagramHandle}
                 </div>
@@ -250,19 +274,20 @@ export const ContactUsPageView: React.FC<ContactUsPageViewProps> = ({
           </a>
         </div>
 
-        {/* ردیف دوم: فرم رسمی SEND A MESSAGE (سمت اصلی) + کارت ایمیل info@ و اطلاعات تماس شرکت */}
+        {/* ردیف دوم: فرم رسمی SEND A MESSAGE + کارت ایمیل info@ و اطلاعات تماس شرکت */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-          {/* ستون اصلی (۷ ستون): فرم SEND A MESSAGE دقیقاً مطابق اسکرین‌شات ارسالی */}
-          <div className="lg:col-span-7 bg-white rounded-2xl border border-[#0E1724]/12 shadow-[0_20px_50px_-24px_rgba(8,17,28,0.22)] p-6 sm:p-10">
+          <div className="lg:col-span-7 bg-white rounded-2xl border border-[#E9E6E0] shadow-[0_20px_50px_-24px_rgba(8,17,28,0.16)] p-6 sm:p-10">
             <div className="mb-8">
-              <h2 className="text-xl sm:text-2xl font-black tracking-wide text-[#08111C] uppercase">
-                {isEn ? 'SEND A MESSAGE' : 'ارسال پیام (SEND A MESSAGE)'}
+              <h2 className="font-heading-doran text-xl sm:text-2xl font-black tracking-wide text-[#08111C] uppercase">
+                {t('ارسال پیام (SEND A MESSAGE)', 'SEND A MESSAGE', 'ENVOYER UN MESSAGE')}
               </h2>
               <div className="w-12 h-0.5 bg-[#08111C] mt-3" />
               <p className="text-xs sm:text-sm text-slate-500 mt-3 leading-relaxed">
-                {isEn
-                  ? `Messages submitted here are routed directly to our official corporate mailbox (${companyEmail}).`
-                  : `پیام‌های ثبت‌شده در این فرم مستقیماً به نشانی ایمیل رسمی شرکت (${companyEmail}) ارسال و در سیستم وردپرس ثبت می‌شوند.`}
+                {t(
+                  `پیام‌های ثبت‌شده در این فرم مستقیماً به نشانی ایمیل رسمی شرکت (${companyEmail}) ارسال و در سیستم وردپرس ثبت می‌شوند.`,
+                  `Messages submitted here are routed directly to our official corporate mailbox (${companyEmail}).`,
+                  `Les messages envoyés via ce formulaire sont transmis directement à notre messagerie officielle (${companyEmail}).`
+                )}
               </p>
             </div>
 
@@ -273,20 +298,28 @@ export const ContactUsPageView: React.FC<ContactUsPageViewProps> = ({
                     <Check className="w-6 h-6" />
                   </div>
                   <div className="space-y-1.5">
-                    <h3 className="text-lg font-black text-[#DDB47B]">
-                      {isEn ? 'Your message has been registered' : 'پیام شما با موفقیت ثبت شد'}
+                    <h3 className="font-heading-doran text-lg font-black text-[#DDB47B]">
+                      {t(
+                        'پیام شما با موفقیت ثبت شد',
+                        'Your message has been registered',
+                        'Votre message a bien été enregistré'
+                      )}
                     </h3>
                     <p className="text-xs sm:text-sm text-slate-200 leading-relaxed">
                       {submittedState.viaWordPress
-                        ? isEn
-                          ? `Your message has been securely delivered to our official desk (${companyEmail}). A gemological specialist will respond shortly.`
-                          : `پیام شما با موفقیت به دبیرخانه رسمی مجموعه (${companyEmail}) ارسال شد. کارشناسان ما در کوتاه‌ترین زمان پاسخ خواهند داد.`
-                        : isEn
-                          ? `Your inquiry has been logged under the reference code below. You may also open your email client directly if you wish to attach certificates or stone photos.`
-                          : `پیام شما با کد پیگیری زیر ثبت شد. همچنین در صورت تمایل به پیوست تصویر یا شناسنامه، می‌توانید هم‌اکنون از طریق برنامه ایمیل خود به صورت مستقیم پیام را ارسال کنید.`}
+                        ? t(
+                            `پیام شما با موفقیت به دبیرخانه رسمی مجموعه (${companyEmail}) ارسال شد. کارشناسان ما در کوتاه‌ترین زمان پاسخ خواهند داد.`,
+                            `Your message has been securely delivered to our official desk (${companyEmail}). A gemological specialist will respond shortly.`,
+                            `Votre message a été transmis en toute sécurité à notre secrétariat (${companyEmail}). Un spécialiste vous répondra rapidement.`
+                          )
+                        : t(
+                            `پیام شما با کد پیگیری زیر ثبت شد. همچنین در صورت تمایل به پیوست تصویر یا شناسنامه، می‌توانید هم‌اکنون از طریق برنامه ایمیل خود به صورت مستقیم پیام را ارسال کنید.`,
+                            `Your inquiry has been logged under the reference code below. You may also open your email client directly if you wish to attach certificates or stone photos.`,
+                            `Votre demande est enregistrée sous le numéro de référence ci-dessous. Vous pouvez également ouvrir votre messagerie pour joindre des certificats ou photographies.`
+                          )}
                     </p>
                     <div className="inline-flex items-center gap-2 pt-1 font-mono-index text-xs text-[#DDB47B]">
-                      <span>{isEn ? 'Reference:' : 'کد پیگیری:'}</span>
+                      <span>{t('کد پیگیری:', 'Reference:', 'Référence :')}</span>
                       <span className="font-bold">{submittedState.referenceId}</span>
                     </div>
                   </div>
@@ -299,7 +332,11 @@ export const ContactUsPageView: React.FC<ContactUsPageViewProps> = ({
                   >
                     <Mail className="w-4 h-4" />
                     <span>
-                      {isEn ? `Open Email App (${companyEmail})` : `ارسال مستقیم به ${companyEmail}`}
+                      {t(
+                        `ارسال مستقیم به ${companyEmail}`,
+                        `Open Email App (${companyEmail})`,
+                        `Ouvrir la messagerie (${companyEmail})`
+                      )}
                     </span>
                   </a>
                   <button
@@ -307,7 +344,7 @@ export const ContactUsPageView: React.FC<ContactUsPageViewProps> = ({
                     onClick={() => setSubmittedState(null)}
                     className="px-5 py-2.5 rounded-lg text-xs font-bold bg-white/10 hover:bg-white/20 text-white transition-colors cursor-pointer"
                   >
-                    {isEn ? 'Send another message' : 'ارسال پیام جدید'}
+                    {t('ارسال پیام جدید', 'Send another message', 'Envoyer un autre message')}
                   </button>
                 </div>
               </div>
@@ -319,7 +356,7 @@ export const ContactUsPageView: React.FC<ContactUsPageViewProps> = ({
                     htmlFor="gpa-contact-name"
                     className="block text-sm font-semibold text-slate-700"
                   >
-                    {isEn ? 'Your Name' : 'نام و نام خانوادگی شما (Your Name)'}
+                    {t('نام و نام خانوادگی شما (Your Name)', 'Your Name', 'Votre nom complet')}
                   </label>
                   <input
                     id="gpa-contact-name"
@@ -327,7 +364,11 @@ export const ContactUsPageView: React.FC<ContactUsPageViewProps> = ({
                     required
                     value={name}
                     onChange={(e) => setName(e.target.value)}
-                    placeholder={isEn ? 'Enter your full name' : 'نام و نام خانوادگی خود را وارد کنید'}
+                    placeholder={t(
+                      'نام و نام خانوادگی خود را وارد کنید',
+                      'Enter your full name',
+                      'Saisissez votre nom complet'
+                    )}
                     className="w-full h-12 px-4 rounded-lg border border-slate-300 bg-white text-sm text-[#08111C] placeholder:text-slate-400 focus:border-[#08111C] focus:ring-2 focus:ring-[#DDB47B]/35 outline-none transition-all"
                   />
                 </div>
@@ -338,7 +379,7 @@ export const ContactUsPageView: React.FC<ContactUsPageViewProps> = ({
                     htmlFor="gpa-contact-email"
                     className="block text-sm font-semibold text-slate-700"
                   >
-                    {isEn ? 'Your email' : 'ایمیل شما (Your email)'}
+                    {t('ایمیل شما (Your email)', 'Your email', 'Votre adresse e-mail')}
                   </label>
                   <input
                     id="gpa-contact-email"
@@ -358,7 +399,7 @@ export const ContactUsPageView: React.FC<ContactUsPageViewProps> = ({
                     htmlFor="gpa-contact-message"
                     className="block text-sm font-semibold text-slate-700"
                   >
-                    {isEn ? 'Your message' : 'پیام شما (Your message)'}
+                    {t('پیام شما (Your message)', 'Your message', 'Votre message')}
                   </label>
                   <textarea
                     id="gpa-contact-message"
@@ -366,16 +407,16 @@ export const ContactUsPageView: React.FC<ContactUsPageViewProps> = ({
                     rows={6}
                     value={message}
                     onChange={(e) => setMessage(e.target.value)}
-                    placeholder={
-                      isEn
-                        ? 'Write your inquiry regarding gemstones, jewelry, gemological reports, or partnerships...'
-                        : 'متن پیام، درخواست مشاوره گوهرشناسی یا پرسش خود را بنویسید...'
-                    }
+                    placeholder={t(
+                      'متن پیام، درخواست مشاوره گوهرشناسی یا پرسش خود را بنویسید...',
+                      'Write your inquiry regarding gemstones, jewelry, gemological reports, or partnerships...',
+                      'Décrivez votre demande concernant nos gemmes, créations joaillières, certificats ou partenariats...'
+                    )}
                     className="w-full p-4 rounded-lg border border-slate-300 bg-white text-sm text-[#08111C] placeholder:text-slate-400 focus:border-[#08111C] focus:ring-2 focus:ring-[#DDB47B]/35 outline-none transition-all resize-y"
                   />
                 </div>
 
-                {/* کادر چک‌باکس قوانین دقیقاً مطابق تصویر ارسالی */}
+                {/* کادر چک‌باکس قوانین */}
                 <div className="border border-[#E9E6E0] rounded-lg px-4 py-3.5 bg-[#FFFFFF]">
                   <label className="flex items-center gap-3 cursor-pointer select-none">
                     <input
@@ -396,6 +437,17 @@ export const ContactUsPageView: React.FC<ContactUsPageViewProps> = ({
                             general terms and conditions.
                           </button>
                         </>
+                      ) : isFr ? (
+                        <>
+                          J’accepte les{' '}
+                          <button
+                            type="button"
+                            onClick={() => setShowTermsModal((prev) => !prev)}
+                            className="font-semibold italic underline text-[#08111C] hover:text-[#9E7334] cursor-pointer"
+                          >
+                            conditions générales d’utilisation.
+                          </button>
+                        </>
                       ) : (
                         <>
                           پذیرش{' '}
@@ -413,9 +465,11 @@ export const ContactUsPageView: React.FC<ContactUsPageViewProps> = ({
 
                   {showTermsModal && (
                     <div className="mt-3 pt-3 border-t border-slate-200 text-xs text-slate-600 leading-relaxed">
-                      {isEn
-                        ? 'Your contact details are used strictly to respond to your inquiry by Goharan Pars Arvand specialists and are never shared with third parties.'
-                        : 'اطلاعات تماس شما صرفاً جهت پاسخگویی کارشناسان گوهران پارس اروند به درخواست شما استفاده می‌شود و در اختیار هیچ شخص ثالثی قرار نخواهد گرفت.'}
+                      {t(
+                        'اطلاعات تماس شما صرفاً جهت پاسخگویی کارشناسان گوهران پارس اروند به درخواست شما استفاده می‌شود و در اختیار هیچ شخص ثالثی قرار نخواهد گرفت.',
+                        'Your contact details are used strictly to respond to your inquiry by Goharan Pars Arvand specialists and are never shared with third parties.',
+                        'Vos coordonnées sont utilisées exclusivement par les spécialistes de Goharan Pars Arvand pour traiter votre demande et ne sont jamais partagées avec des tiers.'
+                      )}
                     </div>
                   )}
                 </div>
@@ -440,12 +494,8 @@ export const ContactUsPageView: React.FC<ContactUsPageViewProps> = ({
                     <Send className="w-4 h-4 text-[#DDB47B]" />
                     <span>
                       {submitting
-                        ? isEn
-                          ? 'SENDING...'
-                          : 'در حال ارسال...'
-                        : isEn
-                          ? 'SUBMIT'
-                          : 'ارسال پیام (SUBMIT)'}
+                        ? t('در حال ارسال...', 'SENDING...', 'ENVOI EN COURS...')
+                        : t('ارسال پیام (SUBMIT)', 'SUBMIT', 'ENVOYER')}
                     </span>
                   </button>
                 </div>
@@ -462,9 +512,13 @@ export const ContactUsPageView: React.FC<ContactUsPageViewProps> = ({
                   <Mail className="w-5 h-5" />
                 </div>
                 <div>
-                  <div className="text-[11px] font-bold uppercase tracking-wider text-[#DDB47B]">
-                    {isEn ? 'Official Corporate Email' : 'ایمیل رسمی شرکت (پیشوند info)'}
-                  </div>
+                  <h3 className="font-heading-doran text-xs font-bold uppercase tracking-wider text-[#DDB47B]">
+                    {t(
+                      'ایمیل رسمی شرکت (پیشوند info)',
+                      'Official Corporate Email',
+                      'E-mail Officiel du Bureau'
+                    )}
+                  </h3>
                   <a
                     href={`mailto:${companyEmail}`}
                     className="font-mono-index text-base sm:text-lg font-bold text-white hover:text-[#DDB47B] transition-colors dir-ltr inline-block mt-0.5"
@@ -475,9 +529,11 @@ export const ContactUsPageView: React.FC<ContactUsPageViewProps> = ({
               </div>
 
               <p className="text-xs text-slate-300 leading-relaxed">
-                {isEn
-                  ? 'Official correspondence desk for certified gemstone acquisitions, gemological lab inquiries, private viewing appointments, and international gallery partnerships.'
-                  : 'نشانی رسمی مکاتبات مجموعه جهت استعلام گوهرسنگ‌های دارای شناسنامه، هماهنگی بازدید خصوصی از خزانه، خدمات آزمایشگاه گوهرشناسی و همکاری با گالری‌ها.'}
+                {t(
+                  'نشانی رسمی مکاتبات مجموعه جهت استعلام گوهرسنگ‌های دارای شناسنامه، هماهنگی بازدید خصوصی از خزانه، خدمات آزمایشگاه گوهرشناسی و همکاری با گالری‌ها.',
+                  'Official correspondence desk for certified gemstone acquisitions, gemological lab inquiries, private viewing appointments, and international gallery partnerships.',
+                  'Adresse officielle pour l’acquisition de gemmes certifiées, les analyses gemmologiques, les rendez-vous privés et les partenariats joailliers.'
+                )}
               </p>
 
               <div className="flex flex-wrap items-center gap-2.5 pt-1">
@@ -489,12 +545,12 @@ export const ContactUsPageView: React.FC<ContactUsPageViewProps> = ({
                   {copiedEmail ? (
                     <>
                       <Check className="w-3.5 h-3.5 text-[#DDB47B]" />
-                      <span>{isEn ? 'Copied!' : 'کپی شد!'}</span>
+                      <span>{t('کپی شد!', 'Copied!', 'Copié !')}</span>
                     </>
                   ) : (
                     <>
                       <Copy className="w-3.5 h-3.5 text-[#DDB47B]" />
-                      <span>{isEn ? 'Copy Email' : 'کپی آدرس ایمیل'}</span>
+                      <span>{t('کپی آدرس ایمیل', 'Copy Email', 'Copier l’adresse')}</span>
                     </>
                   )}
                 </button>
@@ -503,17 +559,21 @@ export const ContactUsPageView: React.FC<ContactUsPageViewProps> = ({
                   className="px-4 py-2 rounded-lg bg-[#DDB47B] hover:bg-[#e5c28d] text-[#08111C] text-xs font-bold flex items-center gap-2 transition-colors"
                 >
                   <Mail className="w-3.5 h-3.5" />
-                  <span>{isEn ? 'Email Directly' : 'ارسال ایمیل مستقیم'}</span>
+                  <span>{t('ارسال ایمیل مستقیم', 'Email Directly', 'Écrire directement')}</span>
                 </a>
               </div>
             </div>
 
             {/* کارت اطلاعات تماس و نشانی */}
-            <div className="rounded-2xl bg-white border border-[#0E1724]/12 p-6 space-y-4 shadow-sm">
-              <h3 className="text-base font-black text-[#08111C] flex items-center gap-2">
+            <div className="rounded-2xl bg-white border border-[#E9E6E0] p-6 space-y-4 shadow-sm">
+              <h3 className="font-heading-doran text-base font-black text-[#08111C] flex items-center gap-2">
                 <ShieldCheck className="w-5 h-5 text-[#B48543]" />
                 <span>
-                  {isEn ? 'Goharan Pars Arvand Office' : 'دفتر مرکزی گوهران پارس اروند'}
+                  {t(
+                    'دفتر مرکزی گوهران پارس اروند',
+                    'Goharan Pars Arvand Office',
+                    'Siège Goharan Pars Arvand'
+                  )}
                 </span>
               </h3>
 
@@ -522,7 +582,7 @@ export const ContactUsPageView: React.FC<ContactUsPageViewProps> = ({
                   <Phone className="w-4 h-4 text-[#B48543] mt-1 shrink-0" />
                   <div>
                     <div className="text-xs text-slate-500">
-                      {isEn ? 'Commercial Desk' : 'تلفن واحد بازرگانی'}
+                      {t('تلفن واحد بازرگانی', 'Commercial Desk', 'Bureau Commercial')}
                     </div>
                     <a
                       href={`tel:${siteConfig.contact.phoneHref}`}
@@ -536,7 +596,7 @@ export const ContactUsPageView: React.FC<ContactUsPageViewProps> = ({
                 <div className="flex items-start gap-3">
                   <MapPin className="w-4 h-4 text-[#B48543] mt-1 shrink-0" />
                   <div>
-                    <div className="text-xs text-slate-500">{isEn ? 'Address' : 'نشانی'}</div>
+                    <div className="text-xs text-slate-500">{t('نشانی', 'Address', 'Adresse')}</div>
                     <div className="font-medium text-[#08111C] leading-relaxed">
                       {siteConfig.contact.address}
                     </div>
@@ -547,12 +607,14 @@ export const ContactUsPageView: React.FC<ContactUsPageViewProps> = ({
                   <Clock className="w-4 h-4 text-[#B48543] mt-1 shrink-0" />
                   <div>
                     <div className="text-xs text-slate-500">
-                      {isEn ? 'Response Hours' : 'ساعات پاسخگویی'}
+                      {t('ساعات پاسخگویی', 'Response Hours', 'Horaires d’ouverture')}
                     </div>
                     <div className="font-medium text-[#08111C]">
-                      {isEn
-                        ? 'Saturday – Thursday · 09:00 – 18:00 (IRST)'
-                        : 'شنبه تا پنج‌شنبه · ۰۹:۰۰ تا ۱۸:۰۰'}
+                      {t(
+                        'شنبه تا پنج‌شنبه · ۰۹:۰۰ تا ۱۸:۰۰',
+                        'Saturday – Thursday · 09:00 – 18:00 (IRST)',
+                        'Samedi – Jeudi · 09h00 – 18h00 (IRST)'
+                      )}
                     </div>
                   </div>
                 </div>
@@ -562,13 +624,19 @@ export const ContactUsPageView: React.FC<ContactUsPageViewProps> = ({
             {/* لینک جانبی برای درخواست پیش‌فاکتور رسمی B2B چندکالایی */}
             <div className="rounded-2xl bg-[#F6F5F2] border border-[#E9E6E0] p-5 flex items-center justify-between gap-4">
               <div className="space-y-1">
-                <div className="text-xs font-black text-[#08111C]">
-                  {isEn ? 'Need a Formal B2B Trade Quotation?' : 'نیاز به استعلام رسمی تجاری (B2B) دارید؟'}
-                </div>
+                <h3 className="font-heading-doran text-sm font-black text-[#08111C]">
+                  {t(
+                    'نیاز به استعلام رسمی تجاری (B2B) دارید؟',
+                    'Need a Formal B2B Trade Quotation?',
+                    'Besoin d’un devis professionnel B2B ?'
+                  )}
+                </h3>
                 <p className="text-xs text-slate-600">
-                  {isEn
-                    ? 'Submit multi-item gemstone or export orders via our RFQ desk.'
-                    : 'برای ثبت سفارش عمده یا استعلام چندکالایی از فرم استعلام رسمی استفاده کنید.'}
+                  {t(
+                    'برای ثبت سفارش عمده یا استعلام چندکالایی از فرم استعلام رسمی استفاده کنید.',
+                    'Submit multi-item gemstone or export orders via our RFQ desk.',
+                    'Soumettez vos commandes multi-références ou demandes d’export via notre bureau RFQ.'
+                  )}
                 </p>
               </div>
               <button
@@ -577,7 +645,7 @@ export const ContactUsPageView: React.FC<ContactUsPageViewProps> = ({
                 className="shrink-0 px-4 py-2.5 rounded-xl bg-[#08111C] hover:bg-[#14263D] text-[#DDB47B] text-xs font-bold flex items-center gap-1.5 transition-colors cursor-pointer"
               >
                 <ClipboardList className="w-4 h-4" />
-                <span>{isEn ? 'RFQ Form' : 'فرم استعلام'}</span>
+                <span>{t('فرم استعلام', 'RFQ Form', 'Devis B2B')}</span>
               </button>
             </div>
           </div>

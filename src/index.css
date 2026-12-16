@@ -60,12 +60,30 @@ html {
     font-family: 'Doran', 'Vazirmatn', system-ui, -apple-system, sans-serif;
     font-weight: 700;
     font-synthesis-weight: none;
+    text-wrap: balance;
   }
 }
 
 .font-heading-doran {
   font-family: 'Doran', 'Vazirmatn', system-ui, -apple-system, sans-serif;
   font-synthesis-weight: none;
+  text-wrap: balance;
+}
+
+/* فونت نمایشی مکمل برای عناوین فرانسوی (پشتیبانی کامل حروف اعراب‌دار é, è, ê, à, ç, œ در کنار Doran) */
+html[lang="fr"] h1,
+html[lang="fr"] h2,
+html[lang="fr"] h3,
+html[lang="fr"] h4,
+html[lang="fr"] h5,
+html[lang="fr"] h6,
+html[lang="fr"] .font-heading-doran {
+  font-family: 'Playfair Display', 'Doran', 'Vazirmatn', Georgia, serif;
+}
+
+html[dir="ltr"] h1,
+html[dir="ltr"] h2 {
+  letter-spacing: -0.015em;
 }
 
 /* ========================================================================== */

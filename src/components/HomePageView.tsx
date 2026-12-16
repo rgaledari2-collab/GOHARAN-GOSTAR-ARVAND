@@ -23,6 +23,7 @@ import {
   getCatalogGridClasses,
   useCatalogLayoutMode,
 } from './CatalogLayoutToggle';
+import { tr } from '../utils/i18nCatalog';
 
 export type HomeCollectionFilter =
   | 'all'
@@ -82,7 +83,8 @@ export const HomePageView: React.FC<HomePageViewProps> = ({
   onToggleInquiryItem,
   onOpenCompareModal,
 }) => {
-  const isLtr = language === 'en';
+  const isLtr = language !== 'fa';
+  const t = (fa: string, en: string, fr: string) => tr(fa, en, fr, language);
 
   const backdropRef = useRef<HTMLDivElement>(null);
   const [isViewingCatalogSections, setIsViewingCatalogSections] = useState(false);
@@ -182,23 +184,23 @@ export const HomePageView: React.FC<HomePageViewProps> = ({
   const filterTabs: { id: HomeCollectionFilter; label: string }[] = [
     {
       id: 'all',
-      label: isLtr ? 'All Pieces' : 'همه آثار',
+      label: t('همه آثار', 'All Pieces', 'Toutes les pièces'),
     },
     {
       id: 'faceted',
-      label: isLtr ? 'Faceted Gems' : 'گوهرهای تراش‌خورده',
+      label: t('گوهرهای تراش‌خورده', 'Faceted Gems', 'Gemmes facettées'),
     },
     {
       id: 'cabochon-rough',
-      label: isLtr ? 'Cabochon & Rough' : 'کابوشن و راف',
+      label: t('کابوشن و راف', 'Cabochon & Rough', 'Cabochons & Bruts'),
     },
     {
       id: 'jewelry',
-      label: isLtr ? 'Fine Jewelry' : 'جواهرات فاخر',
+      label: t('جواهرات فاخر', 'Fine Jewelry', 'Haute Joaillerie'),
     },
     {
       id: 'collections',
-      label: isLtr ? 'Pearls & Collections' : 'مروارید و کلکسیون‌ها',
+      label: t('مروارید و کلکسیون‌ها', 'Pearls & Collections', 'Perles & Collections'),
     },
   ];
 
@@ -212,7 +214,11 @@ export const HomePageView: React.FC<HomePageViewProps> = ({
       {/* بخش ۱: هیروی آرام و تحریریه با جست‌وجوی واقعی و لوگو-موشن        */}
       {/* ================================================================ */}
       <section
-        aria-label={isLtr ? 'GPA Universe Hero' : 'معرفی مجموعه گوهران پارس اروند'}
+        aria-label={t(
+          'معرفی مجموعه گوهران پارس اروند',
+          'GPA Universe Hero',
+          'Présentation GPA Universe'
+        )}
         className="relative overflow-hidden bg-[#08111C] text-white"
       >
         {/* لایه تصاویر پس‌زمینه با گذار آرام Cross-Dissolve */}
@@ -262,7 +268,7 @@ export const HomePageView: React.FC<HomePageViewProps> = ({
               </div>
 
               <h1
-                className="text-3xl sm:text-4xl lg:text-[44px] font-bold text-white leading-[1.3] tracking-tight"
+                className="font-heading-doran text-3xl sm:text-4xl lg:text-[44px] font-extrabold text-white leading-[1.3] tracking-tight"
                 style={{ textWrap: 'balance' }}
               >
                 <span>{activeSlide.titleWhite} </span>
@@ -296,7 +302,7 @@ export const HomePageView: React.FC<HomePageViewProps> = ({
                     <button
                       type="button"
                       onClick={() => onChangeHomeStripQuery('')}
-                      aria-label={isLtr ? 'Clear search' : 'پاک کردن جست‌وجو'}
+                      aria-label={t('پاک کردن جست‌وجو', 'Clear search', 'Effacer la recherche')}
                       className="p-2 text-white/45 hover:text-white transition-colors"
                     >
                       <X className="w-4 h-4" />
@@ -310,7 +316,7 @@ export const HomePageView: React.FC<HomePageViewProps> = ({
                   </button>
                 </div>
 
-                {/* جست‌وجوهای سریع متنی و بی‌شلوغی (بدون حباب و پیل) */}
+                {/* جست‌وجوهای سریع متنی و بی‌شلوغی */}
                 {trendingSearches.length > 0 && (
                   <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs text-white/60">
                     <span className="text-white/40">{siteConfig.hero.popularSearchesLabel}</span>
@@ -336,7 +342,11 @@ export const HomePageView: React.FC<HomePageViewProps> = ({
                   className="btn-gold-gradient px-6 py-3 rounded-lg text-xs sm:text-sm font-bold inline-flex items-center gap-2 whitespace-nowrap"
                 >
                   <span>
-                    {isLtr ? 'Explore Vault Collection' : 'مشاهده کاتالوگ گوهرسنگ‌ها'}
+                    {t(
+                      'مشاهده کاتالوگ گوهرسنگ‌ها',
+                      'Explore Vault Collection',
+                      'Explorer le catalogue du coffre'
+                    )}
                   </span>
                   <ArrowLeft className={`w-4 h-4 ${isLtr ? 'rotate-180' : ''}`} />
                 </button>
@@ -347,7 +357,11 @@ export const HomePageView: React.FC<HomePageViewProps> = ({
                 >
                   <ShieldCheck className="w-4 h-4 text-[#DDB47B]" />
                   <span>
-                    {isLtr ? 'Gemological Services' : 'خدمات گوهرشناسی و کارشناسی'}
+                    {t(
+                      'خدمات گوهرشناسی و کارشناسی',
+                      'Gemological Services',
+                      'Services Gemmologiques'
+                    )}
                   </span>
                 </button>
               </div>
@@ -362,9 +376,11 @@ export const HomePageView: React.FC<HomePageViewProps> = ({
                   isReady={heroAssetsReady}
                 />
                 <p className="mt-4 text-[11px] tracking-[0.2em] uppercase text-white/45 text-center">
-                  {isLtr
-                    ? 'Certified Gemology · GIA · IGI · GRS · GPA LAB'
-                    : 'اصالت تضمین‌شده · GIA · IGI · GRS · GPA LAB'}
+                  {t(
+                    'اصالت تضمین‌شده · GIA · IGI · GRS · GPA LAB',
+                    'Certified Gemology · GIA · IGI · GRS · GPA LAB',
+                    'Gemmologie Certifiée · GIA · IGI · GRS · GPA LAB'
+                  )}
                 </p>
               </div>
             </div>
@@ -404,23 +420,25 @@ export const HomePageView: React.FC<HomePageViewProps> = ({
           <div className="flex flex-wrap items-end justify-between gap-4 mb-8">
             <div>
               <p className="text-[11px] font-semibold tracking-[0.18em] uppercase text-[#B08246] mb-1.5">
-                {isLtr ? 'Core Divisions' : 'بخش‌های اصلی مجموعه'}
+                {t('بخش‌های اصلی مجموعه', 'Core Divisions', 'Pôles Principaux')}
               </p>
               <h2
                 id="home-divisions-heading"
-                className="text-xl sm:text-2xl font-bold text-[#0E1724]"
+                className="font-heading-doran text-xl sm:text-2xl font-extrabold text-[#0E1724]"
               >
-                {isLtr
-                  ? 'Gemstones, Jewelry & Curated Collections'
-                  : 'دسته‌بندی گوهرسنگ‌ها، جواهرات و کلکسیون‌ها'}
+                {t(
+                  'دسته‌بندی گوهرسنگ‌ها، جواهرات و کلکسیون‌ها',
+                  'Gemstones, Jewelry & Curated Collections',
+                  'Gemmes, Haute Joaillerie & Collections'
+                )}
               </h2>
             </div>
             <button
               type="button"
               onClick={() => onNavigate({ page: 'products' })}
-              className="text-xs sm:text-sm font-semibold text-[#0E1724] hover:text-[#B08246] inline-flex items-center gap-1.5 transition-colors"
+              className="text-xs sm:text-sm font-semibold text-[#0E1724] hover:text-[#B08246] inline-flex items-center gap-1.5 transition-colors cursor-pointer"
             >
-              <span>{isLtr ? 'Full Catalog' : 'مشاهده کل کاتالوگ'}</span>
+              <span>{t('مشاهده کل کاتالوگ', 'Full Catalog', 'Catalogue complet')}</span>
               <ArrowLeft className={`w-4 h-4 ${isLtr ? 'rotate-180' : ''}`} />
             </button>
           </div>
@@ -438,7 +456,7 @@ export const HomePageView: React.FC<HomePageViewProps> = ({
                   key={cat.id}
                   type="button"
                   onClick={() => onNavigate({ page: 'category-landing', slug: cat.slug })}
-                  className="group text-start bg-white rounded-xl overflow-hidden transition-all duration-300 hover:-translate-y-0.5 hover:shadow-[0_14px_30px_-18px_rgba(14,23,36,0.16)] flex flex-col p-2"
+                  className="group text-start bg-white rounded-xl border border-[#E9E6E0]/90 hover:border-[#CFA368]/60 overflow-hidden transition-all duration-300 hover:-translate-y-0.5 hover:shadow-[0_14px_30px_-18px_rgba(14,23,36,0.16)] flex flex-col p-2 cursor-pointer"
                 >
                   <div className="aspect-[4/3] w-full rounded-lg overflow-hidden bg-[#F5F2EB]">
                     <ResilientImage
@@ -448,14 +466,16 @@ export const HomePageView: React.FC<HomePageViewProps> = ({
                     />
                   </div>
                   <div className="px-2 pt-3 pb-1.5 flex-1 flex flex-col justify-between gap-1">
-                    <h3 className="text-xs sm:text-[13px] font-bold text-[#0E1724] group-hover:text-[#B08246] transition-colors leading-snug">
+                    <h3 className="font-heading-doran text-xs sm:text-[13px] font-bold text-[#0E1724] group-hover:text-[#B08246] transition-colors leading-snug">
                       {cat.name}
                     </h3>
                     <span className="text-[11px] text-[#7C8594]">
                       {countInCat > 0
-                        ? isLtr
-                          ? `${countInCat} specimens`
-                          : `${countInCat} اثر ثبت‌شده`
+                        ? t(
+                            `${countInCat} اثر ثبت‌شده`,
+                            `${countInCat} specimens`,
+                            `${countInCat} pièces`
+                          )
                         : cat.latinLabel}
                     </span>
                   </div>
@@ -475,26 +495,32 @@ export const HomePageView: React.FC<HomePageViewProps> = ({
         className="bg-[#FAF9F6]"
       >
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-20">
-          {/* هدر ویترین + تب‌های فیلتر خطی (بدون پیل و شلوغی) */}
+          {/* هدر ویترین + تب‌های فیلتر خطی */}
           <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 pb-5 border-b border-[#E9E6E0] mb-10">
             <div>
               <p className="text-[11px] font-semibold tracking-[0.18em] uppercase text-[#B08246] mb-1.5">
-                {isLtr ? 'Live Vault Showcase' : 'ویترین منتخب خزانه'}
+                {t('ویترین منتخب خزانه', 'Live Vault Showcase', 'Sélection du Coffre')}
               </p>
               <h2
                 id="home-showcase-heading"
-                className="text-2xl sm:text-[28px] font-bold text-[#0E1724]"
+                className="font-heading-doran text-2xl sm:text-[28px] font-extrabold text-[#0E1724]"
               >
-                {isLtr
-                  ? 'Available Specimens & Fine Pieces'
-                  : 'آثار منتخب آماده بررسی و استعلام'}
+                {t(
+                  'آثار منتخب آماده بررسی و استعلام',
+                  'Available Specimens & Fine Pieces',
+                  'Pièces d’Exception Disponibles'
+                )}
               </h2>
             </div>
 
             <div className="flex flex-wrap items-center justify-between lg:justify-end gap-4">
               <div
                 role="tablist"
-                aria-label={isLtr ? 'Filter showcase by category' : 'فیلتر ویترین بر اساس گروه'}
+                aria-label={t(
+                  'فیلتر ویترین بر اساس گروه',
+                  'Filter showcase by category',
+                  'Filtrer par catégorie'
+                )}
                 className="flex items-center gap-5 overflow-x-auto pb-1 -mb-1"
               >
                 {filterTabs.map((tab) => {
@@ -506,7 +532,7 @@ export const HomePageView: React.FC<HomePageViewProps> = ({
                       role="tab"
                       aria-selected={isActive}
                       onClick={() => onChangeHomeCollectionFilter(tab.id)}
-                      className={`pb-2.5 text-xs sm:text-sm font-semibold whitespace-nowrap border-b-2 transition-colors ${
+                      className={`pb-2.5 text-xs sm:text-sm font-semibold whitespace-nowrap border-b-2 transition-colors cursor-pointer ${
                         isActive
                           ? 'border-[#B08246] text-[#0E1724]'
                           : 'border-transparent text-[#6E7787] hover:text-[#0E1724]'
@@ -526,26 +552,26 @@ export const HomePageView: React.FC<HomePageViewProps> = ({
             </div>
           </div>
 
-          {/* گرید یکدست ۳ ستونه از کارت‌های سفید خلوت با فضای تنفس و تاکید بر تصویر */}
+          {/* گرید یکدست کارت‌ها */}
           {filteredHomeProducts.length === 0 ? (
             <VaultEmptyState
               variant="catalog"
-              eyebrow={isLtr ? 'Vault Showcase' : 'ویترین خزانه'}
-              title={
-                isLtr
-                  ? 'No pieces currently match this showcase filter'
-                  : 'اثری در این فیلتر ویترین موجود نیست'
-              }
-              description={
-                isLtr
-                  ? 'Switch back to all vault pieces or browse the complete catalog.'
-                  : 'برای مشاهده همه گوهرسنگ‌ها و جواهرات، فیلتر را روی همه آثار قرار دهید یا وارد کاتالوگ کامل شوید.'
-              }
+              eyebrow={t('ویترین خزانه', 'Vault Showcase', 'Coffre GPA')}
+              title={t(
+                'اثری در این فیلتر ویترین موجود نیست',
+                'No pieces currently match this showcase filter',
+                'Aucune pièce ne correspond à ce filtre'
+              )}
+              description={t(
+                'برای مشاهده همه گوهرسنگ‌ها و جواهرات، فیلتر را روی همه آثار قرار دهید یا وارد کاتالوگ کامل شوید.',
+                'Switch back to all vault pieces or browse the complete catalog.',
+                'Réinitialisez le filtre pour afficher toutes les pièces ou parcourez le catalogue complet.'
+              )}
               actions={[
                 ...(homeCollectionFilter !== 'all'
                   ? [
                       {
-                        label: isLtr ? 'Show All Pieces' : 'نمایش همه آثار',
+                        label: t('نمایش همه آثار', 'Show All Pieces', 'Toutes les pièces'),
                         onClick: () => onChangeHomeCollectionFilter('all'),
                         variant: 'secondary' as const,
                         icon: 'reset' as const,
@@ -553,7 +579,7 @@ export const HomePageView: React.FC<HomePageViewProps> = ({
                     ]
                   : []),
                 {
-                  label: isLtr ? 'Browse Catalog' : 'ورود به کاتالوگ کامل',
+                  label: t('ورود به کاتالوگ کامل', 'Browse Catalog', 'Parcourir le catalogue'),
                   onClick: () => onNavigate({ page: 'products' }),
                   variant: 'primary' as const,
                   icon: 'arrow' as const,
@@ -581,7 +607,7 @@ export const HomePageView: React.FC<HomePageViewProps> = ({
                   return (
                     <article
                       key={product.id}
-                      className="group bg-white rounded-2xl overflow-hidden transition-all duration-300 hover:shadow-[0_18px_40px_-22px_rgba(14,23,36,0.16)] p-3.5 sm:p-4 flex flex-col sm:flex-row gap-5 items-stretch"
+                      className="group bg-white rounded-2xl border border-[#E9E6E0]/90 hover:border-[#CFA368]/60 overflow-hidden transition-all duration-300 hover:shadow-[0_18px_40px_-22px_rgba(14,23,36,0.16)] p-3.5 sm:p-4 flex flex-col sm:flex-row gap-5 items-stretch"
                     >
                       <button
                         type="button"
@@ -615,7 +641,7 @@ export const HomePageView: React.FC<HomePageViewProps> = ({
                             }
                             className="text-start cursor-pointer"
                           >
-                            <h3 className="text-base sm:text-lg font-bold text-[#0E1724] group-hover:text-[#B08246] transition-colors leading-snug mb-2">
+                            <h3 className="font-heading-doran text-base sm:text-lg font-bold text-[#0E1724] group-hover:text-[#B08246] transition-colors leading-snug mb-2">
                               {product.name}
                             </h3>
                           </button>
@@ -632,7 +658,7 @@ export const HomePageView: React.FC<HomePageViewProps> = ({
                           <dl className="grid grid-cols-2 lg:grid-cols-3 gap-x-5 gap-y-2 text-xs mb-4">
                             <div>
                               <dt className="text-[11px] text-[#7C8594] mb-0.5">
-                                {isLtr ? 'Origin' : 'خاستگاه'}
+                                {t('خاستگاه', 'Origin', 'Origine')}
                               </dt>
                               <dd className="text-[#0E1724] font-medium truncate">
                                 {product.originInfo}
@@ -642,7 +668,7 @@ export const HomePageView: React.FC<HomePageViewProps> = ({
                               <div>
                                 <dt className="text-[11px] text-[#7C8594] mb-0.5">
                                   {firstAttrDef?.name ||
-                                    (isLtr ? 'Specification' : 'مشخصه فنی')}
+                                    t('مشخصه فنی', 'Specification', 'Spécification')}
                                 </dt>
                                 <dd className="text-[#0E1724] font-medium truncate">
                                   {firstAttrEntry[1]}
@@ -652,7 +678,7 @@ export const HomePageView: React.FC<HomePageViewProps> = ({
                             {secondAttrEntry && (
                               <div>
                                 <dt className="text-[11px] text-[#7C8594] mb-0.5">
-                                  {secondAttrDef?.name || (isLtr ? 'Detail' : 'جزئیات')}
+                                  {secondAttrDef?.name || t('جزئیات', 'Detail', 'Détail')}
                                 </dt>
                                 <dd className="text-[#0E1724] font-medium truncate">
                                   {secondAttrEntry[1]}
@@ -671,7 +697,11 @@ export const HomePageView: React.FC<HomePageViewProps> = ({
                             className="text-xs sm:text-sm font-bold text-[#0E1724] hover:text-[#B08246] inline-flex items-center gap-1.5 transition-colors cursor-pointer"
                           >
                             <span>
-                              {isLtr ? 'Inspect Full Dossier' : 'مشاهده پرونده کامل اثر'}
+                              {t(
+                                'مشاهده پرونده کامل اثر',
+                                'Inspect Full Dossier',
+                                'Consulter le dossier complet'
+                              )}
                             </span>
                             <ArrowLeft
                               className={`w-3.5 h-3.5 text-[#B08246] ${isLtr ? 'rotate-180' : ''}`}
@@ -691,12 +721,8 @@ export const HomePageView: React.FC<HomePageViewProps> = ({
                               <Scale className="w-3.5 h-3.5" />
                               <span>
                                 {isCompared
-                                  ? isLtr
-                                    ? 'Comparing'
-                                    : 'در مقایسه'
-                                  : isLtr
-                                  ? 'Compare'
-                                  : 'مقایسه'}
+                                  ? t('در مقایسه', 'Comparing', 'En comparaison')
+                                  : t('مقایسه', 'Compare', 'Comparer')}
                               </span>
                             </button>
                             <button
@@ -712,14 +738,14 @@ export const HomePageView: React.FC<HomePageViewProps> = ({
                                 <>
                                   <Check className="w-3.5 h-3.5" />
                                   <span>
-                                    {isLtr ? 'Shortlisted' : 'در فهرست استعلام'}
+                                    {t('در فهرست استعلام', 'Shortlisted', 'Sélectionné')}
                                   </span>
                                 </>
                               ) : (
                                 <>
                                   <Plus className="w-3.5 h-3.5" />
                                   <span>
-                                    {isLtr ? 'Add to Inquiry' : 'افزودن به استعلام'}
+                                    {t('افزودن به استعلام', 'Add to Inquiry', 'Demander')}
                                   </span>
                                 </>
                               )}
@@ -735,7 +761,7 @@ export const HomePageView: React.FC<HomePageViewProps> = ({
                   return (
                     <article
                       key={product.id}
-                      className="group bg-white rounded-xl overflow-hidden flex flex-col justify-between transition-all duration-300 hover:-translate-y-0.5 hover:shadow-[0_14px_30px_-18px_rgba(14,23,36,0.15)]"
+                      className="group bg-white rounded-xl border border-[#E9E6E0]/90 hover:border-[#CFA368]/60 overflow-hidden flex flex-col justify-between transition-all duration-300 hover:-translate-y-0.5 hover:shadow-[0_14px_30px_-18px_rgba(14,23,36,0.15)]"
                     >
                       <div>
                         <button
@@ -769,7 +795,7 @@ export const HomePageView: React.FC<HomePageViewProps> = ({
                             }
                             className="text-start cursor-pointer"
                           >
-                            <h3 className="text-xs sm:text-[13px] font-bold text-[#0E1724] group-hover:text-[#B08246] transition-colors leading-snug line-clamp-2 mb-1.5">
+                            <h3 className="font-heading-doran text-xs sm:text-[13px] font-bold text-[#0E1724] group-hover:text-[#B08246] transition-colors leading-snug line-clamp-2 mb-1.5">
                               {product.name}
                             </h3>
                           </button>
@@ -786,7 +812,7 @@ export const HomePageView: React.FC<HomePageViewProps> = ({
                           onClick={() => onNavigate({ page: 'product-detail', slug: product.slug })}
                           className="text-[11px] font-bold text-[#0E1724] hover:text-[#B08246] inline-flex items-center gap-1 transition-colors cursor-pointer whitespace-nowrap"
                         >
-                          <span>{isLtr ? 'Dossier' : 'جزئیات'}</span>
+                          <span>{t('جزئیات', 'Dossier', 'Dossier')}</span>
                           <ArrowLeft
                             className={`w-3 h-3 text-[#B08246] ${isLtr ? 'rotate-180' : ''}`}
                           />
@@ -796,8 +822,8 @@ export const HomePageView: React.FC<HomePageViewProps> = ({
                           <button
                             type="button"
                             onClick={() => onToggleCompareItem(product.id)}
-                            title={isLtr ? 'Compare' : 'افزودن به جدول مقایسه'}
-                            aria-label={isLtr ? 'Compare specimen' : 'مقایسه این اثر'}
+                            title={t('افزودن به جدول مقایسه', 'Compare', 'Comparer')}
+                            aria-label={t('مقایسه این اثر', 'Compare specimen', 'Comparer cette pièce')}
                             className={`p-1.5 rounded-md transition-colors cursor-pointer ${
                               isCompared
                                 ? 'bg-[#08111C] text-[#DDB47B]'
@@ -822,12 +848,8 @@ export const HomePageView: React.FC<HomePageViewProps> = ({
                             )}
                             <span>
                               {isInInquiry
-                                ? isLtr
-                                  ? 'Added'
-                                  : 'ثبت‌شده'
-                                : isLtr
-                                ? 'Inquire'
-                                : 'استعلام'}
+                                ? t('ثبت‌شده', 'Added', 'Ajouté')
+                                : t('استعلام', 'Inquire', 'Devis')}
                             </span>
                           </button>
                         </div>
@@ -839,7 +861,7 @@ export const HomePageView: React.FC<HomePageViewProps> = ({
                 return (
                   <article
                     key={product.id}
-                    className="group bg-white rounded-2xl overflow-hidden flex flex-col transition-all duration-300 hover:-translate-y-0.5 hover:shadow-[0_18px_40px_-22px_rgba(14,23,36,0.16)]"
+                    className="group bg-white rounded-2xl border border-[#E9E6E0]/90 hover:border-[#CFA368]/60 overflow-hidden flex flex-col transition-all duration-300 hover:-translate-y-0.5 hover:shadow-[0_18px_40px_-22px_rgba(14,23,36,0.16)]"
                   >
                     <button
                       type="button"
@@ -856,7 +878,6 @@ export const HomePageView: React.FC<HomePageViewProps> = ({
                     </button>
 
                     <div className="px-5 pt-5 pb-5 flex-1 flex flex-col">
-                      {/* متادیتای ساده و خوانا بدون خطوط اضافی */}
                       <div className="flex items-center justify-between gap-2 text-[11px] mb-2">
                         <span className="truncate font-semibold text-[#B08246]">{categoryName}</span>
                         <span className="font-mono shrink-0 text-[#9A8B74]">
@@ -869,7 +890,7 @@ export const HomePageView: React.FC<HomePageViewProps> = ({
                         onClick={() => onNavigate({ page: 'product-detail', slug: product.slug })}
                         className="text-start cursor-pointer"
                       >
-                        <h3 className="text-base font-bold text-[#0E1724] group-hover:text-[#B08246] transition-colors leading-snug mb-2">
+                        <h3 className="font-heading-doran text-base font-bold text-[#0E1724] group-hover:text-[#B08246] transition-colors leading-snug mb-2">
                           {product.name}
                         </h3>
                       </button>
@@ -883,11 +904,10 @@ export const HomePageView: React.FC<HomePageViewProps> = ({
                         {product.shortDescription}
                       </p>
 
-                      {/* ۲ ردیف مشخصه کاربردی با فضای سفید بدون خطوط جداکننده */}
                       <dl className="mt-auto space-y-1.5 text-xs">
                         <div className="flex items-center justify-between gap-3">
                           <dt className="text-[#7C8594] shrink-0">
-                            {isLtr ? 'Origin' : 'خاستگاه'}
+                            {t('خاستگاه', 'Origin', 'Origine')}
                           </dt>
                           <dd className="text-[#0E1724] font-medium truncate text-end">
                             {product.originInfo}
@@ -897,7 +917,7 @@ export const HomePageView: React.FC<HomePageViewProps> = ({
                           <div className="flex items-center justify-between gap-3">
                             <dt className="text-[#7C8594] shrink-0">
                               {firstAttrDef?.name ||
-                                (isLtr ? 'Specification' : 'مشخصه فنی')}
+                                t('مشخصه فنی', 'Specification', 'Spécification')}
                             </dt>
                             <dd className="text-[#0E1724] font-medium truncate text-end">
                               {firstAttrEntry[1]}
@@ -906,14 +926,13 @@ export const HomePageView: React.FC<HomePageViewProps> = ({
                         )}
                       </dl>
 
-                      {/* نوار ابزار مینیمال پایین کارت */}
                       <div className="mt-5 flex items-center justify-between gap-2">
                         <button
                           type="button"
                           onClick={() => onNavigate({ page: 'product-detail', slug: product.slug })}
                           className="text-xs font-bold text-[#0E1724] hover:text-[#B08246] inline-flex items-center gap-1.5 transition-colors cursor-pointer"
                         >
-                          <span>{isLtr ? 'View Dossier' : 'مشاهده پرونده اثر'}</span>
+                          <span>{t('مشاهده پرونده اثر', 'View Dossier', 'Voir le dossier')}</span>
                           <ArrowLeft
                             className={`w-3.5 h-3.5 text-[#B08246] ${isLtr ? 'rotate-180' : ''}`}
                           />
@@ -923,8 +942,8 @@ export const HomePageView: React.FC<HomePageViewProps> = ({
                           <button
                             type="button"
                             onClick={() => onToggleCompareItem(product.id)}
-                            title={isLtr ? 'Compare' : 'افزودن به جدول مقایسه'}
-                            aria-label={isLtr ? 'Compare specimen' : 'مقایسه این اثر'}
+                            title={t('افزودن به جدول مقایسه', 'Compare', 'Comparer')}
+                            aria-label={t('مقایسه این اثر', 'Compare specimen', 'Comparer cette pièce')}
                             className={`p-2 rounded-lg text-xs transition-colors cursor-pointer ${
                               isCompared
                                 ? 'bg-[#08111C] text-[#DDB47B]'
@@ -945,12 +964,12 @@ export const HomePageView: React.FC<HomePageViewProps> = ({
                             {isInInquiry ? (
                               <>
                                 <Check className="w-3.5 h-3.5" />
-                                <span>{isLtr ? 'Shortlisted' : 'در فهرست'}</span>
+                                <span>{t('در فهرست', 'Shortlisted', 'Sélectionné')}</span>
                               </>
                             ) : (
                               <>
                                 <Plus className="w-3.5 h-3.5 text-[#B08246]" />
-                                <span>{isLtr ? 'Inquire' : 'استعلام'}</span>
+                                <span>{t('استعلام', 'Inquire', 'Devis')}</span>
                               </>
                             )}
                           </button>
@@ -968,9 +987,15 @@ export const HomePageView: React.FC<HomePageViewProps> = ({
             <button
               type="button"
               onClick={() => onNavigate({ page: 'products' })}
-              className="px-6 py-3 rounded-lg bg-[#08111C] hover:bg-[#132236] text-white text-xs sm:text-sm font-semibold inline-flex items-center gap-2 transition-colors"
+              className="px-6 py-3 rounded-lg bg-[#08111C] hover:bg-[#132236] text-white text-xs sm:text-sm font-semibold inline-flex items-center gap-2 transition-colors cursor-pointer"
             >
-              <span>{isLtr ? 'Browse Complete Catalog' : 'مشاهده همه آثار کاتالوگ'}</span>
+              <span>
+                {t(
+                  'مشاهده همه آثار کاتالوگ',
+                  'Browse Complete Catalog',
+                  'Parcourir le catalogue complet'
+                )}
+              </span>
               <ArrowLeft className={`w-4 h-4 ${isLtr ? 'rotate-180' : ''}`} />
             </button>
 
@@ -978,13 +1003,15 @@ export const HomePageView: React.FC<HomePageViewProps> = ({
               <button
                 type="button"
                 onClick={onOpenCompareModal}
-                className="px-5 py-3 rounded-lg border border-[#B08246] text-[#0E1724] hover:bg-[#B08246]/10 text-xs sm:text-sm font-semibold inline-flex items-center gap-2 transition-colors"
+                className="px-5 py-3 rounded-lg border border-[#B08246] text-[#0E1724] hover:bg-[#B08246]/10 text-xs sm:text-sm font-semibold inline-flex items-center gap-2 transition-colors cursor-pointer"
               >
                 <Scale className="w-4 h-4 text-[#B08246]" />
                 <span>
-                  {isLtr
-                    ? `Compare Selected (${compareProductIds.length})`
-                    : `مقایسه فنی آثار انتخاب‌شده (${compareProductIds.length})`}
+                  {t(
+                    `مقایسه فنی آثار انتخاب‌شده (${compareProductIds.length})`,
+                    `Compare Selected (${compareProductIds.length})`,
+                    `Comparer la sélection (${compareProductIds.length})`
+                  )}
                 </span>
               </button>
             )}
@@ -996,47 +1023,63 @@ export const HomePageView: React.FC<HomePageViewProps> = ({
       {/* بخش ۴: ارکان استاندارد آزمایشگاه گوهرشناسی و تأمین مستقیم         */}
       {/* ================================================================ */}
       <section
-        aria-label={isLtr ? 'Gemological Standards & Direct Supply' : 'استانداردهای گوهرشناسی و تأمین مستقیم'}
+        aria-label={t(
+          'استانداردهای گوهرشناسی و تأمین مستقیم',
+          'Gemological Standards & Direct Supply',
+          'Standards Gemmologiques & Approvisionnement Direct'
+        )}
         className="bg-[#08111C] text-white border-t border-white/10"
       >
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 sm:py-16">
           <div className="grid grid-cols-1 md:grid-cols-3 gap-8 lg:gap-10">
             <div className="space-y-2">
-              <h3 className="text-base font-bold text-white">
-                {isLtr
-                  ? 'Independent Laboratory Certification'
-                  : 'شناسنامه معتبر و آزمایشگاه گوهرشناسی'}
+              <h3 className="font-heading-doran text-base font-bold text-white">
+                {t(
+                  'شناسنامه معتبر و آزمایشگاه گوهرشناسی',
+                  'Independent Laboratory Certification',
+                  'Certifications de Laboratoires Indépendants'
+                )}
               </h3>
               <p className="text-xs sm:text-sm text-white/65 leading-relaxed">
-                {isLtr
-                  ? 'Every natural gemstone is documented with verifiable grading, origin testing, and treatment disclosure.'
-                  : 'ارزیابی دقیق اصالت، تشخیص بهسازی و صدور یا تطبیق گزارش‌های بین‌المللی GIA، IGI، GRS و آزمایشگاه GPA.'}
+                {t(
+                  'ارزیابی دقیق اصالت، تشخیص بهسازی و صدور یا تطبیق گزارش‌های بین‌المللی GIA، IGI، GRS و آزمایشگاه GPA.',
+                  'Every natural gemstone is documented with verifiable grading, origin testing, and treatment disclosure.',
+                  'Chaque gemme naturelle est documentée avec expertise vérifiable, détermination d’origine et transparence sur les traitements.'
+                )}
               </p>
             </div>
 
             <div className="space-y-2 md:border-s md:border-white/10 md:ps-8">
-              <h3 className="text-base font-bold text-white">
-                {isLtr
-                  ? 'Direct Mine-to-Vault Sourcing'
-                  : 'تأمین مستقیم از خزانه با شفافیت خاستگاه'}
+              <h3 className="font-heading-doran text-base font-bold text-white">
+                {t(
+                  'تأمین مستقیم از خزانه با شفافیت خاستگاه',
+                  'Direct Mine-to-Vault Sourcing',
+                  'Approvisionnement Direct Mine-au-Coffre'
+                )}
               </h3>
               <p className="text-xs sm:text-sm text-white/65 leading-relaxed">
-                {isLtr
-                  ? 'Direct access to faceted gems, cabochons, natural rough, and fine Persian collections for jewelers and collectors.'
-                  : 'عرضه مستقیم سنگ‌های تراش‌خورده، کابوشن، راف و کلکسیون‌های ایرانی برای جواهرسازان و کلکسیونرها بدون واسطه.'}
+                {t(
+                  'عرضه مستقیم سنگ‌های تراش‌خورده، کابوشن، راف و کلکسیون‌های ایرانی برای جواهرسازان و کلکسیونرها بدون واسطه.',
+                  'Direct access to faceted gems, cabochons, natural rough, and fine Persian collections for jewelers and collectors.',
+                  'Accès direct aux gemmes facettées, cabochons, bruts naturels et collections persanes pour joailliers et collectionneurs.'
+                )}
               </p>
             </div>
 
             <div className="space-y-2 md:border-s md:border-white/10 md:ps-8">
-              <h3 className="text-base font-bold text-white">
-                {isLtr
-                  ? 'Side-by-Side Comparison & Private Desk'
-                  : 'مقایسه فنی آثار و مشاوره اختصاصی'}
+              <h3 className="font-heading-doran text-base font-bold text-white">
+                {t(
+                  'مقایسه فنی آثار و مشاوره اختصاصی',
+                  'Side-by-Side Comparison & Private Desk',
+                  'Comparaison Technique & Bureau Privé'
+                )}
               </h3>
               <p className="text-xs sm:text-sm text-white/65 leading-relaxed">
-                {isLtr
-                  ? 'Compare up to 4 stones side by side and submit a single consolidated inquiry directly to our desk.'
-                  : 'امکان مقایسه هم‌زمان تا ۴ اثر در کنار هم و ثبت یکجای استعلام موجودی و قیمت برای کارگاه‌ها و خریداران.'}
+                {t(
+                  'امکان مقایسه هم‌زمان تا ۴ اثر در کنار هم و ثبت یکجای استعلام موجودی و قیمت برای کارگاه‌ها و خریداران.',
+                  'Compare up to 4 stones side by side and submit a single consolidated inquiry directly to our desk.',
+                  'Comparez jusqu’à 4 pierres côte à côte et soumettez une demande consolidée directement à notre bureau.'
+                )}
               </p>
             </div>
           </div>
@@ -1048,7 +1091,11 @@ export const HomePageView: React.FC<HomePageViewProps> = ({
               className="text-xs font-semibold text-[#DDB47B] hover:text-[#E7C695] inline-flex items-center gap-1.5 transition-colors cursor-pointer"
             >
               <span>
-                {isLtr ? 'Gemological Lab Services' : 'خدمات آزمایشگاه و کارشناسی'}
+                {t(
+                  'خدمات آزمایشگاه و کارشناسی',
+                  'Gemological Lab Services',
+                  'Services de laboratoire gemmologique'
+                )}
               </span>
               <ArrowLeft className={`w-3.5 h-3.5 ${isLtr ? 'rotate-180' : ''}`} />
             </button>

@@ -47,11 +47,11 @@ export interface BrandItem {
   latinName: string;
   slug: string;
   ownershipType: 'own' | 'third_party';
-  relationshipLabel: 'برند اختصاصی مجموعه' | 'برند همکار' | 'توزیع‌کننده مجاز';
+  relationshipLabel: string;
   originCountry: string;
   description: string;
   website: string;
-  verificationStatus: 'تأییدشده با مستندات' | 'در حال بازبینی دوره‌ای';
+  verificationStatus: string;
   isPublic: boolean;
 }
 
@@ -60,7 +60,7 @@ export interface SupplierItem {
   name: string;
   slug: string;
   supplierType: 'internal' | 'partner';
-  supplierTypeLabel: 'واحد تأمین مستقیم مجموعه' | 'تأمین‌کننده همکار شبکه';
+  supplierTypeLabel: string;
   specialty: string;
   description: string;
   serviceRegions: string[];
@@ -68,7 +68,7 @@ export interface SupplierItem {
   certificationRecords: string[];
   publicContact: string;
   privateContactNote: string;
-  verificationStatus: 'تأییدشده در شبکه تأمین' | 'نیازمند بازبینی دوره‌ای';
+  verificationStatus: string;
   isPublic: boolean;
 }
 
@@ -110,7 +110,7 @@ export interface SupplyOfferItem {
   productId: string;
   supplierId: string;
   supplyChannel: 'direct' | 'partner';
-  supplyChannelLabel: 'تأمین مستقیم مجموعه' | 'تأمین از شبکه همکاران';
+  supplyChannelLabel: string;
   availabilityStatus: AvailabilityStatus;
   minimumQuantity: string;
   quantityUnit: string;
@@ -125,11 +125,7 @@ export interface SupplyOfferItem {
 export interface ProductDocumentItem {
   id: string;
   productId: string;
-  documentType:
-    | 'کاتالوگ PDF'
-    | 'گزارش گوهرشناسی (GIA/GRS/GPA)'
-    | 'راهنمای درجه‌بندی و اصالت'
-    | 'دفترچه کلکسیون (Lookbook)';
+  documentType: string;
   title: string;
   format: 'PDF';
   fileSize: string;
@@ -196,7 +192,7 @@ export interface KnowledgeArticle {
   id: string;
   title: string;
   slug: string;
-  category: 'نمایشگاه‌ها و اخبار' | 'آموزش گوهرشناسی' | 'گزارش‌های آزمایشگاهی';
+  category: string;
   summary: string;
   contentSections: { heading: string; body: string }[];
   readingTime: string;
@@ -312,7 +308,7 @@ export const ATTRIBUTE_DEFINITIONS: AttributeDefinition[] = [
       'GIA / GPA Certified Gem Grade',
       'Museum & Jewelry Cabochon Grade',
       '18K Gold / Platinum Fine Jewelry',
-      'AAA+ Natural Pearl & Luxury Accessories',
+      'AAA+ Cultured Pearl & Luxury Accessories',
       'Facet & Collector Grade Rough',
       'ISO 3632 Grade I & Heritage Masterpiece',
     ],
@@ -367,7 +363,7 @@ export const ATTRIBUTE_DEFINITIONS: AttributeDefinition[] = [
       'گزارش رسمی GIA / IGI / GRS / GPA',
       'گزارش اصالت GPA Reports',
       'گواهی اصالت طلا و گوهرسنگ',
-      'گزارش شناسایی مروارید طبیعی',
+      'گزارش شناسایی مروارید (Pearl Report)',
       'گواهی آزمایشگاهی ISO 3632 و اصالت هنری',
     ],
   },
@@ -464,20 +460,20 @@ export const CATEGORIES_DATA: CategoryItem[] = [
   {
     id: 'cat-pearls-accessories',
     parentId: null,
-    name: 'مروارید طبیعی و اکسسوری‌های لوکس',
-    latinLabel: 'PEARL & ACCESSORIES',
+    name: 'مرواریدهای پرورشی و اکسسوری‌های لوکس',
+    latinLabel: 'CULTURED PEARLS & ACCESSORIES',
     slug: 'pearls-and-accessories',
     shortDescription:
-      'مرواریدهای طبیعی خلیج فارس و دریای جنوب با جلای صدفی بالا به همراه اکسسوری‌های فاخر جواهراتی (دکمه سردست، بروش و زیورآلات خاص).',
+      'مرواریدهای پرورشی خلیج فارس و دریای جنوب با جلای صدفی بالا به همراه اکسسوری‌های فاخر جواهراتی (دکمه سردست، بروش و زیورآلات خاص).',
     description:
-      'گزیده‌ای از مرواریدهای طبیعی درجه‌بندی‌شده (AAA+) با قفل‌های طلای ۱۸ عیار و اکسسوری‌های دست‌ساز لوکس همراه با گزارش شناسایی اصالت.',
+      'گزیده‌ای از مرواریدهای پرورشی درجه‌بندی‌شده (AAA+) با قفل‌های طلای ۱۸ عیار و اکسسوری‌های دست‌ساز لوکس همراه با گزارش شناسایی اصالت.',
     image: STUDIO_IMAGES.gemNaturalPearls,
     sortOrder: 5,
     isFeatured: true,
     bentoSpan: 'standard',
     selectionCriteria: [
       'تعیین قطر مروارید (۷ تا ۱۴ میلی‌متر)، رنگ صدفی یا طلایی و طول رشته',
-      'درخواست گزارش شناسایی مروارید طبیعی (Natural Pearl Report)',
+      'درخواست گزارش شناسایی مروارید (Cultured Pearl Report)',
       'انتخاب اکسسوری‌های رسمی هماهنگ برای هدیه یا استفاده تشریفاتی',
     ],
     attributeIds: ['attr-grade', 'attr-form', 'attr-purity-spec', 'attr-dimensions', 'attr-inspection'],
@@ -600,7 +596,7 @@ export const SUPPLIERS_DATA: SupplierItem[] = [
     supplierTypeLabel: 'واحد تأمین مستقیم مجموعه',
     specialty: 'عرضه مستقیم گوهرسنگ‌های تراش‌خورده، کابوشن، جواهرات، مروارید و صدور GPA Reports',
     description:
-      'واحد مستقیم خزانه و آزمایشگاه GPA UNIVERSE در تهران که تمامی گوهرسنگ‌های شناسنامه‌دار، مرواریدهای طبیعی و کلکسیون‌ها را پس از کنترل اصالت و پلمپ امنیتی عرضه می‌نماید.',
+      'واحد مستقیم خزانه و آزمایشگاه GPA UNIVERSE در تهران که تمامی گوهرسنگ‌های شناسنامه‌دار، مرواریدهای پرورشی و کلکسیون‌ها را پس از کنترل اصالت و پلمپ امنیتی عرضه می‌نماید.',
     serviceRegions: ['تهران و سراسر ایران', 'ژنو و پاریس (اروپا)', 'دبی و خلیج فارس', 'هنگ‌کنگ و بانکوک'],
     capabilities: [
       'ارائه شناسنامه‌های GIA / IGI / GRS و گزارش اختصاصی GPA Reports',
@@ -646,7 +642,7 @@ export const SUPPLIERS_DATA: SupplierItem[] = [
     serviceRegions: ['تهران', 'اصفهان', 'تبریز', 'صادرات به گالری‌های بین‌المللی'],
     capabilities: [
       'طراحی سه‌بعدی و ساخت اختصاصی (Bespoke) انگشتر، گردنبند و سرویس جواهر',
-      'مخراج‌کاری دقیق گوهرسنگ‌های نادر و مروارید طبیعی روی طلای ۱۸ عیار و پلاتین',
+      'مخراج‌کاری دقیق گوهرسنگ‌های نادر و مرواریدهای نفیس روی طلای ۱۸ عیار و پلاتین',
       'طراحی و تولید ست‌های هدایای سازمانی و دیپلماتیک با پلاک اختصاصی',
     ],
     certificationRecords: ['استاندارد عیار ۷۵۰ (طلای ۱۸ عیار)', 'شناسنامه اصالت استادکار و GPA'],
@@ -870,7 +866,7 @@ export const PRODUCTS_DATA: ProductItem[] = [
   },
   {
     id: 'prod-gpa-natural-pearls-accessories',
-    name: 'مروارید طبیعی خلیج فارس و دریای جنوب (Pearl & Luxury Accessories)',
+    name: 'مرواریدهای پرورشی خلیج فارس و دریای جنوب (Cultured Pearls & Luxury Accessories)',
     slug: 'natural-persian-gulf-south-sea-pearls-accessories',
     productCode: 'GPA-PRL-004',
     primaryCategoryId: 'cat-pearls-accessories',
@@ -878,11 +874,11 @@ export const PRODUCTS_DATA: ProductItem[] = [
     brandId: 'brand-gpa-universe',
     industryIds: ['ind-jewelry-houses', 'ind-collectors-investors', 'ind-corporate-gifts'],
     shortDescription:
-      'رشته‌مرواریدهای طبیعی خلیج فارس و دریای جنوب با جلای صدفی خیره‌کننده و قفل‌های طلای ۱۸ عیار به همراه اکسسوری‌های کلکسیونی لوکس.',
+      'رشته‌مرواریدهای پرورشی خلیج فارس و دریای جنوب با جلای صدفی خیره‌کننده و قفل‌های طلای ۱۸ عیار به همراه اکسسوری‌های کلکسیونی لوکس.',
     description:
-      'این مجموعه برگزیده شامل مرواریدهای طبیعی و کلکسیونی (Natural Pearls) در طیف سفید صدفی و طلایی شامپاینی با درجه‌بندی دقیق سطح، جلا و گردی (AAA+) همراه با اکسسوری‌های فاخر جواهراتی نظیر دکمه سردست، سنجاق‌سینه و کلپس‌های دست‌ساز است.',
+      'این مجموعه برگزیده شامل مرواریدهای پرورشی و نفیس (Cultured Pearls) در طیف سفید صدفی و طلایی شامپاینی با درجه‌بندی دقیق سطح، جلا و گردی (AAA+) همراه با اکسسوری‌های فاخر جواهراتی نظیر دکمه سردست، سنجاق‌سینه و کلپس‌های دست‌ساز است.',
     keyFeatures: [
-      'مرواریدهای طبیعی منتخب خلیج فارس و دریای جنوب با جلای صدفی بالا (High Luster)',
+      'مرواریدهای پرورشی منتخب خلیج فارس و دریای جنوب با جلای صدفی بالا (High Luster)',
       'درجه‌بندی شده از نظر صافی سطح، همگنی رنگ و تقارن کروی',
       'قفل‌ها و یراق‌آلات دست‌ساز از طلای ۱۸ عیار و اکسسوری‌های کلکسیونی',
       'همراه با شناسنامه اصالت مروارید (Pearl Identification Report)',
@@ -892,7 +888,7 @@ export const PRODUCTS_DATA: ProductItem[] = [
       'اکسسوری‌های فاخر رسمی (دکمه سردست، بروش و زیورآلات خاص)',
       'کلکسیون‌های خصوصی و هدایای دیپلماتیک',
     ],
-    originInfo: 'خلیج فارس و مبادی منتخب مروارید دریای جنوب',
+    originInfo: 'خلیج فارس و مبادی منتخب مروارید پرورشی دریای جنوب',
     packagingSummary: 'جعبه ابریشمی محافظ مروارید همراه با شناسنامه آزمایشگاهی اصالت',
     status: 'published',
     isFeatured: true,
@@ -901,27 +897,29 @@ export const PRODUCTS_DATA: ProductItem[] = [
       {
         id: 'm-prl-004-1',
         url: STUDIO_IMAGES.gemNaturalPearls,
-        altText: 'مرواریدهای طبیعی خلیج فارس و دریای جنوب با قفل طلای ۱۸ عیار',
-        caption: 'رشته مروارید طبیعی و اکسسوری‌های فاخر کلکسیونی GPA UNIVERSE',
+        altText: 'مرواریدهای پرورشی و نفیس خلیج فارس و دریای جنوب با قفل طلای ۱۸ عیار',
+        caption: 'رشته مرواریدهای پرورشی و اکسسوری‌های فاخر کلکسیونی GPA UNIVERSE',
         usageType: 'packshot',
       },
     ],
     attributes: {
-      'attr-grade': 'AAA+ Natural Pearl & Luxury Accessories',
+      'attr-grade': 'AAA+ Cultured Pearl & Luxury Accessories',
       'attr-form': 'رشته مروارید و اکسسوری فاخر',
-      'attr-purity-spec': 'جلای طبیعی آینه‌ای · قفل طلای ۱۸ عیار',
+      'attr-purity-spec': 'جلای صدفی آینه‌ای · قفل طلای ۱۸ عیار',
       'attr-dimensions': 'قطر ۷ تا ۱۴ میلی‌متر · رشته‌های ۴۰ تا ۴۵ سانتی‌متر',
       'attr-unit-weight': 'رشته / قطعه',
-      'attr-inspection': 'گزارش شناسایی مروارید طبیعی',
+      'attr-inspection': 'گزارش شناسایی مروارید (Pearl Report)',
     },
     synonyms: [
       'مروارید',
+      'مروارید پرورشی',
       'مروارید خلیج فارس',
       'اکسسوری',
       'اکسسوری لوکس',
       'دکمه سردست',
       'pearl',
       'pearls',
+      'cultured pearls',
       'accessories',
       'south sea pearl',
     ],
@@ -1233,7 +1231,7 @@ export const SUPPLY_OFFERS_DATA: SupplyOfferItem[] = [
     availabilityStatus: 'available',
     minimumQuantity: '۱',
     quantityUnit: 'رشته / قطعه اکسسوری',
-    packaging: 'جعبه ابریشمی محافظ مروارید + گزارش اصالت مروارید طبیعی',
+    packaging: 'جعبه ابریشمی محافظ مروارید + گزارش اصالت مروارید (Pearl Report)',
     deliveryRegions: 'سراسر کشور و ارسال بیمه‌شده جهانی',
     estimatedLeadTime: 'تحویل فوری / ۳ روز کاری',
     publicNote: 'امکان جفت‌سازی رنگ و اندازه مروارید برای سفارش‌های گالری.',
@@ -1334,7 +1332,7 @@ export const PRODUCT_DOCUMENTS_DATA: ProductDocumentItem[] = [
     id: 'doc-gpa-jewelry-lookbook',
     productId: 'prod-gpa-fine-jewelry-collection',
     documentType: 'دفترچه کلکسیون (Lookbook)',
-    title: 'لوک‌بوک رسمی جواهرات فاخر دست‌ساز و مروارید طبیعی GPA UNIVERSE',
+    title: 'لوک‌بوک رسمی جواهرات فاخر دست‌ساز و مرواریدهای نفیس GPA UNIVERSE',
     format: 'PDF',
     fileSize: '5.8 MB',
     version: '2026-Collection',
@@ -1399,7 +1397,7 @@ export const INDUSTRIES_DATA: IndustryItem[] = [
     latinTitle: 'COLLECTORS & INVESTMENT GEMSTONES',
     slug: 'collectors-and-investors',
     shortDescription:
-      'گوهرسنگ‌های نادر بدون بهسازی (دمانتوئید کرمان، زمرد کلمبیا، یاقوت سرخ)، مروارید طبیعی و نمونه‌های کانی موزه‌ای.',
+      'گوهرسنگ‌های نادر بدون بهسازی (دمانتوئید کرمان، زمرد کلمبیا، یاقوت سرخ)، مرواریدهای پرورشی و نمونه‌های کانی موزه‌ای.',
     challengesAndNeeds:
       'برای خریداران کلکسیونی و سرمایه‌ای، شفافیت منشأ معدن (Origin)، نبود بهسازی حرارتی یا پرشدگی و اعتبار جهانی گزارش آزمایشگاهی مهم‌ترین معیار ارزش‌گذاری است.',
     image: STUDIO_IMAGES.gemEmeraldDemantoid,
@@ -1465,7 +1463,7 @@ export const SERVICES_DATA: ServiceItem[] = [
       'تحویل گوهر همراه با اصل شناسنامه بین‌المللی و کد استعلام آنلاین',
     ],
     scopeAndConditions:
-      'ویژه گوهرسنگ‌های قیمتی تراش‌خورده (زمرد، یاقوت، دمانتوئید، اسپینل)، الماس و مرواریدهای طبیعی کلکسیونی.',
+      'ویژه گوهرسنگ‌های قیمتی تراش‌خورده (زمرد، یاقوت، دمانتوئید، اسپینل)، الماس و مرواریدهای پرورشی کلکسیونی.',
     faqs: [
       {
         q: 'صدور شناسنامه بین‌المللی GIA یا GRS چقدر زمان می‌برد؟',
@@ -1660,9 +1658,9 @@ export const IRAN_PROVINCE_HUBS: IranProvinceHub[] = [
   {
     id: 'hub-gulf-global',
     name: 'خلیج فارس و پایتخت‌های جهانی گوهر و جواهر',
-    roleTitle: 'مروارید طبیعی خلیج فارس و شبکه حضور در ژنو، دبی، هنگ‌کنگ و بانکوک',
+    roleTitle: 'مرواریدهای پرورشی خلیج فارس و شبکه حضور در ژنو، دبی، هنگ‌کنگ و بانکوک',
     coveredCities: 'خلیج فارس · ژنو · پاریس · دبی · هنگ‌کنگ · بانکوک',
-    activeServices: ['تأمین مروارید طبیعی خلیج فارس', 'حضور در نمایشگاه‌های بین‌المللی جواهر', 'ارسال هوایی بیمه‌شده CIP'],
+    activeServices: ['تأمین مرواریدهای پرورشی خلیج فارس', 'حضور در نمایشگاه‌های بین‌المللی جواهر', 'ارسال هوایی بیمه‌شده CIP'],
     leadTimeNote: 'تحویل بین‌المللی بیمه‌شده طی ۳ تا ۵ روز کاری',
   },
 ];
@@ -1720,7 +1718,7 @@ export const INITIAL_INQUIRIES_DATA: InquirySubmissionRecord[] = [
     province: 'اصفهان',
     city: 'اصفهان',
     message:
-      'درخواست صدور شناسنامه بین‌المللی GRS برای یک قطعه زمرد کلمبیا و بررسی اصالت رشته مروارید طبیعی خلیج فارس.',
+      'درخواست صدور شناسنامه بین‌المللی GRS برای یک قطعه زمرد کلمبیا و بررسی اصالت رشته مرواریدهای پرورشی خلیج فارس.',
     items: [
       {
         productId: 'prod-gpa-gemological-reports',

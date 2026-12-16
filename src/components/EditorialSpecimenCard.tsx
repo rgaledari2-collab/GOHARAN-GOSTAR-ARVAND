@@ -7,7 +7,7 @@ import {
 } from '../data/tradeHouseData';
 import { TradeHouseRoute } from './TradeHouseHeader';
 import { ResilientImage } from './ResilientImage';
-import { tr, isDocumentEn } from '../utils/i18nCatalog';
+import { tr, isDocumentLtr } from '../utils/i18nCatalog';
 import { ArrowLeft } from 'lucide-react';
 
 export interface EditorialSpecimenCardProps {
@@ -134,19 +134,20 @@ export const EditorialSpecimenCard: React.FC<EditorialSpecimenCardProps> = React
           onPointerLeave={depth3DEnabled ? resetVaultTilt : undefined}
           className={`${
             depth3DEnabled ? 'specimen-vault-3d-card' : ''
-          } bg-[#FFFFFF] rounded-2xl group flex flex-col justify-between h-full transition-all duration-300 hover:-translate-y-0.5 hover:shadow-[0_18px_40px_-22px_rgba(14,23,36,0.16)] ${
+          } bg-[#FFFFFF] rounded-2xl border border-[#E9E6E0]/90 hover:border-[#CFA368]/60 group flex flex-col justify-between h-full transition-all duration-300 hover:-translate-y-0.5 hover:shadow-[0_18px_40px_-22px_rgba(14,23,36,0.16)] ${
             featuredLarge ? 'p-6 lg:p-8' : 'p-4 sm:p-5'
           }`}
         >
           <div>
             <div className="flex items-baseline justify-between gap-4 mb-4">
               <div className="flex items-baseline gap-2.5">
-                <span className="text-lg lg:text-xl font-bold text-[#B08246] tabular-nums">
+                <span className="font-heading-doran text-lg lg:text-xl font-bold text-[#B08246] tabular-nums">
                   {indexNumber}
                 </span>
                 <span className="text-xs text-[#C89D62]/60">·</span>
                 <span className="text-xs font-semibold text-[#5A626E]">
-                  {category?.name || tr('مدخل کاتالوگ کالا', 'Catalog Entry')}
+                  {category?.name ||
+                    tr('مدخل کاتالوگ کالا', 'Catalog Entry', 'Entrée du catalogue')}
                 </span>
               </div>
 
@@ -181,10 +182,10 @@ export const EditorialSpecimenCard: React.FC<EditorialSpecimenCardProps> = React
                   <span className="font-semibold text-[#0E1724]">{brand.name}</span>
                   <span aria-hidden="true">·</span>
                   <span>
-                    {isDocumentEn()
+                    {isDocumentLtr()
                       ? brand.ownershipType === 'own'
-                        ? 'Official GPA Brand'
-                        : 'Verified Partner Brand'
+                        ? tr('برند رسمی مجموعه', 'Official GPA Brand', 'Maison Officielle GPA')
+                        : tr('شریک تاییدشده', 'Verified Partner Brand', 'Partenaire Agréé')
                       : brand.relationshipLabel}
                   </span>
                 </>
@@ -201,7 +202,7 @@ export const EditorialSpecimenCard: React.FC<EditorialSpecimenCardProps> = React
 
             <h3
               onClick={() => onNavigate({ page: 'product-detail', slug: product.slug })}
-              className={`font-bold text-[#0E1724] group-hover:text-[#B08246] transition-colors cursor-pointer leading-snug mb-2.5 ${
+              className={`font-heading-doran font-bold text-[#0E1724] group-hover:text-[#B08246] transition-colors cursor-pointer leading-snug mb-2.5 ${
                 featuredLarge ? 'text-xl lg:text-2xl' : 'text-base sm:text-lg'
               }`}
             >
@@ -222,8 +223,8 @@ export const EditorialSpecimenCard: React.FC<EditorialSpecimenCardProps> = React
                 <div key={key} className="flex items-center justify-between gap-4">
                   <span className="text-[#7C8594]">
                     {key === 'attr-grade'
-                      ? tr('استاندارد و گرید مرجع', 'Reference Standard / Grade')
-                      : tr('فرم تحویل و مقطع', 'Physical Form & Cut')}
+                      ? tr('استاندارد و گرید مرجع', 'Reference Standard / Grade', 'Norme & Grade de Référence')
+                      : tr('فرم تحویل و مقطع', 'Physical Form & Cut', 'Forme & Taille')}
                   </span>
                   <span className="font-mono-index font-semibold text-[#0E1724] dir-ltr">{val}</span>
                 </div>
@@ -237,10 +238,12 @@ export const EditorialSpecimenCard: React.FC<EditorialSpecimenCardProps> = React
               onClick={() => onNavigate({ page: 'product-detail', slug: product.slug })}
               className="text-xs sm:text-sm font-bold text-[#0E1724] hover:text-[#B08246] flex items-center gap-2 transition-colors cursor-pointer whitespace-nowrap"
             >
-              <span>{tr('بررسی شناسنامه فنی', 'Inspect Full Dossier')}</span>
+              <span>
+                {tr('بررسی شناسنامه فنی', 'Inspect Full Dossier', 'Consulter le dossier')}
+              </span>
               <ArrowLeft
                 className={`w-4 h-4 text-[#B08246] transition-transform ${
-                  isDocumentEn() ? 'rotate-180 group-hover:translate-x-1' : 'group-hover:-translate-x-1'
+                  isDocumentLtr() ? 'rotate-180 group-hover:translate-x-1' : 'group-hover:-translate-x-1'
                 }`}
               />
             </button>
@@ -253,8 +256,8 @@ export const EditorialSpecimenCard: React.FC<EditorialSpecimenCardProps> = React
               }`}
             >
               {isInInquiryList
-                ? tr('در فهرست استعلام', 'In Inquiry List')
-                : tr('+ افزودن به استعلام', '+ Add to Inquiry')}
+                ? tr('در فهرست استعلام', 'In Inquiry List', 'Dans la demande')
+                : tr('+ افزودن به استعلام', '+ Add to Inquiry', '+ Demander un devis')}
             </button>
           </div>
         </article>

@@ -25,7 +25,7 @@ const DEFAULT_TRENDING_BY_LANG: Record<SiteLanguage, string[]> = {
     'گارنت دمانتوئید کرمان',
     'فیروزه نیشابور شجری',
     'زمرد کلمبیا و پنجشیر',
-    'مروارید طبیعی و جواهرات',
+    'مرواریدهای پرورشی و جواهرات',
     'زعفران سرگل صادراتی',
     'گزارش گوهرشناسی GIA',
   ],
@@ -33,9 +33,17 @@ const DEFAULT_TRENDING_BY_LANG: Record<SiteLanguage, string[]> = {
     'Demantoid Garnet',
     'Colombian Emerald',
     'Nishapur Turquoise',
-    'Natural Pearls',
+    'Cultured Pearls',
     'Fine Jewelry',
     'GIA & GPA Reports',
+  ],
+  fr: [
+    'Grenat démantoïde',
+    'Émeraude de Colombie',
+    'Turquoise de Nichapour',
+    'Perles de culture',
+    'Haute Joaillerie',
+    'Rapports GIA & GPA',
   ],
 };
 
@@ -45,7 +53,7 @@ const EN_TO_FA_QUERY_MAP: Record<string, string> = {
   'nishapur turquoise': 'فیروزه نیشابور شجری',
   turquoise: 'فیروزه نیشابور شجری',
   emerald: 'زمرد کلمبیا و پنجشیر',
-  'natural pearls': 'مروارید طبیعی و جواهرات',
+  'cultured pearls': 'مرواریدهای پرورشی و جواهرات',
   'fine jewelry': 'انگشتر طلا و جواهر دست‌ساز',
   'persian saffron': 'زعفران سرگل صادراتی',
   rings: 'انگشتر طلا و جواهر دست‌ساز',
@@ -54,14 +62,71 @@ const EN_TO_FA_QUERY_MAP: Record<string, string> = {
   'lapis lazuli': 'لاجورد ممتاز',
   spinel: 'اسپینل (لعل)',
   ruby: 'یاقوت سرخ',
-  pearls: 'مروارید طبیعی',
+  pearls: 'مرواریدهای پرورشی',
   'mineral specimens': 'نمونه‌های کانی و کلکسیونی',
   'corporate gifts': 'هدایای سازمانی نفیس',
+};
+
+const FR_TO_FA_QUERY_MAP: Record<string, string> = {
+  'grenat démantoïde': 'گارنت دمانتوئید کرمان',
+  'émeraude de colombie': 'زمرد کلمبیا و پنجشیر',
+  'turquoise de nichapour': 'فیروزه نیشابور شجری',
+  'perles de culture': 'مرواریدهای پرورشی و جواهرات',
+  'haute joaillerie': 'انگشتر طلا و جواهر دست‌ساز',
+  'rapports gia & gpa': 'گزارش گوهرشناسی GIA',
+  'safran de perse': 'زعفران سرگل صادراتی',
+  'lapis-lazuli': 'لاجورد ممتاز',
+  spinelle: 'اسپینل (لعل)',
+  rubis: 'یاقوت سرخ',
+  émeraude: 'زمرد کلمبیا و پنجشیر',
+  turquoise: 'فیروزه نیشابور شجری',
+  'spécimens minéraux': 'نمونه‌های کانی و کلکسیونی',
+  "cadeaux d'affaires": 'هدایای سازمانی نفیس',
+};
+
+const EN_TO_FR_QUERY_MAP: Record<string, string> = {
+  'demantoid garnet': 'Grenat démantoïde',
+  'colombian emerald': 'Émeraude de Colombie',
+  'nishapur turquoise': 'Turquoise de Nichapour',
+  turquoise: 'Turquoise de Nichapour',
+  emerald: 'Émeraude de Colombie',
+  'cultured pearls': 'Perles de culture',
+  'fine jewelry': 'Haute Joaillerie',
+  'persian saffron': 'Safran de Perse',
+  rings: 'Bagues & Solitaires',
+  'gia & gpa reports': 'Rapports GIA & GPA',
+  'international gemological reports': 'Rapports gemmologiques internationaux',
+  'lapis lazuli': 'Lapis-lazuli',
+  spinel: 'Spinelle',
+  ruby: 'Rubis',
+  pearls: 'Perles de culture',
+  'mineral specimens': 'Spécimens minéraux',
+  'corporate gifts': "Cadeaux d'affaires",
 };
 
 const FA_TO_EN_QUERY_MAP: Record<string, string> = Object.entries(EN_TO_FA_QUERY_MAP).reduce(
   (acc, [enKey, faVal]) => {
     acc[faVal.trim().toLowerCase()] = enKey
+      .split(' ')
+      .map((w) => w.charAt(0).toUpperCase() + w.slice(1))
+      .join(' ');
+    return acc;
+  },
+  {} as Record<string, string>
+);
+
+const FA_TO_FR_QUERY_MAP: Record<string, string> = Object.entries(FR_TO_FA_QUERY_MAP).reduce(
+  (acc, [frKey, faVal]) => {
+    const formatted = frKey.charAt(0).toUpperCase() + frKey.slice(1);
+    acc[faVal.trim().toLowerCase()] = formatted;
+    return acc;
+  },
+  {} as Record<string, string>
+);
+
+const FR_TO_EN_QUERY_MAP: Record<string, string> = Object.entries(EN_TO_FR_QUERY_MAP).reduce(
+  (acc, [enKey, frVal]) => {
+    acc[frVal.trim().toLowerCase()] = enKey
       .split(' ')
       .map((w) => w.charAt(0).toUpperCase() + w.slice(1))
       .join(' ');
@@ -77,9 +142,12 @@ function normalizeSearchTerm(raw: string): string {
 function localizeQueryForLanguage(query: string, language: SiteLanguage): string {
   const norm = normalizeSearchTerm(query);
   if (language === 'fa') {
-    return EN_TO_FA_QUERY_MAP[norm] || query;
+    return EN_TO_FA_QUERY_MAP[norm] || FR_TO_FA_QUERY_MAP[norm] || query;
   }
-  return FA_TO_EN_QUERY_MAP[norm] || query;
+  if (language === 'fr') {
+    return EN_TO_FR_QUERY_MAP[norm] || FA_TO_FR_QUERY_MAP[norm] || query;
+  }
+  return FA_TO_EN_QUERY_MAP[norm] || FR_TO_EN_QUERY_MAP[norm] || query;
 }
 
 function createInitialAnalyticsState(seedQueries: string[]): TrendingSearchAnalyticsState {
@@ -162,6 +230,9 @@ export function useTrendingSearches(
   const effectiveSeeds = useMemo(() => {
     if (language === 'en') {
       return DEFAULT_TRENDING_BY_LANG.en;
+    }
+    if (language === 'fr') {
+      return DEFAULT_TRENDING_BY_LANG.fr;
     }
     return seedQueries.length > 0 ? seedQueries : DEFAULT_TRENDING_BY_LANG.fa;
   }, [seedQueries, language]);

@@ -396,16 +396,6 @@ export const GpaLogoMotion: React.FC<GpaLogoMotionProps> = ({
           className="pointer-events-none"
         />
 
-        {/* کمان برنجی/طلایی با فیلتر SVG درخشش محو فلز برنجی */}
-        <g className="gpa-brass-glow-pulse">
-          <path
-            className="gpa-swoosh"
-            fill="url(#gold)"
-            filter="url(#gpaBrassMetallicGlow)"
-            d="M262 527C420 470 520 370 700 368C850 366 990 470 1095 527C960 490 850 410 700 400C540 395 420 480 262 527Z"
-          />
-        </g>
-
         <circle className="gpa-ring" cx="646" cy="480" r="30" />
         <g className="gpa-el gpa-gem" filter="url(#gpaDeepShadow)">
           <polygon
@@ -438,6 +428,27 @@ export const GpaLogoMotion: React.FC<GpaLogoMotionProps> = ({
           G
         </text>
 
+        <path
+          className="gpa-el gpa-a"
+          fill="url(#royalNavy)"
+          stroke="url(#goldRim)"
+          strokeWidth="3.2"
+          strokeLinejoin="round"
+          paintOrder="stroke fill"
+          filter="url(#gpaDeepShadow)"
+          d="M872 156C900 230 940 330 985 410C1020 470 1060 505 1095 514C1040 510 985 480 940 420C900 365 870 290 846 235L803 376L780 376Z"
+        />
+
+        {/* کمان برنجی/طلایی روی حروف G و A برای ورود به انحنای G و جایگزینی خط افقی A */}
+        <g className="gpa-brass-glow-pulse">
+          <path
+            className="gpa-swoosh"
+            fill="url(#gold)"
+            filter="url(#gpaBrassMetallicGlow)"
+            d="M262 527C420 470 520 370 700 368C850 366 990 470 1095 527C960 490 850 410 700 400C540 395 420 480 262 527Z"
+          />
+        </g>
+
         {/* حرف P برنجی/طلایی با فیلتر SVG درخشش محو فلز برنجی */}
         <g className="gpa-brass-glow-pulse">
           <text
@@ -451,17 +462,6 @@ export const GpaLogoMotion: React.FC<GpaLogoMotionProps> = ({
             P
           </text>
         </g>
-
-        <path
-          className="gpa-el gpa-a"
-          fill="url(#royalNavy)"
-          stroke="url(#goldRim)"
-          strokeWidth="3.2"
-          strokeLinejoin="round"
-          paintOrder="stroke fill"
-          filter="url(#gpaDeepShadow)"
-          d="M872 156C900 230 940 330 985 410C1020 470 1060 505 1095 514C1040 510 985 480 940 420C900 365 870 290 846 235L803 376L780 376Z"
-        />
         <rect
           className="gpa-rule gpa-brass-glow-pulse"
           x="330"

@@ -14,7 +14,7 @@ export const CaseStudiesProof: React.FC = () => {
             <p className="text-xs font-bold text-[#9A7209] tracking-wide mb-3">
               مستندات اجرایی و شواهد کمی · کارنامه پروژه‌های تحویل‌شده
             </p>
-            <h2 className="text-2xl sm:text-3xl lg:text-4xl font-extrabold text-[#0B111E] leading-tight max-w-2xl">
+            <h2 className="font-heading-doran text-2xl sm:text-3xl lg:text-4xl font-extrabold text-[#0B111E] leading-tight max-w-2xl">
               نتایج ملموس مهندسی خرید و ترخیص در صنایع بزرگ کشور
             </h2>
           </div>
@@ -49,7 +49,7 @@ export const CaseStudiesProof: React.FC = () => {
                   </p>
                 </div>
 
-                <h3 className="text-lg font-extrabold text-[#0B111E] leading-snug mb-3">
+                <h3 className="font-heading-doran text-lg font-extrabold text-[#0B111E] leading-snug mb-3">
                   {study.title}
                 </h3>
 

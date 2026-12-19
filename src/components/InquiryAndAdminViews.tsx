@@ -790,7 +790,7 @@ export const BusinessInquiryPageView: React.FC<BusinessInquiryPageViewProps> = (
       companyName: companyName || tr('سازمان ثبت‌شده', 'Registered Organization', 'Organisation enregistrée'),
       contactName: contactName || tr('مدیر بازرگانی', 'Commercial Contact', 'Contact commercial'),
       jobTitle: jobTitle || tr('مدیر خرید', 'Procurement Director', 'Directeur achats'),
-      phone: phone || '02188942100',
+      phone: phone || '',
       email,
       province,
       city,
@@ -1371,8 +1371,8 @@ export const BusinessInquiryPageView: React.FC<BusinessInquiryPageViewProps> = (
                     <span className="text-white/60 block">
                       {tr('تلفن واحد بازرگانی:', 'Commercial Desk Phone:', 'Téléphone commercial :')}
                     </span>
-                    <span className="font-mono-index font-bold text-white dir-ltr inline-block">
-                      +98 21 - 8894 2100
+                    <span className="font-medium text-white/80 inline-block">
+                      {tr('متعاقباً اعلام خواهد شد', 'To be announced', 'À communiquer')}
                     </span>
                   </div>
                 </div>
@@ -1382,20 +1382,20 @@ export const BusinessInquiryPageView: React.FC<BusinessInquiryPageViewProps> = (
                     <span className="text-white/60 block">
                       {tr('پست الکترونیک:', 'Official Email:', 'E-mail officiel :')}
                     </span>
-                    <span className="font-mono-index text-white">info@goharanpars.ir</span>
+                    <span className="font-mono-index text-white">info@gpauniverse.com</span>
                   </div>
                 </div>
                 <div className="flex items-center gap-2.5">
                   <MapPin className="w-4 h-4 text-[#DDB47B]" />
                   <div>
                     <span className="text-white/60 block">
-                      {tr('دفتر مرکزی گوهران پارس اروند:', 'Goharan Pars Arvand HQ:', 'Siège Goharan Pars Arvand :')}
+                      {tr('دفتر مرکزی تجارتخانه گوهران پارس اروند:', 'Goharan Pars Arvand HQ:', 'Siège Goharan Pars Arvand :')}
                     </span>
-                    <span>
+                    <span className="text-white/80">
                       {tr(
-                        'تهران، خیابان شهید بهشتی، پلاک ۲۴۰',
-                        'No. 240, Beheshti Ave., Tehran & Arvand Free Zone, Iran',
-                        'N° 240, Av. Beheshti, Téhéran & Zone franche d’Arvand'
+                        'متعاقباً اعلام خواهد شد',
+                        'To be announced',
+                        'À communiquer'
                       )}
                     </span>
                   </div>
@@ -1958,11 +1958,11 @@ export const AdminCMSWorkflowView: React.FC<AdminCMSWorkflowViewProps> = ({
     },
     {
       id: 'log-2',
-      actor: t('مدیر کاتالوگ و آزمایشگاه GPA', 'Catalog & GPA Lab Manager', 'Responsable Catalogue & Labo GPA'),
+      actor: t('مدیر کاتالوگ تجارتخانه GPA', 'Catalog Manager', 'Responsable Catalogue'),
       action: t(
-        'اتصال گزارش گوهرشناسی GPA نسخه 2.4 به فیروزه عجمی نیشابور',
-        'Linked GPA Gemological Report v2.4 to Nishapur Ajami Turquoise',
-        'Rapport gemmologique GPA v2.4 associé à la Turquoise Ajami de Nishapur'
+        'اتصال گزارش معتبر آزمایشگاه به فیروزه عجمی نیشابور',
+        'Linked accredited lab report to Nishapur Ajami Turquoise',
+        'Rapport de laboratoire accrédité associé à la Turquoise Ajami de Nishapur'
       ),
       timestamp: t('۱۴۰۴/۰۸/۱۳ - ۱۱:۰۵', '2025-11-04 · 11:05', '04/11/2025 · 11:05'),
     },

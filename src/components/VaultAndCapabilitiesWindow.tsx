@@ -40,7 +40,7 @@ export const VaultAndCapabilitiesWindow: React.FC<VaultAndCapabilitiesWindowProp
             <span className="text-[11px] font-mono-tabular font-bold text-[#9A7209] block">
               ARCHITECTURAL ACCORDION · روی تیتر هر دپارتمان کلیک کنید تا باز شود
             </span>
-            <h2 className="text-lg sm:text-xl font-extrabold text-[#0B111E]">
+            <h2 className="font-heading-doran text-lg sm:text-xl font-extrabold text-[#0B111E]">
               چهار دپارتمان تخصصی زنجیره تامین و لجستیک هلدینگ مَلا
             </h2>
           </div>
@@ -93,7 +93,7 @@ export const VaultAndCapabilitiesWindow: React.FC<VaultAndCapabilitiesWindowProp
                 {/* Content Area */}
                 <div className="relative z-10 mt-auto pt-4">
                   <h3
-                    className={`font-extrabold text-white leading-snug ${
+                    className={`font-heading-doran font-extrabold text-white leading-snug ${
                       isExpanded ? 'text-lg sm:text-xl mb-2' : 'text-sm'
                     }`}
                   >
@@ -157,7 +157,7 @@ export const VaultAndCapabilitiesWindow: React.FC<VaultAndCapabilitiesWindowProp
             <span className="text-[11px] font-mono-tabular font-bold text-[#9A7209] block">
               FOUR EXECUTIVE B2B PARTNERSHIP MODELS · مهندسی قرارداد و تامین مالی
             </span>
-            <h3 className="text-base sm:text-lg font-extrabold text-[#0B111E]">
+            <h3 className="font-heading-doran text-base sm:text-lg font-extrabold text-[#0B111E]">
               مدل همکاری و تامین مالی زنجیره تامین خود را انتخاب کنید
             </h3>
           </div>
@@ -212,7 +212,7 @@ export const VaultAndCapabilitiesWindow: React.FC<VaultAndCapabilitiesWindowProp
                 <span>·</span>
                 <span className="font-sans text-slate-600">{activeModel.subtitle}</span>
               </div>
-              <h4 className="text-lg font-extrabold text-[#0B111E]">
+              <h4 className="font-heading-doran text-lg font-extrabold text-[#0B111E]">
                 {activeModel.title}
               </h4>
               <p className="text-xs text-slate-600 leading-relaxed">

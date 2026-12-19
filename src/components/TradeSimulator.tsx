@@ -109,7 +109,7 @@ export const TradeSimulator: React.FC<TradeSimulatorProps> = ({ onApplyToRfq }) 
             <p className="text-xs font-bold text-[#9A7209] tracking-wide mb-3">
               مهندسی هزینه و ریسک در تجارت فرامرزی · استاندارد اتاق بازرگانی بین‌المللی (ICC 2020)
             </p>
-            <h2 className="text-2xl sm:text-3xl lg:text-4xl font-extrabold text-[#0B111E] leading-tight max-w-2xl">
+            <h2 className="font-heading-doran text-2xl sm:text-3xl lg:text-4xl font-extrabold text-[#0B111E] leading-tight max-w-2xl">
               شبیه‌ساز هوشمند اینکوترمز ۲۰۲۰ و محاسبه‌گر بهای تمام‌شده واردات
             </h2>
           </div>
@@ -128,7 +128,7 @@ export const TradeSimulator: React.FC<TradeSimulatorProps> = ({ onApplyToRfq }) 
                   <span className="text-xs text-slate-500 block mb-1">
                     گام اول · انتخاب قاعده تحویل بین‌المللی
                   </span>
-                  <h3 className="text-lg font-extrabold text-[#0B111E]">
+                  <h3 className="font-heading-doran text-lg font-extrabold text-[#0B111E]">
                     قواعد شش‌گانه پرکاربرد Incoterms 2020
                   </h3>
                 </div>
@@ -261,7 +261,7 @@ export const TradeSimulator: React.FC<TradeSimulatorProps> = ({ onApplyToRfq }) 
                   <span className="text-xs font-semibold text-[#9A7209] block mb-1">
                     گام دوم · برآورد مالی و گمرکی محموله
                   </span>
-                  <h3 className="text-lg font-extrabold text-[#0B111E]">
+                  <h3 className="font-heading-doran text-lg font-extrabold text-[#0B111E]">
                     محاسبه‌گر بهای تمام‌شده و ترخیص
                   </h3>
                 </div>

@@ -118,20 +118,29 @@ export const GpaHeaderEmblem: React.FC<{ className?: string }> = ({ className = 
       d="M872 156C900 230 940 330 985 410C1020 470 1060 505 1095 514C1040 510 985 480 940 420C900 365 870 290 846 235L803 376L780 376Z"
     />
 
-    {/* الماس تراش‌خورده مرکز زیر قوس طلایی */}
+    {/* الماس تراش‌خورده مرکز زیر قوس طلایی با همان رنگ طلایی بژ حرف P */}
     <polygon
-      fill="url(#gpa-hdr-gem)"
-      stroke="url(#gpa-hdr-gold)"
-      strokeWidth="4.5"
+      fill="url(#gpa-hdr-gold)"
+      stroke="#08111C"
+      strokeWidth="3.5"
       strokeLinejoin="round"
       points="604,425 688,425 718,462 646,545 574,462"
     />
     <path
-      stroke="#FFFFFF"
-      strokeWidth="5.5"
+      stroke="#08111C"
+      strokeOpacity="0.5"
+      strokeWidth="4.5"
       fill="none"
       strokeLinejoin="round"
       d="M574 462H718M604 425L624 462L646 425L668 462L688 425M624 462L646 545L668 462"
+    />
+    <path
+      stroke="#FFF4D2"
+      strokeOpacity="0.55"
+      strokeWidth="2"
+      fill="none"
+      strokeLinejoin="round"
+      d="M604 425L646 462L688 425M574 462H718"
     />
 
     {/* منحنی طلایی عبوری: وارد حرف G می‌شود، روی الماس قوس می‌زند و جایگزین خط افقی حرف A می‌گردد */}
@@ -440,9 +449,9 @@ export const TradeHouseHeader: React.FC<TradeHouseHeaderProps> = ({
       className="sticky top-0 z-40 gpa-liquid-glass-dark text-white"
     >
       {/* ردیف اول: نوار سرمه‌ای سلطنتی با نشان و عنوان متمرکز در وسط (دقیقاً مطابق مرجع GPA UNIVERSE) */}
-      <div className="max-w-[1440px] mx-auto px-3 sm:px-8 h-[70px] sm:h-[74px] grid grid-cols-[1fr_auto_1fr] items-center gap-2">
+      <div className="max-w-[1440px] mx-auto px-3 sm:px-8 h-[62px] sm:h-[74px] flex items-center justify-between sm:grid sm:grid-cols-[1fr_auto_1fr] gap-2">
         {/* ستون اول: انتخابگر سه‌زبانه (فارسی | EN | FR) */}
-        <div className="flex items-center justify-start">
+        <div className="flex items-center justify-start shrink-0">
           <div
             role="group"
             aria-label={t('انتخاب زبان سایت', 'Language Switcher', 'Sélecteur de langue')}
@@ -484,17 +493,21 @@ export const TradeHouseHeader: React.FC<TradeHouseHeaderProps> = ({
             </button>
           </div>
 
-          {/* نسخه فشرده موبایل برای انتخاب زبان */}
-          <div className="sm:hidden flex items-center gap-0.5 gpa-liquid-glass-control border border-white/20 rounded-full p-0.5 text-[10px]">
+          {/* نسخه فشرده موبایل برای انتخاب زبان (فا | EN | FR بدون بریدگی در عرض ۳۶۰px) */}
+          <div
+            role="group"
+            aria-label={t('انتخاب زبان سایت', 'Language Switcher', 'Sélecteur de langue')}
+            className="sm:hidden inline-flex items-center gap-0.5 gpa-liquid-glass-control border border-white/20 rounded-full p-0.5 text-[10px] shrink-0"
+          >
             {(['fa', 'en', 'fr'] as SiteLanguage[]).map((langCode) => (
               <button
                 key={langCode}
                 type="button"
                 onClick={() => onLanguageChange?.(langCode)}
-                className={`px-1.5 py-0.5 rounded-full font-bold transition-colors cursor-pointer ${
+                className={`px-1.5 py-0.5 min-h-[24px] rounded-full font-bold transition-colors cursor-pointer whitespace-nowrap ${
                   language === langCode
                     ? 'bg-[#DDB47B] text-[#08111C]'
-                    : 'text-slate-300'
+                    : 'text-slate-300 hover:text-white'
                 }`}
               >
                 {langCode === 'fa' ? 'فا' : langCode.toUpperCase()}
@@ -504,24 +517,24 @@ export const TradeHouseHeader: React.FC<TradeHouseHeaderProps> = ({
         </div>
 
         {/* ستون میانی: لوگو و عبارت برند دقیقاً در مرکز */}
-        <div className="flex items-center justify-center">
+        <div className="flex items-center justify-center min-w-0">
           <button
             type="button"
             onClick={() => handleNavigateAndClose({ page: 'home' })}
-            className="inline-flex items-center justify-center gap-2.5 sm:gap-3.5 group cursor-pointer py-1"
+            className="inline-flex items-center justify-center gap-1.5 min-[390px]:gap-2 sm:gap-3.5 group cursor-pointer py-1 min-w-0"
             aria-label={t(
               'صفحه اصلی گوهران پارس اروند',
               'GPA UNIVERSE Home',
               'Accueil GPA UNIVERSE'
             )}
           >
-            <GpaHeaderEmblem className="h-9 sm:h-11 w-auto shrink-0 transition-transform duration-300 group-hover:scale-[1.04] drop-shadow-[0_4px_14px_rgba(221,180,123,0.28)]" />
+            <GpaHeaderEmblem className="h-7 min-[390px]:h-8 sm:h-11 w-auto shrink-0 transition-transform duration-300 group-hover:scale-[1.04] drop-shadow-[0_4px_14px_rgba(221,180,123,0.28)]" />
             {isLtr ? (
-              <span className="font-heading-doran text-[17px] sm:text-[23px] font-extrabold tracking-[0.14em] text-white group-hover:text-[#F2DCBC] transition-colors uppercase leading-none whitespace-nowrap">
+              <span className="font-heading-doran text-[13px] min-[390px]:text-[15px] sm:text-[23px] font-extrabold tracking-[0.12em] sm:tracking-[0.14em] text-white group-hover:text-[#F2DCBC] transition-colors uppercase leading-none whitespace-nowrap">
                 UNIVERSE
               </span>
             ) : (
-              <span className="font-heading-doran text-base sm:text-[22px] font-black tracking-tight text-white group-hover:text-[#F2DCBC] transition-colors leading-none whitespace-nowrap">
+              <span className="font-heading-doran text-[13px] min-[390px]:text-[15px] sm:text-[22px] font-black tracking-normal text-white group-hover:text-[#F2DCBC] transition-colors leading-none whitespace-nowrap">
                 گوهران پارس اروند
               </span>
             )}
@@ -529,7 +542,7 @@ export const TradeHouseHeader: React.FC<TradeHouseHeaderProps> = ({
         </div>
 
         {/* ستون انتهایی: جست‌وجو و منوی موبایل */}
-        <div className="flex items-center justify-end gap-2 shrink-0">
+        <div className="flex items-center justify-end gap-1.5 sm:gap-2 shrink-0">
           <button
             type="button"
             onClick={() => {
@@ -537,13 +550,13 @@ export const TradeHouseHeader: React.FC<TradeHouseHeaderProps> = ({
               setOpenDropdownId(null);
             }}
             aria-label={t('جست‌وجو', 'Search', 'Rechercher')}
-            className={`w-9 h-9 sm:w-10 sm:h-10 rounded-full border flex items-center justify-center transition-colors cursor-pointer ${
+            className={`w-8 h-8 min-[390px]:w-9 min-[390px]:h-9 sm:w-10 sm:h-10 rounded-full border flex items-center justify-center transition-colors cursor-pointer ${
               globalSearchOpen
                 ? 'bg-[#DDB47B] text-[#08111C] border-[#DDB47B]'
                 : 'gpa-liquid-glass-control hover:bg-white/15 border-white/20 text-slate-100'
             }`}
           >
-            <Search className="w-4 h-4" />
+            <Search className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
           </button>
 
           <button
@@ -560,13 +573,13 @@ export const TradeHouseHeader: React.FC<TradeHouseHeaderProps> = ({
               'Toggle Mobile Navigation Drawer',
               'Ouvrir ou fermer le menu mobile'
             )}
-            className={`xl:hidden w-9 h-9 sm:w-10 sm:h-10 rounded-full border flex items-center justify-center transition-all cursor-pointer ${
+            className={`xl:hidden w-8 h-8 min-[390px]:w-9 min-[390px]:h-9 sm:w-10 sm:h-10 rounded-full border flex items-center justify-center transition-all cursor-pointer ${
               mobileDrawerOpen
                 ? 'bg-[#DDB47B] text-[#08111C] border-[#DDB47B] shadow-[0_0_16px_rgba(221,180,123,0.45)]'
                 : 'gpa-liquid-glass-control hover:bg-white/18 border-white/22 text-white'
             }`}
           >
-            {mobileDrawerOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
+            {mobileDrawerOpen ? <X className="w-4 h-4 sm:w-5 sm:h-5" /> : <Menu className="w-4 h-4 sm:w-5 sm:h-5" />}
           </button>
         </div>
       </div>
@@ -738,7 +751,7 @@ export const TradeHouseHeader: React.FC<TradeHouseHeaderProps> = ({
                             className="text-start px-3 py-2 rounded-xl bg-white/5 hover:bg-white/12 border border-white/10 hover:border-[#DDB47B]/60 transition-all group cursor-pointer flex items-center gap-2"
                           >
                             <span className="text-[#DDB47B] text-xs shrink-0">•</span>
-                            <span className="text-xs font-bold text-white group-hover:text-[#DDB47B] transition-colors truncate">
+                            <span className="text-xs font-bold text-white group-hover:text-[#DDB47B] transition-colors leading-snug">
                               {getNavLabel(leaf)}
                             </span>
                           </button>
@@ -1271,11 +1284,17 @@ export const TradeHouseHeader: React.FC<TradeHouseHeaderProps> = ({
           </div>
 
           {/* فوتر مختصر دراور موبایل */}
-          <div className="p-4 border-t border-white/10 bg-[#060D17] text-[11px] text-white/60 flex items-center justify-between">
+          <div className="p-4 border-t border-white/10 bg-[#060D17] text-[11px] text-white/60 flex items-center justify-between gap-2">
             <span>{siteConfig.identity.brandName}</span>
-            <span className="font-mono-index text-[#DDB47B] dir-ltr">
-              {siteConfig.contact.phoneDisplay}
-            </span>
+            {siteConfig.contact.phoneDisplay ? (
+              <span className="font-mono-index text-[#DDB47B] dir-ltr">
+                {siteConfig.contact.phoneDisplay}
+              </span>
+            ) : (
+              <span className="text-[#DDB47B]/90">
+                {t('تجارتخانه گوهران پارس اروند', 'Trading House', 'Maison de négoce')}
+              </span>
+            )}
           </div>
         </aside>
       </div>

@@ -39,7 +39,7 @@ export const TradeCorridorsAndModels: React.FC<TradeCorridorsAndModelsProps> = (
               <p className="text-xs font-bold text-[#9A7209] tracking-wide mb-3">
                 مهندسی مسیرهای ترانزیتی · اتصال مستقیم به ۴ شریان استراتژیک واردات و صادرات
               </p>
-              <h2 className="text-2xl sm:text-3xl lg:text-4xl font-extrabold text-[#0B111E] leading-tight max-w-2xl">
+              <h2 className="font-heading-doran text-2xl sm:text-3xl lg:text-4xl font-extrabold text-[#0B111E] leading-tight max-w-2xl">
                 نقشه راه کریدورهای لجستیکی و گمرکی هلدینگ مَلا
               </h2>
             </div>
@@ -97,7 +97,7 @@ export const TradeCorridorsAndModels: React.FC<TradeCorridorsAndModelsProps> = (
                   <span>·</span>
                   <span>مبادی اصلی: {activeCorridor.originHubs}</span>
                 </div>
-                <h3 className="text-xl sm:text-2xl font-extrabold text-[#0B111E] mb-3">
+                <h3 className="font-heading-doran text-xl sm:text-2xl font-extrabold text-[#0B111E] mb-3">
                   {activeCorridor.title}
                 </h3>
                 <p className="text-sm text-slate-600 leading-relaxed">
@@ -143,7 +143,7 @@ export const TradeCorridorsAndModels: React.FC<TradeCorridorsAndModelsProps> = (
                           {cp.duration}
                         </span>
                       </div>
-                      <h4 className="text-sm font-bold text-[#0B111E] mb-2">
+                      <h4 className="font-heading-doran text-sm font-bold text-[#0B111E] mb-2">
                         {cp.location}
                       </h4>
                       <p className="text-xs text-slate-600 leading-relaxed">
@@ -184,7 +184,7 @@ export const TradeCorridorsAndModels: React.FC<TradeCorridorsAndModelsProps> = (
               <p className="text-xs font-bold text-[#9A7209] tracking-wide mb-3">
                 راهکارهای اختصاصی B2B · فراتر از کارگزاری سنتی واردات و صادرات
               </p>
-              <h2 className="text-2xl sm:text-3xl lg:text-4xl font-extrabold text-[#0B111E] leading-tight max-w-2xl">
+              <h2 className="font-heading-doran text-2xl sm:text-3xl lg:text-4xl font-extrabold text-[#0B111E] leading-tight max-w-2xl">
                 چهار مدل قراردادی و تامین مالی هلدینگ مَلا برای صنایع و تولیدکنندگان
               </h2>
             </div>
@@ -221,7 +221,7 @@ export const TradeCorridorsAndModels: React.FC<TradeCorridorsAndModelsProps> = (
                         مشاهده ساختار قرارداد
                       </span>
                     </div>
-                    <h3 className="text-base font-bold leading-snug mb-1">
+                    <h3 className="font-heading-doran text-base font-bold leading-snug mb-1">
                       {model.title}
                     </h3>
                     <p
@@ -244,7 +244,7 @@ export const TradeCorridorsAndModels: React.FC<TradeCorridorsAndModelsProps> = (
                     <Briefcase className="w-4 h-4 shrink-0" />
                     <span>{activeModel.code}</span>
                   </div>
-                  <h3 className="text-xl sm:text-2xl font-extrabold text-[#0B111E] mb-2">
+                  <h3 className="font-heading-doran text-xl sm:text-2xl font-extrabold text-[#0B111E] mb-2">
                     {activeModel.title}
                   </h3>
                   <p className="text-sm text-slate-600 leading-relaxed">
@@ -287,7 +287,7 @@ export const TradeCorridorsAndModels: React.FC<TradeCorridorsAndModelsProps> = (
 
                 {/* 4 Execution Steps */}
                 <div>
-                  <h4 className="text-xs font-bold text-[#0B111E] mb-3">
+                  <h4 className="font-heading-doran text-xs font-bold text-[#0B111E] mb-3">
                     مراحل اجرایی شدن این مدل همکاری:
                   </h4>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">

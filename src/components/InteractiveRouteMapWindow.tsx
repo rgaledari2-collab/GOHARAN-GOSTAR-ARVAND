@@ -105,7 +105,7 @@ export const InteractiveRouteMapWindow: React.FC<InteractiveRouteMapWindowProps>
             </div>
 
             <h1
-              className="text-2xl sm:text-3xl font-extrabold text-[#0B111E] leading-[1.25] mb-3"
+              className="font-heading-doran text-2xl sm:text-3xl font-extrabold text-[#0B111E] leading-[1.25] mb-3"
               style={{ textWrap: 'balance' }}
             >
               معماری هوشمند تامین، مهندسی ارزی و ترخیص اختصاصی در یک قاب
@@ -215,7 +215,7 @@ export const InteractiveRouteMapWindow: React.FC<InteractiveRouteMapWindowProps>
                 <Navigation className="w-3.5 h-3.5" />
                 <span>INTERACTIVE EURASIA CORRIDOR RADAR · CLICK ANY HUB</span>
               </div>
-              <h2 className="text-base sm:text-lg font-bold text-white mt-0.5">
+              <h2 className="font-heading-doran text-base sm:text-lg font-bold text-white mt-0.5">
                 {activeCorridor.title}
               </h2>
             </div>

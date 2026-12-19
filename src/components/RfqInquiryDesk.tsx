@@ -123,7 +123,7 @@ export const RfqInquiryDesk: React.FC<RfqInquiryDeskProps> = ({ prefill }) => {
               <p className="text-xs font-bold text-[#9A7209] tracking-wide mb-3">
                 میز پذیرش سفارشات کلان و صدور پروفرما · پاسخگویی ظرف ۴ ساعت کاری
               </p>
-              <h2 className="text-2xl sm:text-3xl lg:text-4xl font-extrabold text-[#0B111E] leading-tight mb-4">
+              <h2 className="font-heading-doran text-2xl sm:text-3xl lg:text-4xl font-extrabold text-[#0B111E] leading-tight mb-4">
                 ثبت استعلام رسمی بازرگانی (RFQ) و رزرو جلسه تخصصی
               </h2>
               <p className="text-sm text-slate-600 leading-relaxed">
@@ -133,7 +133,7 @@ export const RfqInquiryDesk: React.FC<RfqInquiryDeskProps> = ({ prefill }) => {
 
             {/* Regional Offices Directory */}
             <div className="bg-[#F8FAFC] border border-slate-200/90 rounded-2xl p-6 space-y-5">
-              <h3 className="text-sm font-extrabold text-[#0B111E] pb-3 border-b border-slate-200">
+              <h3 className="font-heading-doran text-sm font-extrabold text-[#0B111E] pb-3 border-b border-slate-200">
                 دفاتر عملیاتی و هاب‌های تجاری هلدینگ مَلا
               </h3>
 
@@ -180,7 +180,7 @@ export const RfqInquiryDesk: React.FC<RfqInquiryDeskProps> = ({ prefill }) => {
                   <div className="flex items-start gap-3">
                     <CheckCircle2 className="w-6 h-6 text-[#9A7209] shrink-0 mt-0.5" />
                     <div>
-                      <h3 className="text-lg font-extrabold text-[#0B111E]">
+                      <h3 className="font-heading-doran text-lg font-extrabold text-[#0B111E]">
                         پرونده استعلام بازرگانی شما با موفقیت ثبت شد
                       </h3>
                       <p className="text-xs text-slate-600 mt-1">
@@ -263,7 +263,7 @@ export const RfqInquiryDesk: React.FC<RfqInquiryDeskProps> = ({ prefill }) => {
             ) : (
               <form onSubmit={validateAndSubmit} className="space-y-5" noValidate>
                 <div className="flex items-center justify-between pb-4 border-b border-slate-200">
-                  <h3 className="text-base font-extrabold text-[#0B111E]">
+                  <h3 className="font-heading-doran text-base font-extrabold text-[#0B111E]">
                     فرم مشخصات محموله و درخواست پیش‌فاکتور (Proforma Invoice)
                   </h3>
                   {prefill && (

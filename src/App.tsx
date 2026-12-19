@@ -189,7 +189,7 @@ export function App() {
     return getLocalizedSiteConfig(synced, language);
   }, [rawSiteConfig, products, categories, brands, language]);
 
-  // وضعیت آماده‌شدن دارایی‌های اولیه هیرو (فونت‌ها + تصویر اسلاید اول) برای گذار نرم اسکلت بدون پرش چیدمان (Zero-CLS)
+  // وضعیت آماده‌شدن دارایی‌های اولیه هیرو (فونت‌ها + تصویر اسلاید اول) برای پیش‌بارگذاری بدون ایجاد جابه‌جایی چیدمان (Zero-CLS)
   const [heroAssetsReady, setHeroAssetsReady] = useState<boolean>(false);
 
   // پیش‌واکشی هدفمند تصویر اسلاید اول هیرو (LCP) + همگام‌سازی غیرمسدودکننده وردپرس در زمان بیکاری مرورگر
@@ -200,15 +200,15 @@ export function App() {
       if (mounted) setHeroAssetsReady(true);
     };
 
-    // ۱. اولویت مطلق با تصویر اسلاید اول هیرو و فونت‌های برند با سقف زمانی بسیار کوتاه (380ms) جهت جلوگیری از هرگونه مکث
+    // ۱. اولویت مطلق با تصویر اسلاید اول هیرو (LCP) بدون رقابت پهنای باند با اسلایدهای بعدی
     const firstSlidePromise = rawSiteConfig.hero.slides[0]?.bgImage
-      ? preloadImageAsset(rawSiteConfig.hero.slides[0].bgImage)
+      ? preloadImageAsset(rawSiteConfig.hero.slides[0].bgImage, 'high')
       : Promise.resolve();
     const fontsPromise =
       typeof document !== 'undefined' && 'fonts' in document
         ? document.fonts.ready.catch(() => undefined)
         : Promise.resolve();
-    const heroReadyCapTimer = window.setTimeout(markHeroReady, 380);
+    const heroReadyCapTimer = window.setTimeout(markHeroReady, 260);
 
     Promise.all([firstSlidePromise, fontsPromise]).then(() => {
       window.clearTimeout(heroReadyCapTimer);
@@ -218,57 +218,64 @@ export function App() {
     const runBackgroundSyncAndWarmup = () => {
       if (!mounted) return;
 
-      // پیش‌بارگذاری سایر اسلایدهای هیرو پس از تثبیت رندر اولیه
+      // پیش‌بارگذاری اسلایدهای دوم و سوم با اولویت پایین پس از تثبیت تصویر LCP
       rawSiteConfig.hero.slides.slice(1).forEach((slide) => {
-        preloadImageAsset(slide.bgImage);
+        preloadImageAsset(slide.bgImage, 'low');
       });
 
-      // واکشی غیرمسدودکننده کاتالوگ وردپرس در پس‌زمینه (Stale-While-Revalidate)
+      // واکشی غیرمسدودکننده کاتالوگ وردپرس در پس‌زمینه (Stale-While-Revalidate + Zero-CLS startTransition)
       fetchWordPressV2Catalog(CATEGORIES_DATA).then((remote) => {
         if (!mounted || !remote) return;
-        if (remote.siteConfig) {
-          setRawSiteConfig((prev) =>
-            mergeSiteConfig(prev || DEFAULT_SITE_CONFIG, remote.siteConfig)
-          );
-        }
-        if (remote.categories?.length) setCategories(remote.categories);
-        if (remote.attributes?.length) setAttributes(remote.attributes);
-        if (remote.brands?.length) setBrands(remote.brands);
-        if (remote.suppliers?.length) setSuppliers(remote.suppliers);
-        if (remote.products?.length) {
-          setProducts(remote.products);
-          if (!remote.supplyOffers?.length) {
-            setSupplyOffers((prevOffers) => {
-              const existingProductIds = new Set(prevOffers.map((o) => o.productId));
-              const generatedOffers: SupplyOfferItem[] = remote
-                .products!.filter((p) => !existingProductIds.has(p.id))
-                .map((p, idx) => ({
-                  id: `offer-wp-${p.id}-${idx}`,
-                  productId: p.id,
-                  supplierId: 'sup-direct-central',
-                  supplyChannel: 'direct',
-                  supplyChannelLabel: 'تأمین مستقیم مجموعه',
-                  availabilityStatus: 'available',
-                  minimumQuantity: '۱',
-                  quantityUnit: 'قیراط (ct)',
-                  packaging: p.packagingSummary || 'باکس کلکسیونی ایمن به همراه شناسنامه اصالت',
-                  deliveryRegions: 'خزانه مرکزی تهران، سراسر ایران و ارسال بیمه‌شده بین‌المللی',
-                  estimatedLeadTime: 'آماده تحویل از خزانه مرکزی / ارسال بیمه‌شده ۳ تا ۵ روز کاری',
-                  publicNote: 'همراه با گزارش گوهرشناسی معتبر (GIA / IGI / GRS / GPA Reports).',
-                  lastVerifiedAt: p.updatedAt || '۱۴۰۴/۰۸/۱۵',
-                  isPublic: true,
-                }));
-              return generatedOffers.length > 0 ? [...generatedOffers, ...prevOffers] : prevOffers;
+        React.startTransition(() => {
+          if (remote.siteConfig) {
+            setRawSiteConfig((prev) => {
+              const merged = mergeSiteConfig(prev || DEFAULT_SITE_CONFIG, remote.siteConfig);
+              // حفظ اسلایدهای محلی هیرو در همگام‌سازی پس‌زمینه جهت ثبات ۱۰۰٪ چیدمان و جلوگیری از پرش تصویر LCP
+              return {
+                ...merged,
+                hero: prev?.hero || merged.hero,
+              };
             });
           }
-        }
-        if (remote.supplyOffers?.length) setSupplyOffers(remote.supplyOffers);
-        if (remote.documents?.length) setDocuments(remote.documents);
-        if (remote.industries?.length) setIndustries(remote.industries);
-        if (remote.services?.length) setServices(remote.services);
-        if (remote.articles?.length) setArticles(remote.articles);
-        if (remote.hubs?.length) setHubs(remote.hubs);
-        if (remote.inquiries?.length) setInquiries(remote.inquiries);
+          if (remote.categories?.length) setCategories(remote.categories);
+          if (remote.attributes?.length) setAttributes(remote.attributes);
+          if (remote.brands?.length) setBrands(remote.brands);
+          if (remote.suppliers?.length) setSuppliers(remote.suppliers);
+          if (remote.products?.length) {
+            setProducts(remote.products);
+            if (!remote.supplyOffers?.length) {
+              setSupplyOffers((prevOffers) => {
+                const existingProductIds = new Set(prevOffers.map((o) => o.productId));
+                const generatedOffers: SupplyOfferItem[] = remote
+                  .products!.filter((p) => !existingProductIds.has(p.id))
+                  .map((p, idx) => ({
+                    id: `offer-wp-${p.id}-${idx}`,
+                    productId: p.id,
+                    supplierId: 'sup-direct-central',
+                    supplyChannel: 'direct',
+                    supplyChannelLabel: 'تأمین مستقیم مجموعه',
+                    availabilityStatus: 'available',
+                    minimumQuantity: '۱',
+                    quantityUnit: 'قیراط (ct)',
+                    packaging: p.packagingSummary || 'باکس کلکسیونی ایمن به همراه شناسنامه اصالت',
+                    deliveryRegions: 'خزانه مرکزی تهران، سراسر ایران و ارسال بیمه‌شده بین‌المللی',
+                    estimatedLeadTime: 'آماده تحویل از خزانه مرکزی / ارسال بیمه‌شده ۳ تا ۵ روز کاری',
+                    publicNote: 'همراه با گزارش معتبر آزمایشگاه‌های گوهرشناسی (GIA / IGI / GRS / HRD / AGSI).',
+                    lastVerifiedAt: p.updatedAt || '۱۴۰۴/۰۸/۱۵',
+                    isPublic: true,
+                  }));
+                return generatedOffers.length > 0 ? [...generatedOffers, ...prevOffers] : prevOffers;
+              });
+            }
+          }
+          if (remote.supplyOffers?.length) setSupplyOffers(remote.supplyOffers);
+          if (remote.documents?.length) setDocuments(remote.documents);
+          if (remote.industries?.length) setIndustries(remote.industries);
+          if (remote.services?.length) setServices(remote.services);
+          if (remote.articles?.length) setArticles(remote.articles);
+          if (remote.hubs?.length) setHubs(remote.hubs);
+          if (remote.inquiries?.length) setInquiries(remote.inquiries);
+        });
       });
     };
 
@@ -772,7 +779,7 @@ export function App() {
       {/* خط پیشرفت فوق‌ظریف طلایی زیر هدر (2px Hairline Scroll Progress) */}
       <div
         aria-hidden="true"
-        className="fixed top-[70px] sm:top-[74px] xl:top-[120px] inset-x-0 h-[2px] z-40 pointer-events-none bg-transparent"
+        className="fixed top-[62px] sm:top-[74px] xl:top-[120px] inset-x-0 h-[2px] z-40 pointer-events-none bg-transparent"
       >
         <div className="gpa-scroll-progress-bar h-full w-full bg-gradient-to-r from-[#B08246] via-[#DDB47B] to-[#F3D5A5]" />
       </div>
@@ -1065,33 +1072,73 @@ export function App() {
               </p>
               <div className="text-xs text-white/75 space-y-1.5 pt-1">
                 <div className="flex items-center gap-2">
-                  <Phone className="w-3.5 h-3.5 text-[#DDB47B]" />
+                  <Phone className="w-3.5 h-3.5 text-[#DDB47B] shrink-0" />
                   <span>{tr('تلفن ارتباط با ما: ', 'Client Desk: ', 'Conciergerie : ', language)}</span>
-                  <span className="font-mono-index dir-ltr">{siteConfig.contact.phoneDisplay}</span>
+                  {siteConfig.contact.phoneDisplay ? (
+                    <span className="font-mono-index dir-ltr">{siteConfig.contact.phoneDisplay}</span>
+                  ) : (
+                    <span className="text-white/60">
+                      {tr('متعاقباً اعلام خواهد شد', 'To be announced', 'À communiquer', language)}
+                    </span>
+                  )}
                 </div>
                 <div className="flex items-center gap-2">
-                  <Mail className="w-3.5 h-3.5 text-[#DDB47B]" />
+                  <Mail className="w-3.5 h-3.5 text-[#DDB47B] shrink-0" />
                   <span className="font-mono-index">{siteConfig.contact.email}</span>
                 </div>
                 <div className="flex items-center gap-2">
-                  <MapPin className="w-3.5 h-3.5 text-[#DDB47B]" />
-                  <span>{siteConfig.contact.address}</span>
+                  <MapPin className="w-3.5 h-3.5 text-[#DDB47B] shrink-0" />
+                  {siteConfig.contact.address ? (
+                    <span>{siteConfig.contact.address}</span>
+                  ) : (
+                    <span className="text-white/60">
+                      {tr('نشانی: متعاقباً اعلام خواهد شد', 'Address: To be announced', 'Adresse : À communiquer', language)}
+                    </span>
+                  )}
                 </div>
                 <div className="flex flex-wrap items-center gap-2.5 pt-2">
                   <a
                     href={siteConfig.contact.whatsappUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white/8 hover:bg-[#25D366]/20 border border-white/15 hover:border-[#25D366]/60 text-[11px] font-bold text-white transition-colors"
+                    aria-label="WhatsApp"
+                    className="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg bg-white/8 hover:bg-[#25D366]/20 border border-white/15 hover:border-[#25D366]/65 text-[11px] font-bold text-white transition-colors"
                   >
+                    <svg
+                      viewBox="0 0 24 24"
+                      width="16"
+                      height="16"
+                      fill="currentColor"
+                      aria-hidden="true"
+                      className="text-[#25D366] shrink-0"
+                    >
+                      <path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.91-4.45 9.91-9.91 0-2.65-1.03-5.14-2.9-7.01A9.816 9.816 0 0 0 12.04 2m0 18.15c-1.48 0-2.93-.4-4.2-1.15l-.3-.18-3.12.82.83-3.04-.2-.31a8.264 8.264 0 0 1-1.26-4.38c0-4.54 3.7-8.24 8.24-8.24 2.2 0 4.27.86 5.82 2.42a8.183 8.183 0 0 1 2.41 5.83c.02 4.54-3.68 8.23-8.22 8.23m4.52-6.16c-.25-.12-1.47-.72-1.69-.81-.23-.08-.39-.12-.56.12-.17.25-.64.81-.78.97-.14.17-.29.19-.54.06-.25-.12-1.05-.39-1.99-1.23-.74-.66-1.23-1.47-1.38-1.72-.14-.25-.02-.38.11-.51.11-.11.25-.29.37-.43.12-.14.17-.25.25-.41.08-.17.04-.31-.02-.43-.06-.12-.56-1.34-.76-1.84-.2-.48-.41-.42-.56-.43h-.48c-.17 0-.43.06-.66.31-.22.25-.86.85-.86 2.07 0 1.22.89 2.4 1.01 2.56.12.17 1.75 2.67 4.23 3.74.59.26 1.05.41 1.41.52.59.19 1.13.16 1.56.1.48-.07 1.47-.6 1.67-1.18.21-.58.21-1.07.14-1.18s-.22-.16-.47-.28Z" />
+                    </svg>
                     <span>WhatsApp</span>
                   </a>
                   <a
                     href={siteConfig.contact.instagramUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white/8 hover:bg-[#DD2A7B]/20 border border-white/15 hover:border-[#DD2A7B]/60 text-[11px] font-bold text-white transition-colors"
+                    aria-label="Instagram"
+                    className="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg bg-white/8 hover:bg-[#DD2A7B]/20 border border-white/15 hover:border-[#DD2A7B]/65 text-[11px] font-bold text-white transition-colors"
                   >
+                    <svg
+                      viewBox="0 0 24 24"
+                      width="16"
+                      height="16"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="1.9"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      aria-hidden="true"
+                      className="text-[#E4405F] shrink-0"
+                    >
+                      <rect x="2.5" y="2.5" width="19" height="19" rx="5" ry="5" />
+                      <circle cx="12" cy="12" r="4.2" />
+                      <circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none" />
+                    </svg>
                     <span>Instagram</span>
                   </a>
                 </div>

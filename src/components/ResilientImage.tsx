@@ -60,14 +60,20 @@ function observeImageNode(node: Element, onEnterViewport: () => void): () => voi
   };
 }
 
-export function preloadImageAsset(url: string): Promise<void> {
+export function preloadImageAsset(
+  url: string,
+  fetchPriority: 'high' | 'low' | 'auto' = 'auto'
+): Promise<void> {
   const resolved = resolveAssetUrl(url);
   if (!resolved || LOADED_IMAGE_CACHE.has(resolved) || typeof window === 'undefined') {
     return Promise.resolve();
   }
   return new Promise<void>((resolve) => {
     const img = new Image();
-    img.decoding = 'async';
+    img.decoding = fetchPriority === 'high' ? 'sync' : 'async';
+    if ('fetchPriority' in img) {
+      img.fetchPriority = fetchPriority;
+    }
     const done = () => {
       LOADED_IMAGE_CACHE.add(resolved);
       resolve();
@@ -91,6 +97,13 @@ export interface ResilientImageProps {
   fallbackLabel?: string;
   /** در صورت true بودن (مثلاً اسلایدهای پس‌زمینه هیرو)، بلافاصله بدون Lazy-Load بارگذاری می‌شود */
   priority?: boolean;
+  /** کنترل اولویت شبکه برای تصویر LCP در برابر اسلایدهای بعدی */
+  fetchPriority?: 'high' | 'low' | 'auto';
+  /** حالت رمزگشایی تصویر */
+  decoding?: 'sync' | 'async' | 'auto';
+  /** ابعاد ذاتی برای تثبیت نسبت تصویر و جلوگیری از پرش چیدمان (Zero-CLS) */
+  width?: number;
+  height?: number;
   /** تم رنگی Placeholder منطبق با پالت سایت (ترکیبی کرم/سرمه‌ای، کرم روشن یا سرمه‌ای تیره) */
   placeholderTone?: 'creamy-navy' | 'creamy' | 'navy';
 }
@@ -101,6 +114,10 @@ export const ResilientImage: React.FC<ResilientImageProps> = React.memo(({
   className = 'w-full h-full object-cover',
   fallbackLabel,
   priority = false,
+  fetchPriority,
+  decoding,
+  width,
+  height,
   placeholderTone = 'creamy-navy',
 }) => {
   const resolvedSrc = resolveAssetUrl(src);
@@ -181,16 +198,18 @@ export const ResilientImage: React.FC<ResilientImageProps> = React.memo(({
     );
   }
 
-  // برای تصاویر با اولویت فوری (مانند پس‌زمینه اسلایدهای هیرو) تگ img مستقیم رندر می‌شود
+  // برای تصاویر با اولویت فوری (مانند تصویر LCP هیرو) تگ img مستقیم رندر می‌شود
   if (priority) {
     return (
       <img
         ref={imgRef}
         src={resolvedSrc}
         alt={alt}
+        width={width}
+        height={height}
         loading="eager"
-        fetchPriority="high"
-        decoding="async"
+        fetchPriority={fetchPriority ?? 'high'}
+        decoding={decoding ?? 'async'}
         referrerPolicy="no-referrer"
         onLoad={() => {
           LOADED_IMAGE_CACHE.add(resolvedSrc);

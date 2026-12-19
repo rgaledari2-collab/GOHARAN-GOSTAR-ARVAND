@@ -69,12 +69,12 @@ const CATEGORY_EN_MAP: Record<
   'cat-faceted-gemstones': {
     name: 'Faceted Gemstones',
     shortDescription:
-      '28 curated natural faceted gemstone species including Kerman Demantoid Garnet, Emerald, Ruby, Spinel, Tanzanite, and Tourmaline with GIA / IGI / GRS / GPA reports.',
+      '31 curated natural faceted gemstone species including Demantoid Garnet, Diamond, Emerald, Ruby, Sapphire, Spinel, Tourmaline, Tanzanite, Tsavorite, Aquamarine, and Afghanite with GIA / IGI / GRS / HRD / AGSI reports.',
     description:
-      'Precision-cut natural faceted gemstones in international proportions (Brilliant, Emerald, Oval, Cushion) accompanied by official gemological certification and tamper-evident vault sealing.',
+      'Precision-cut natural faceted gemstones in international proportions (Brilliant, Emerald, Oval, Cushion, etc.) accompanied by official gemological certification and tamper-evident vault sealing.',
     selectionCriteria: [
       'Select gemstone species and color tone (e.g., Kerman Demantoid green or Colombian Emerald)',
-      'Choose International (GIA / IGI / GRS) or Iranian (GPA Reports) certification',
+      'Choose International (GIA / IGI / GRS / HRD) or Iranian (AGSI) certification',
       'Specify carat weight and single collector stone vs. calibrated jewelry parcel',
     ],
   },
@@ -105,11 +105,11 @@ const CATEGORY_EN_MAP: Record<
   'cat-fine-jewelry': {
     name: 'Fine Jewelry',
     shortDescription:
-      'Six handcrafted 18K gold and platinum collections: Rings, Earrings, Necklaces & Pendants, Bracelets, Anklets, and complete Jewelry Sets.',
+      'Eight bespoke 18K gold and platinum collections: Rings, Engagement & Wedding Rings, Earrings, Necklaces & Pendants, Bracelets, Anklets, Brooches, and complete Jewelry Sets.',
     description:
       'Bespoke creations from the GPA UNIVERSE Fine Jewelry Atelier uniting master craftsmanship with certified natural gemstones in ceremonial presentation boxes.',
     selectionCriteria: [
-      'Choose from six core lines: Rings, Earrings, Necklaces, Bracelets, Anklets, or Suites',
+      'Choose from eight core lines: Rings, Engagement & Wedding Rings, Earrings, Necklaces, Bracelets, Anklets, Brooches, or Suites',
       'Select 18K yellow/white/rose gold or platinum setting with your preferred gemstone',
       'Request bespoke sizing and custom private-commission designs',
     ],
@@ -129,11 +129,11 @@ const CATEGORY_EN_MAP: Record<
   'cat-gemological-services': {
     name: 'Gemological Services & Education',
     shortDescription:
-      'International certification (GIA / IGI / GRS), official GPA Lab Reports, origin testing, and specialized Gemology Education.',
+      'Coordination of International (GIA / IGI / GRS / HRD) & domestic (AGSI) laboratory reports, origin testing, and specialized Gemology Education.',
     description:
-      'Non-destructive spectroscopic identification, geographic origin determination, treatment detection, official lab reports, and professional gemology workshops.',
+      'Coordination of non-destructive spectroscopic identification, geographic origin determination, treatment detection, official lab reports, and professional gemology workshops.',
     selectionCriteria: [
-      'Choose International Reports (GIA / IGI / GRS) or Iranian GPA Lab Reports',
+      'Choose International Reports (GIA / IGI / GRS / HRD) or Iranian AGSI Reports',
       'Specify required tests (species ID, geographic origin, heat/clarity treatment)',
       'Schedule private or gallery-team Gemology Education sessions',
     ],
@@ -164,7 +164,7 @@ const CATEGORY_FR_MAP: Record<
   'cat-faceted-gemstones': {
     name: 'Pierres facettées',
     shortDescription:
-      '28 espèces gemmologiques facettées naturelles dont le grenat démantoïde de Kerman, l’émeraude, le rubis, la spinelle, la tanzanite et la tourmaline avec rapports GIA / IGI / GRS / GPA.',
+      '31 espèces gemmologiques facettées naturelles dont le grenat démantoïde, le diamant, l’émeraude, le rubis, le saphir, la spinelle, la tourmaline, la tanzanite, la tsavorite, l’aigue-marine et l’afghanite avec rapports GIA / IGI / GRS / HRD / AGSI.',
     description:
       'Gemmes naturelles taillées avec précision aux proportions internationales (Brillant, Émeraude, Ovale, Coussin), accompagnées d’une certification gemmologique officielle et d’un scellement inviolable.',
     selectionCriteria: [
@@ -200,11 +200,11 @@ const CATEGORY_FR_MAP: Record<
   'cat-fine-jewelry': {
     name: 'Haute Joaillerie',
     shortDescription:
-      'Six lignes façonnées à la main en or 18 carats et platine : Bagues, Boucles d’oreilles, Colliers & Pendentifs, Bracelets, Chaînes de cheville et Parures complètes.',
+      'Huit lignes sur mesure en or 18 carats et platine : Bagues, Bagues de fiançailles & Alliances, Boucles d’oreilles, Colliers & Pendentifs, Bracelets, Chaînes de cheville, Broches et Parures complètes.',
     description:
       'Créations sur mesure de l’Atelier de Haute Joaillerie GPA UNIVERSE unissant le savoir-faire des maîtres orfèvres et des pierres naturelles certifiées dans des coffrets d’apparat.',
     selectionCriteria: [
-      'Choisir parmi six lignes signature : Bagues, Boucles d’oreilles, Colliers, Bracelets, Cheville ou Parures',
+      'Choisir parmi huit lignes signature : Bagues, Fiançailles & Alliances, Boucles d’oreilles, Colliers, Bracelets, Cheville, Broches ou Parures',
       'Sélectionner la monture en or jaune/blanc/rose 18 carats (750) ou platine',
       'Demander une mise à taille ou une création sur commande privée',
     ],
@@ -262,15 +262,15 @@ const PRODUCT_EN_MAP: Record<
   }
 > = {
   'prod-gpa-faceted-gemstones': {
-    name: 'Certified Faceted Gemstones (Kerman Demantoid Garnet, Emerald, Ruby & 28-Species Portfolio)',
+    name: 'Certified Faceted Gemstones (Demantoid Garnet, Diamond, Emerald, Ruby, Sapphire & 31-Species Portfolio)',
     shortDescription:
-      'Curated collection of 28 precision-cut natural Faceted Gemstones including Kerman Demantoid Garnet, Colombian Emerald, Ruby, Spinel, Tanzanite, Tourmaline & Aquamarine with GIA, IGI, GRS & GPA Reports.',
+      'Curated collection of 31 precision-cut natural Faceted Gemstones including Demantoid Garnet, Diamond, Emerald, Ruby, Sapphire, Spinel, Tourmaline, Tanzanite, Tsavorite, Aquamarine & Afghanite with GIA, IGI, GRS, HRD & AGSI reports.',
     description:
-      'GPA UNIVERSE supplies authentic, natural faceted gemstones in international standard cuts (Brilliant, Emerald, Oval, Cushion) accompanied by official International (GIA, IGI, GRS) and GPA Gemological Reports.',
+      'GPA UNIVERSE supplies authentic, natural faceted gemstones in international standard cuts (Brilliant, Emerald, Oval, Cushion, etc.) accompanied by official International (GIA, IGI, GRS, HRD) and domestic (AGSI) Gemological Reports.',
     keyFeatures: [
-      'Accompanied by International (GIA / IGI / GRS) & GPA Gemological Lab Reports',
+      'Accompanied by International (GIA / IGI / GRS / HRD) & domestic (AGSI) Lab Reports',
       'Precision faceted cuts delivering superior brilliance, fire, and export symmetry',
-      'Complete 28-species portfolio sourced from Iranian (Kerman, Nishapur) and world mines',
+      'Complete 31-species portfolio sourced from Iranian (Kerman, Nishapur) and world mines',
       'Tamper-evident sealed packaging with lab verification code for collectors & jewelers',
     ],
     applications: [
@@ -407,14 +407,14 @@ const PRODUCT_EN_MAP: Record<
     },
   },
   'prod-gpa-gemological-reports': {
-    name: 'Gemological Services & International Reports (GIA, IGI, GRS & GPA Reports)',
+    name: 'Gemological Services & Accredited Lab Reports (GIA, IGI, GRS, HRD & AGSI)',
     shortDescription:
-      'Gem identification, geographic origin determination, treatment detection, and official International (GIA, IGI, GRS) & Iranian (GPA Reports) certification plus Gemology Education.',
+      'Coordination of gem identification, geographic origin determination, treatment detection, and official International (GIA, IGI, GRS, HRD) & domestic (AGSI) reports plus Gemology Education.',
     description:
-      'GPA UNIVERSE Gemological Services provides advanced non-destructive spectroscopic analysis, coordination with premier global laboratories (GIA, IGI, GRS), official GPA Lab Reports with QR verification, and Gemology Education workshops.',
+      'GPA UNIVERSE coordinates advanced non-destructive spectroscopic analysis with premier global laboratories (GIA, IGI, GRS, HRD) and domestic accredited laboratory reports (AGSI) with QR verification, alongside Gemology Education workshops.',
     keyFeatures: [
-      'Official coordination for International Gemological Reports: GIA, IGI & GRS',
-      'Certified Iranian Gemological Reports (GPA Reports) with digital QR verification',
+      'Official coordination for International Gemological Reports: GIA, IGI, GRS & HRD',
+      'Certified Iranian Gemological Reports (AGSI) with digital QR verification',
       'Precise detection of heat treatments, clarity enhancements, and geographic mine origin',
       'Specialized Gemology Education workshops for jewelers and collectors',
     ],
@@ -423,7 +423,7 @@ const PRODUCT_EN_MAP: Record<
       'Geographic origin certification for rare stones (Kerman Demantoid, Colombian Emerald)',
       'Professional training for galleries, buyers, and collectors',
     ],
-    originInfo: 'GPA Gemological Laboratory & accredited international partner laboratories',
+    originInfo: 'Accredited international and domestic partner laboratories (GIA · IGI · GRS · HRD · AGSI)',
     packagingSummary: 'Hologram-sealed printed security report with online verification code',
     updatedAt: '2026-11-28',
     attributes: {
@@ -510,15 +510,15 @@ const PRODUCT_FR_MAP: Record<
   }
 > = {
   'prod-gpa-faceted-gemstones': {
-    name: 'Pierres facettées certifiées (Grenat démantoïde de Kerman, Émeraude, Rubis & 28 espèces)',
+    name: 'Pierres facettées certifiées (Grenat démantoïde, Diamant, Émeraude, Rubis, Saphir & 31 espèces)',
     shortDescription:
-      'Collection de 28 variétés de pierres facettées naturelles taillées avec précision : grenat démantoïde de Kerman, émeraude de Colombie, rubis, spinelle, tanzanite et tourmaline avec rapports GIA, IGI, GRS et GPA.',
+      'Collection de 31 variétés de pierres facettées naturelles taillées avec précision : grenat démantoïde, diamant, émeraude, rubis, saphir, spinelle, tourmaline, tanzanite, tsavorite, aigue-marine et afghanite avec rapports GIA, IGI, GRS, HRD et AGSI.',
     description:
-      'GPA UNIVERSE propose des pierres précieuses naturelles facettées dans des tailles internationales (Brillant, Émeraude, Ovale, Coussin), accompagnées des certificats gemmologiques internationaux (GIA, IGI, GRS) et des Rapports GPA.',
+      'GPA UNIVERSE propose des pierres précieuses naturelles facettées dans des tailles internationales (Brillant, Émeraude, Ovale, Coussin), accompagnées des certificats gemmologiques internationaux (GIA, IGI, GRS, HRD) et des rapports AGSI.',
     keyFeatures: [
-      'Accompagnées des rapports internationaux (GIA / IGI / GRS) et du laboratoire GPA',
+      'Accompagnées des rapports internationaux (GIA / IGI / GRS / HRD) et nationaux (AGSI)',
       'Tailles de haute précision offrant brillance, dispersion et symétrie d’exportation',
-      'Portefeuille complet de 28 espèces issues des mines d’Iran (Kerman, Nichapour) et du monde',
+      'Portefeuille complet de 31 espèces issues des mines d’Iran (Kerman, Nichapour) et du monde',
       'Scellage inviolable avec code de vérification numérique pour collectionneurs et joailliers',
     ],
     applications: [
@@ -964,12 +964,12 @@ export function localizeCatalogBundle(
               'Signature gemstone and fine jewelry house curating certified faceted & cabochon gemstones, natural rough crystals, cultured pearls, and authentic Persian heritage collections.',
           },
           'brand-gpa-lab': {
-            name: 'GPA Gemological Lab (GPA Reports)',
-            originCountry: 'Iran (Tehran)',
+            name: 'Accredited Lab Reports (GIA / IGI / GRS / HRD / AGSI)',
+            originCountry: 'Switzerland · USA · Belgium · Iran',
             relationshipLabel: relationshipMap[b.ownershipType] as BrandItem['relationshipLabel'],
-            verificationStatus: 'Accredited Laboratory',
+            verificationStatus: 'Accredited Partner Labs',
             description:
-              'Dedicated gemological testing and certification laboratory issuing official GPA Reports with spectroscopic verification and digital QR lookup.',
+              'Independent gemological testing and certification reports from GIA, IGI, GRS, HRD, and AGSI with spectroscopic verification and digital QR lookup.',
           },
           'brand-gia-grs-selection': {
             name: 'GIA / IGI / GRS Certified Selection',
@@ -1025,12 +1025,12 @@ export function localizeCatalogBundle(
               'Division interne de coffre et laboratoire gemmologique de GPA UNIVERSE à Téhéran assurant l’expertise, le scellement inviolable et l’expédition internationale assurée.',
             serviceRegions: ['Téhéran & National', 'Genève & Paris', 'Dubaï', 'Hong Kong & Bangkok'],
             capabilities: [
-              'Coordination officielle GIA / IGI / GRS et Rapports du laboratoire GPA',
+              'Coordination officielle GIA / IGI / GRS / HRD et rapports AGSI',
               'Lots calibrés et paires appariées pour maisons de haute joaillerie',
               'Expédition aérienne sécurisée et assurée vers galeries et collectionneurs',
             ],
-            certificationRecords: ['Norme d’authenticité gemmologique GPA', 'Certification joaillière internationale'],
-            publicContact: 'Téhéran — Coffre central & Bureau gemmologique GPA (+98 21 8894 2100)',
+            certificationRecords: ['Rapports de laboratoires accrédités', 'Certification joaillière internationale'],
+            publicContact: 'Bureau gemmologique GPA UNIVERSE (coordonnées à communiquer)',
           },
           'sup-mine-sourcing': {
             name: 'Réseau Minier Direct Kerman & Nichapour',
@@ -1063,18 +1063,18 @@ export function localizeCatalogBundle(
         }
       : {
           'sup-gpa-vault': {
-            name: 'GPA Central Vault & Gemological Laboratory',
-            specialty: 'Direct vault supply of certified gemstones, jewelry, cultured pearls & GPA Reports',
+            name: 'GPA UNIVERSE Central Vault',
+            specialty: 'Direct vault supply of certified gemstones, bespoke jewelry, cultured pearls & accredited lab reports',
             description:
-              'Internal vault and gemological division of GPA UNIVERSE in Tehran overseeing authenticity verification, tamper-evident sealing, and insured international dispatch.',
-            serviceRegions: ['Tehran & Nationwide', 'Geneva & Paris', 'Dubai', 'Hong Kong & Bangkok'],
+              'Internal vault division of GPA UNIVERSE overseeing authenticity verification, accredited report matching, tamper-evident sealing, and insured international dispatch.',
+            serviceRegions: ['Nationwide Iran', 'Geneva & Paris', 'Dubai', 'Hong Kong & Bangkok'],
             capabilities: [
-              'Official GIA / IGI / GRS coordination and GPA Lab Reports',
+              'Official GIA / IGI / GRS / HRD and AGSI report coordination',
               'Calibrated parcels and matched pairs for fine jewelry houses',
               'Insured international air vault delivery to galleries and collectors',
             ],
-            certificationRecords: ['GPA Gemological Authenticity Standard', 'International Jewelry Certification'],
-            publicContact: 'Tehran — GPA Central Vault & Gemology Desk (+98 21 8894 2100)',
+            certificationRecords: ['Accredited Laboratory Reports', 'International Jewelry Certification'],
+            publicContact: 'GPA UNIVERSE Central Vault Desk (contact details to be announced)',
           },
           'sup-mine-sourcing': {
             name: 'Kerman & Nishapur Direct Mine Network',
@@ -1194,9 +1194,9 @@ export function localizeCatalogBundle(
       deliveryRegions: 'Tehran Central Vault, Nationwide & Insured Global Dispatch (Geneva, Dubai, Hong Kong)',
       estimatedLeadTime:
         o.productId === 'prod-gpa-gemological-reports'
-          ? 'GPA Reports: 2–4 Business Days | GIA / IGI / GRS: 10–21 Business Days'
+          ? 'AGSI: 2–4 Business Days | GIA / IGI / GRS / HRD: 10–21 Business Days'
           : 'Immediate Vault Dispatch (24–48h) or Bespoke Crafting (7–14 Days)',
-      publicNote: 'Official Gemological Report (GIA / IGI / GRS / GPA) or provenance certificate provided prior to dispatch.',
+      publicNote: 'Official Gemological Report (GIA / IGI / GRS / HRD / AGSI) or provenance certificate provided prior to dispatch.',
       lastVerifiedAt: '2026-11-28',
     };
   });
@@ -1229,24 +1229,24 @@ export function localizeCatalogBundle(
       documentType: isFr ? docTypeFr : docTypeEn,
       title: isFr
         ? d.id === 'doc-gpa-faceted-cat'
-          ? 'Catalogue Général 2026 : 28 Espèces de Pierres Facettées Certifiées'
+          ? 'Catalogue Général 2026 : 31 Espèces de Pierres Facettées Certifiées'
           : d.id === 'doc-gpa-cabochon-guide'
             ? 'Guide d’Expertise : Turquoise de Nichapour & 16 Espèces Cabochon'
             : d.id === 'doc-gpa-jewelry-lookbook'
               ? 'Lookbook Officiel Haute Joaillerie & Perles d’Exception GPA UNIVERSE'
               : d.id === 'doc-gpa-lab-sample'
-                ? 'Modèles de Rapports Internationaux (GIA / IGI / GRS) & Laboratoire GPA'
+                ? 'Modèles de Rapports Internationaux (GIA / IGI / GRS) & Laboratoire AGSI'
                 : d.id === 'doc-gpa-rough-cat'
                   ? 'Catalogue Pierres Brutes de Mine & Spécimens Minéraux de Collection'
                   : 'Lookbook Collections Patrimoniales Persanes (Safran, Tapis, Miniature & Cadeaux)'
         : d.id === 'doc-gpa-faceted-cat'
-          ? '2026 Master Catalogue: 28 Certified Faceted Gemstone Species'
+          ? '2026 Master Catalogue: 31 Certified Faceted Gemstone Species'
           : d.id === 'doc-gpa-cabochon-guide'
             ? 'Nishapur Turquoise & 16-Species Cabochon Grading & Authenticity Guide'
             : d.id === 'doc-gpa-jewelry-lookbook'
               ? 'GPA UNIVERSE Fine Jewelry & Exquisite Pearls Official Lookbook'
               : d.id === 'doc-gpa-lab-sample'
-                ? 'Sample International (GIA / IGI / GRS) & GPA Lab Gemological Reports'
+                ? 'Sample International (GIA / IGI / GRS / HRD) & AGSI Gemological Reports'
                 : d.id === 'doc-gpa-rough-cat'
                   ? 'Mine-Direct Rough Gemstones & Collector Mineral Specimens Catalogue'
                   : 'Persian Heritage Collections Lookbook (Saffron, Carpets, Miniature Art & Corporate Gifts)',
@@ -1323,7 +1323,7 @@ export function localizeCatalogBundle(
               'Jewelry maisons require consistent color matching, guaranteed untreated provenance, and authoritative gemological certificates to uphold client trust.',
             providedServices: [
               'Calibrated parcels and matched pairs for fine earrings and suites',
-              'GPA Lab Reports and official GIA / IGI / GRS certification coordination',
+              'AGSI and official GIA / IGI / GRS / HRD certification coordination',
               'Bespoke design support and insured international boutique dispatch',
             ],
           },
@@ -1458,14 +1458,14 @@ export function localizeCatalogBundle(
             ],
           },
           'srv-gpa-reports': {
-            name: 'Iranian Gemological Reports (GPA Reports)',
+            name: 'Iranian Gemological Reports (AGSI)',
             shortSummary:
-              'Spectroscopic identification, treatment detection, and official GPA Lab certification with security hologram and QR online lookup.',
+              'Coordination of spectroscopic identification, treatment detection, and official AGSI laboratory certification with security hologram and QR online lookup.',
             processSteps: [
-              'Intake of loose gemstone or mounted fine jewelry at GPA Lab',
-              'Non-destructive optical, microscopic, and FTIR spectroscopic testing',
-              'Dual verification by senior gemologists',
-              'Issuance of laminated security certificate with digital QR verification',
+              'Initial intake of loose gemstone or mounted fine jewelry for partner lab submission',
+              'Non-destructive optical, microscopic, and FTIR spectroscopic testing at the accredited lab',
+              'Verification of report specifications against specimen dossier',
+              'Delivery of laminated security certificate with digital QR verification',
             ],
             scopeAndConditions: 'Available for faceted gems, Nishapur turquoise cabochons, pearls, and mounted jewelry.',
             faqs: [],
@@ -1607,8 +1607,8 @@ export function localizeCatalogBundle(
             body: 'Authentic Nishapur Turquoise is renowned globally for its vivid sky-blue hue, high hardness, and compact texture that accepts a glass-like cabochon polish.',
           },
           {
-            heading: '2. Non-Destructive FTIR Testing at GPA Lab',
-            body: 'Using FTIR spectroscopy and microscopic inspection, any polymer impregnation or artificial dye enhancement is accurately detected and disclosed prior to certification.',
+            heading: '2. Non-Destructive FTIR Testing at Accredited Labs',
+            body: 'Using FTIR spectroscopy and microscopic inspection at accredited partner laboratories, any polymer impregnation or artificial dye enhancement is accurately detected and disclosed prior to certification.',
           },
         ],
       };
@@ -1616,7 +1616,7 @@ export function localizeCatalogBundle(
     return {
       ...art,
       category: 'Certification Standards',
-      title: 'International Reports (GIA / IGI / GRS) vs. GPA Gemological Reports',
+      title: 'International Reports (GIA / IGI / GRS / HRD) vs. AGSI Reports',
       summary:
         'How to choose the right gemological report for colored gemstones, cultured pearls, and fine jewelry, and how to verify digital authenticity codes.',
       readingTime: '4 min read',
@@ -1624,12 +1624,12 @@ export function localizeCatalogBundle(
       publishedAt: '2026-11-05',
       contentSections: [
         {
-          heading: '1. When to Choose GIA, IGI, or GRS Reports',
-          body: 'For rare investment-grade gemstones exported internationally (such as Emeralds, Rubies, and >2ct Demantoids), GIA, GRS, or IGI certificates provide universal market recognition.',
+          heading: '1. When to Choose GIA, IGI, GRS, or HRD Reports',
+          body: 'For rare investment-grade gemstones exported internationally (such as Emeralds, Rubies, and >2ct Demantoids), GIA, GRS, IGI, or HRD certificates provide universal market recognition.',
         },
         {
-          heading: '2. Advantages of Official GPA Reports',
-          body: 'GPA Reports combine rapid turnaround, rigorous laboratory testing, and QR digital lookup—ideal for jewelry galleries, Nishapur cabochons, and bespoke collections.',
+          heading: '2. Advantages of Official AGSI Reports',
+          body: 'AGSI Reports combine rapid turnaround, rigorous laboratory testing, and QR digital lookup—ideal for jewelry galleries, Nishapur cabochons, and bespoke collections.',
         },
       ],
     };
@@ -1685,10 +1685,10 @@ export function localizeCatalogBundle(
         }
       : {
           'hub-tehran': {
-            name: 'Tehran Central Vault & GPA Gemological Lab',
-            roleTitle: 'Headquarters, Private Viewing Salon & Certification Lab',
-            coveredCities: 'Tehran with insured nationwide & international dispatch',
-            activeServices: ['Private Collection Viewing', 'Official GPA Lab Reports', 'GIA / IGI / GRS Coordination'],
+            name: 'GPA UNIVERSE Central Vault',
+            roleTitle: 'Headquarters, Private Viewing Salon & Accredited Report Coordination',
+            coveredCities: 'Nationwide Iran & insured international dispatch',
+            activeServices: ['Private Collection Viewing', 'AGSI Report Coordination', 'GIA / IGI / GRS / HRD Coordination'],
             leadTimeNote: 'Immediate vault handover or 24–48h insured courier',
           },
           'hub-kerman': {

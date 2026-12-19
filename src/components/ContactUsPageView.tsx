@@ -75,8 +75,8 @@ export const ContactUsPageView: React.FC<ContactUsPageViewProps> = ({
   } | null>(null);
 
   const companyEmail = siteConfig.contact.email || 'info@goharanpars.com';
-  const whatsappUrl = siteConfig.contact.whatsappUrl || 'https://wa.me/989120000000';
-  const whatsappDisplay = siteConfig.contact.whatsappDisplay || '+98 912 000 0000';
+  const whatsappUrl = siteConfig.contact.whatsappUrl || 'https://wa.me/989370624949';
+  const whatsappDisplay = siteConfig.contact.whatsappDisplay || '+98 937 062 4949';
   const instagramUrl =
     siteConfig.contact.instagramUrl || 'https://instagram.com/goharanparsarvand';
   const instagramHandle = siteConfig.contact.instagramHandle || '@goharanparsarvand';
@@ -530,9 +530,9 @@ export const ContactUsPageView: React.FC<ContactUsPageViewProps> = ({
 
               <p className="text-xs text-slate-300 leading-relaxed">
                 {t(
-                  'نشانی رسمی مکاتبات مجموعه جهت استعلام گوهرسنگ‌های دارای شناسنامه، هماهنگی بازدید خصوصی از خزانه، خدمات آزمایشگاه گوهرشناسی و همکاری با گالری‌ها.',
-                  'Official correspondence desk for certified gemstone acquisitions, gemological lab inquiries, private viewing appointments, and international gallery partnerships.',
-                  'Adresse officielle pour l’acquisition de gemmes certifiées, les analyses gemmologiques, les rendez-vous privés et les partenariats joailliers.'
+                  'نشانی رسمی مکاتبات تجارتخانه جهت استعلام گوهرسنگ‌های دارای شناسنامه، هماهنگی بازدید خصوصی از خزانه، گزارش‌های معتبر گوهرشناسی و همکاری با گالری‌ها.',
+                  'Official correspondence desk for certified gemstone acquisitions, independent gemological reports, private viewing appointments, and international gallery partnerships.',
+                  'Adresse officielle pour l’acquisition de gemmes certifiées, les rapports gemmologiques indépendants, les rendez-vous privés et les partenariats joailliers.'
                 )}
               </p>
 
@@ -584,12 +584,18 @@ export const ContactUsPageView: React.FC<ContactUsPageViewProps> = ({
                     <div className="text-xs text-slate-500">
                       {t('تلفن واحد بازرگانی', 'Commercial Desk', 'Bureau Commercial')}
                     </div>
-                    <a
-                      href={`tel:${siteConfig.contact.phoneHref}`}
-                      className="font-mono-index font-bold text-[#08111C] hover:text-[#B48543] dir-ltr inline-block"
-                    >
-                      {siteConfig.contact.phoneDisplay}
-                    </a>
+                    {siteConfig.contact.phoneDisplay ? (
+                      <a
+                        href={`tel:${siteConfig.contact.phoneHref}`}
+                        className="font-mono-index font-bold text-[#08111C] hover:text-[#B48543] dir-ltr inline-block"
+                      >
+                        {siteConfig.contact.phoneDisplay}
+                      </a>
+                    ) : (
+                      <span className="font-medium text-slate-500">
+                        {t('متعاقباً اعلام خواهد شد', 'To be announced', 'À communiquer')}
+                      </span>
+                    )}
                   </div>
                 </div>
 
@@ -598,7 +604,8 @@ export const ContactUsPageView: React.FC<ContactUsPageViewProps> = ({
                   <div>
                     <div className="text-xs text-slate-500">{t('نشانی', 'Address', 'Adresse')}</div>
                     <div className="font-medium text-[#08111C] leading-relaxed">
-                      {siteConfig.contact.address}
+                      {siteConfig.contact.address ||
+                        t('متعاقباً اعلام خواهد شد', 'To be announced', 'À communiquer')}
                     </div>
                   </div>
                 </div>

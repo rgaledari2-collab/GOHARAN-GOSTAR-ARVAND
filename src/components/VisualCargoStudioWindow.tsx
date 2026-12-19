@@ -146,7 +146,7 @@ export const VisualCargoStudioWindow: React.FC<VisualCargoStudioWindowProps> = (
             <div className="text-[11px] font-mono-tabular font-bold text-[#9A7209]">
               INTERACTIVE INCOTERMS 2020 PIPELINE · بصری‌ساز تعهدات و نقطه انتقال ریسک
             </div>
-            <h2 className="text-lg sm:text-xl font-extrabold text-[#0B111E] mt-0.5">
+            <h2 className="font-heading-doran text-lg sm:text-xl font-extrabold text-[#0B111E] mt-0.5">
               قاعده {activeIncoterm.code} — {activeIncoterm.persianTitle} ({activeIncoterm.latinTitle})
             </h2>
           </div>
@@ -250,7 +250,7 @@ export const VisualCargoStudioWindow: React.FC<VisualCargoStudioWindowProps> = (
                 <span className="text-[11px] font-bold text-[#9A7209] block">
                   پیکربندی فیزیکی محموله و کانتینر
                 </span>
-                <h3 className="text-base font-extrabold text-[#0B111E]">
+                <h3 className="font-heading-doran text-base font-extrabold text-[#0B111E]">
                   تیپ بارگیری، گروه کالایی و مبدا حمل را مشخص کنید
                 </h3>
               </div>
@@ -376,7 +376,7 @@ export const VisualCargoStudioWindow: React.FC<VisualCargoStudioWindowProps> = (
                 <span className="text-[10px] font-mono-tabular text-[#D4AF37] block">
                   LIVE LANDED COST TELEMETRY
                 </span>
-                <h3 className="text-base font-extrabold text-white">
+                <h3 className="font-heading-doran text-base font-extrabold text-white">
                   صورت‌حساب برآوردی تحویل در مقصد
                 </h3>
               </div>

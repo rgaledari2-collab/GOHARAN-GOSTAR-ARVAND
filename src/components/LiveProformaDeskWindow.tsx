@@ -116,7 +116,7 @@ export const LiveProformaDeskWindow: React.FC<LiveProformaDeskWindowProps> = ({
               <span className="text-[11px] font-mono-tabular font-bold text-[#9A7209] block">
                 STRATEGIC COMMODITY DESK · روی هر ردیف کالایی کلیک کنید
               </span>
-              <h2 className="text-lg sm:text-xl font-extrabold text-[#0B111E]">
+              <h2 className="font-heading-doran text-lg sm:text-xl font-extrabold text-[#0B111E]">
                 میز بورس تامین مواد اولیه و تجهیزات صنعتی
               </h2>
             </div>
@@ -188,7 +188,7 @@ export const LiveProformaDeskWindow: React.FC<LiveProformaDeskWindowProps> = ({
                         HS {item.hsCode}
                       </span>
                     </div>
-                    <h3 className="text-xs sm:text-sm font-extrabold leading-snug mb-2">
+                    <h3 className="font-heading-doran text-xs sm:text-sm font-extrabold leading-snug mb-2">
                       {item.title}
                     </h3>
                   </div>
@@ -267,7 +267,7 @@ export const LiveProformaDeskWindow: React.FC<LiveProformaDeskWindowProps> = ({
               <div className="text-[10px] font-mono-tabular font-bold text-[#9A7209] tracking-wider">
                 MOLA INTERNATIONAL TRADING GROUP · DUBAI / TEHRAN
               </div>
-              <h3 className="text-base font-extrabold text-[#0B111E] mt-0.5">
+              <h3 className="font-heading-doran text-base font-extrabold text-[#0B111E] mt-0.5">
                 پیش‌نمایش زنده پیش‌فاکتور (PROFORMA INVOICE)
               </h3>
             </div>

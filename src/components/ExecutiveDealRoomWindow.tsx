@@ -132,7 +132,7 @@ export const ExecutiveDealRoomWindow: React.FC<ExecutiveDealRoomWindowProps> = (
                 <span className="text-[10px] font-mono-tabular font-bold text-[#9A7209] block">
                   VERIFIED CASE DOSSIERS · کارنامه اجرایی
                 </span>
-                <h2 className="text-base font-extrabold text-[#0B111E]">
+                <h2 className="font-heading-doran text-base font-extrabold text-[#0B111E]">
                   پروژه‌های کلان تحویل‌شده (کلیک کنید)
                 </h2>
               </div>
@@ -172,7 +172,7 @@ export const ExecutiveDealRoomWindow: React.FC<ExecutiveDealRoomWindowProps> = (
               </div>
               <p className="text-[11px] text-slate-500">{activeCase.metricContext}</p>
 
-              <h3 className="text-sm font-extrabold text-[#0B111E] leading-snug">
+              <h3 className="font-heading-doran text-sm font-extrabold text-[#0B111E] leading-snug">
                 {activeCase.title}
               </h3>
 
@@ -234,7 +234,7 @@ export const ExecutiveDealRoomWindow: React.FC<ExecutiveDealRoomWindowProps> = (
             <div className="flex items-start gap-3 pb-4 border-b border-slate-200">
               <CheckCircle2 className="w-6 h-6 text-[#9A7209] shrink-0 mt-0.5" />
               <div>
-                <h3 className="text-lg font-extrabold text-[#0B111E]">
+                <h3 className="font-heading-doran text-lg font-extrabold text-[#0B111E]">
                   پرونده رسمی استعلام و قرارداد شما در دبیرخانه مَلا ثبت شد
                 </h3>
                 <p className="text-xs text-slate-600 mt-1">
@@ -318,7 +318,7 @@ export const ExecutiveDealRoomWindow: React.FC<ExecutiveDealRoomWindowProps> = (
                 <span className="text-[11px] font-mono-tabular font-bold text-[#9A7209] block">
                   EXECUTIVE DEAL ROOM · پذیرش سفارشات و صدور پروفرما
                 </span>
-                <h3 className="text-base sm:text-lg font-extrabold text-[#0B111E]">
+                <h3 className="font-heading-doran text-base sm:text-lg font-extrabold text-[#0B111E]">
                   ثبت رسمی مشخصات محموله و درخواست قرارداد
                 </h3>
               </div>

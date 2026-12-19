@@ -1307,13 +1307,13 @@ export const AboutAndCoverageView: React.FC<AboutAndCoverageViewProps> = ({
               </div>
               <h1 className="font-heading-doran text-3xl sm:text-4xl lg:text-5xl font-black leading-tight">
                 <span className="text-white block">
-                  {tr('شرکت گوهران پارس اروند', 'GPA UNIVERSE', 'GPA UNIVERSE')}
+                  {tr('تجارتخانه گوهران پارس اروند', 'GPA UNIVERSE', 'GPA UNIVERSE')}
                 </span>
                 <span className="text-gold-champagne block mt-1 text-2xl sm:text-3xl lg:text-4xl">
                   {tr(
-                    'گوهرسنگ‌های فاخر، جواهرات دست‌ساز و خدمات گوهرشناسی (GPA)',
-                    'Certified Gemstones, Fine Jewelry & Gemological Services',
-                    'Gemmes certifiées, Haute Joaillerie & Services gemmologiques'
+                    'گوهرسنگ‌های فاخر، جواهرات سفارشی و گزارش‌های معتبر گوهرشناسی',
+                    'Certified Gemstones, Bespoke Jewelry & Gemological Reports',
+                    'Gemmes certifiées, Joaillerie sur-mesure & Rapports gemmologiques'
                   )}
                 </span>
               </h1>
@@ -1357,9 +1357,9 @@ export const AboutAndCoverageView: React.FC<AboutAndCoverageViewProps> = ({
             </h3>
             <p className="text-xs text-[#5A626E] mt-1.5 leading-relaxed">
               {tr(
-                'ارائه شناسنامه گوهرشناسی بین‌المللی (GIA / IGI / GRS) و گزارش اختصاصی GPA Reports برای هر اثر و گوهرسنگ.',
-                'International gemological reports (GIA / IGI / GRS) and official GPA Reports accompanying every gemstone and jewelry piece.',
-                'Rapports gemmologiques internationaux (GIA / IGI / GRS) et Rapports officiels GPA accompagnant chaque gemme et création joaillière.'
+                'ارائه شناسنامه آزمایشگاه‌های معتبر بین‌المللی (GIA / IGI / GRS / HRD) و داخلی (AGSI) برای هر اثر و گوهرسنگ.',
+                'International gemological reports (GIA / IGI / GRS / HRD) and domestic AGSI reports accompanying every gemstone and jewelry piece.',
+                'Rapports gemmologiques internationaux (GIA / IGI / GRS / HRD) et nationaux (AGSI) accompagnant chaque gemme et création joaillière.'
               )}
             </p>
           </div>

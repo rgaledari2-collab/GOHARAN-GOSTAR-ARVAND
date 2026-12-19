@@ -2,6 +2,8 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   ArrowLeft,
   Check,
+  ChevronLeft,
+  ChevronRight,
   Plus,
   Scale,
   Search,
@@ -13,11 +15,12 @@ import type {
   CategoryItem,
   ProductItem,
 } from '../data/tradeHouseData';
-import type { SiteConfig, SiteLanguage } from '../config/siteConfig';
+import { BUNDLED_STUDIO_ASSETS, type SiteConfig, type SiteLanguage } from '../config/siteConfig';
 import type { TradeHouseRoute } from './TradeHouseHeader';
 import { ResilientImage } from './ResilientImage';
 import { GpaLogoMotion } from './GpaLogoMotion';
 import { VaultEmptyState } from './VaultEmptyState';
+import { Desktop3DTiltCard } from './Desktop3DTiltCard';
 import {
   CatalogLayoutToggle,
   getCatalogGridClasses,
@@ -89,6 +92,87 @@ export const HomePageView: React.FC<HomePageViewProps> = ({
   const backdropRef = useRef<HTMLDivElement>(null);
   const [isViewingCatalogSections, setIsViewingCatalogSections] = useState(false);
   const [catalogLayoutMode, setCatalogLayoutMode] = useCatalogLayoutMode();
+  const [heroMiniIdx, setHeroMiniIdx] = useState(0);
+  const [heroMiniPaused, setHeroMiniPaused] = useState(false);
+
+  const heroMiniSlides = useMemo(
+    () => [
+      {
+        id: 'ms-demantoid',
+        image: BUNDLED_STUDIO_ASSETS.gemEmeraldDemantoid,
+        label: t('دمانتوئید و زمرد', 'Demantoid & Emerald', 'Démantoïde & Émeraude'),
+        sub: t('نگین‌های تراش فست ممتاز', 'Certified Faceted Gems', 'Gemmes facettées certifiées'),
+        route: { page: 'category-landing', slug: 'faceted-gemstones' } as TradeHouseRoute,
+      },
+      {
+        id: 'ms-faceted',
+        image: BUNDLED_STUDIO_ASSETS.heroFacetedGems,
+        label: t('کلکسیون نگین‌های قیمتی', 'Fine Faceted Collection', 'Collection Facettée'),
+        sub: t('دمانتوئید، یاقوت، تورمالین و اسپینل', 'Demantoid, Ruby & Spinel', 'Démantoïde, Rubis & Spinelle'),
+        route: { page: 'category-landing', slug: 'faceted-gemstones' } as TradeHouseRoute,
+      },
+      {
+        id: 'ms-cabochon',
+        image: BUNDLED_STUDIO_ASSETS.catCabochon,
+        label: t('فیروزه نیشابور و کابوشن', 'Nishapur Turquoise', 'Turquoise de Nishapur'),
+        sub: t('اوپال، لاجورد و عقیق یمنی', 'Opal, Lapis & Cabochons', 'Opale, Lapis & Cabochons'),
+        route: { page: 'category-landing', slug: 'cabochon-gemstones' } as TradeHouseRoute,
+      },
+      {
+        id: 'ms-rough',
+        image: BUNDLED_STUDIO_ASSETS.catRoughCrystals,
+        label: t('راف‌های معدنی و جواهری', 'Natural Gem Rough', 'Bruts Gemmes Naturels'),
+        sub: t('ایران، افغانستان و پاکستان', 'Iran, Afghanistan & More', 'Iran, Afghanistan & Afrique'),
+        route: { page: 'category-landing', slug: 'rough-gemstones' } as TradeHouseRoute,
+      },
+      {
+        id: 'ms-jewelry',
+        image: BUNDLED_STUDIO_ASSETS.heroFineJewelry,
+        label: t('جواهرات فاخر، طراحی سفارشی', 'Bespoke Fine Jewelry', 'Haute Joaillerie Sur-Mesure'),
+        sub: t('طلای ۱۸ عیار و پلاتین', '18K Gold & Platinum', 'Or 18K & Platine'),
+        route: { page: 'category-landing', slug: 'fine-jewelry' } as TradeHouseRoute,
+      },
+      {
+        id: 'ms-pearls',
+        image: BUNDLED_STUDIO_ASSETS.gemNaturalPearls,
+        label: t('مرواریدهای پرورشی نفیس', 'Fine Cultured Pearls', 'Perles de Culture d’Exception'),
+        sub: t('آکویا، دریای جنوب و تاهیتی', 'Akoya, South Sea & Tahiti', 'Akoya, Mers du Sud & Tahiti'),
+        route: { page: 'category-landing', slug: 'pearls-and-accessories' } as TradeHouseRoute,
+      },
+      {
+        id: 'ms-reports',
+        image: BUNDLED_STUDIO_ASSETS.heroGemologyRough,
+        label: t('گزارش‌های آزمایشگاه‌های معتبر', 'Certified Lab Reports', 'Rapports de Laboratoires'),
+        sub: 'GIA · IGI · GRS · HRD · AGSI',
+        route: { page: 'services' } as TradeHouseRoute,
+      },
+      {
+        id: 'ms-saffron',
+        image: BUNDLED_STUDIO_ASSETS.colPersianHeritage,
+        label: t('کلکسیون‌های اصیل ایرانی', 'Authentic Persian Collections', 'Collections Persanes'),
+        sub: t('زعفران‌های باکیفیت و اصیل ایرانی', 'Premium Iranian Saffron', 'Safran Iranien d’Origine'),
+        route: { page: 'category-landing', slug: 'persian-collections' } as TradeHouseRoute,
+      },
+    ],
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [language]
+  );
+
+  // جابه‌جایی خودکار ویترین کوچک زیر نوار جست‌وجو هر ۳ ثانیه
+  useEffect(() => {
+    if (heroMiniPaused) return;
+    if (typeof window === 'undefined') return;
+    const reducedMq = window.matchMedia('(prefers-reduced-motion: reduce)');
+    if (reducedMq.matches) return;
+
+    const timer = window.setInterval(() => {
+      setHeroMiniIdx((prev) => (prev + 1) % heroMiniSlides.length);
+    }, 3000);
+
+    return () => window.clearInterval(timer);
+  }, [heroMiniPaused, heroMiniSlides.length]);
+
+  const activeMiniSlide = heroMiniSlides[heroMiniIdx] || heroMiniSlides[0];
 
   // فعال‌سازی هوشمند اسکرول‌اسنپ دسکتاپ فقط زمانی که کاربر در حال مشاهده بخش‌های کاتالوگ است
   useEffect(() => {
@@ -188,7 +272,7 @@ export const HomePageView: React.FC<HomePageViewProps> = ({
     },
     {
       id: 'faceted',
-      label: t('گوهرهای تراش‌خورده', 'Faceted Gems', 'Gemmes facettées'),
+      label: t('گوهرسنگ‌های تراش فست', 'Faceted Gems', 'Gemmes facettées'),
     },
     {
       id: 'cabochon-rough',
@@ -211,7 +295,7 @@ export const HomePageView: React.FC<HomePageViewProps> = ({
       className="gpa-arch-backdrop"
     >
       {/* ================================================================ */}
-      {/* بخش ۱: هیروی آرام و تحریریه با جست‌وجوی واقعی و لوگو-موشن        */}
+      {/* بخش ۱: هیروی درخشان با اولویت LCP، کنتراست متعادل و تناسب موبایل */}
       {/* ================================================================ */}
       <section
         aria-label={t(
@@ -219,76 +303,121 @@ export const HomePageView: React.FC<HomePageViewProps> = ({
           'GPA Universe Hero',
           'Présentation GPA Universe'
         )}
-        className="relative overflow-hidden bg-[#08111C] text-white"
+        className="relative overflow-hidden bg-[#0E1E32] text-white"
       >
-        {/* لایه تصاویر پس‌زمینه با گذار آرام Cross-Dissolve */}
+        {/* لایه تصاویر پس‌زمینه: اسلاید اول با اولویت فوری LCP و کادربندی دقیق موبایل روی گوهرها */}
         <div className="absolute inset-0 pointer-events-none select-none" aria-hidden="true">
-          {heroSlides.map((slide, idx) => (
-            <div
-              key={slide.id}
-              className={`absolute inset-0 transition-opacity duration-1000 ease-out ${
-                idx === heroSlideIndex ? 'opacity-100' : 'opacity-0'
-              }`}
-            >
-              <ResilientImage
-                src={slide.bgImage}
-                alt={slide.bgAlt}
-                className="w-full h-full object-cover object-center scale-[1.03]"
-              />
-            </div>
-          ))}
+          {heroSlides.map((slide, idx) => {
+            const shouldMountSlide = idx === 0 || idx === heroSlideIndex || heroAssetsReady;
+            if (!shouldMountSlide) return null;
+
+            const focalClass =
+              idx === 0
+                ? 'object-[26%_center] sm:object-[32%_center] lg:object-center'
+                : idx === 1
+                  ? 'object-[32%_center] sm:object-[36%_center] lg:object-center'
+                  : 'object-[46%_center] sm:object-center';
+
+            return (
+              <div
+                key={slide.id}
+                className={`absolute inset-0 ${
+                  idx === 0 && heroSlideIndex === 0
+                    ? 'opacity-100'
+                    : `transition-opacity duration-1000 ease-out ${
+                        idx === heroSlideIndex ? 'opacity-100' : 'opacity-0'
+                      }`
+                }`}
+              >
+                <ResilientImage
+                  src={slide.bgImage}
+                  alt={slide.bgAlt}
+                  priority
+                  fetchPriority={idx === 0 ? 'high' : 'low'}
+                  decoding={idx === 0 ? 'sync' : 'async'}
+                  width={1376}
+                  height={768}
+                  className={`w-full h-full object-cover ${focalClass} scale-[1.03] brightness-[1.16] contrast-[1.05] saturate-[1.1]`}
+                />
+              </div>
+            );
+          })}
+
+          {/* گرادینت تنفس‌پذیر موبایل: بالای صحنه روشن برای درخشش گوهرها و پایین ملایم برای خوانایی متن */}
+          <div
+            className="absolute inset-0 lg:hidden"
+            style={{
+              background:
+                'linear-gradient(180deg, rgba(12,26,44,0.20) 0%, rgba(12,26,44,0.44) 36%, rgba(10,21,36,0.72) 70%, rgba(10,21,36,0.84) 100%)',
+            }}
+          />
+
+          {/* گرادینت جهت‌دار دسکتاپ: سمت متن خوانا و سمت ویترین گوهرها روشن و چشم‌نواز */}
+          <div
+            className="hidden lg:block absolute inset-0"
+            style={{
+              background: isLtr
+                ? 'linear-gradient(96deg, rgba(10,21,36,0.74) 0%, rgba(10,21,36,0.52) 48%, rgba(12,26,44,0.18) 100%)'
+                : 'linear-gradient(264deg, rgba(10,21,36,0.74) 0%, rgba(10,21,36,0.52) 48%, rgba(12,26,44,0.18) 100%)',
+            }}
+          />
+
+          {/* هاله نوری ملایم شامپاینی برای عمق و درخشش لوکس گوهرها */}
           <div
             className="absolute inset-0"
             style={{
               background:
-                'linear-gradient(105deg, rgba(8,17,28,0.92) 0%, rgba(8,17,28,0.78) 54%, rgba(8,17,28,0.88) 100%)',
+                'radial-gradient(62% 54% at 50% 28%, rgba(221,180,123,0.14) 0%, rgba(14,30,50,0) 75%)',
             }}
           />
+
           <div
-            className="absolute inset-x-0 bottom-0 h-32"
+            className="absolute inset-x-0 bottom-0 h-16 sm:h-24"
             style={{
-              background: 'linear-gradient(to top, #08111C 0%, rgba(8,17,28,0) 100%)',
+              background: 'linear-gradient(to top, rgba(10,21,36,0.88) 0%, rgba(10,21,36,0) 100%)',
             }}
           />
         </div>
 
-        <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-14 pb-12 sm:pt-20 sm:pb-16 lg:pt-24 lg:pb-20">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
-            {/* ستون اصلی تیتر و جست‌وجوی هوشمند */}
-            <div className="lg:col-span-7 space-y-6">
-              {/* نام مجموعه با گذار بدون پرش چیدمان (Zero-CLS) */}
-              <div className="min-h-[24px] flex items-center">
-                {heroAssetsReady ? (
-                  <p className="text-[11px] sm:text-xs font-medium tracking-[0.2em] uppercase text-[#DDB47B]">
-                    {siteConfig.identity.brandName} · {activeSlide.kicker}
-                  </p>
-                ) : (
-                  <span className="inline-block h-3.5 w-56 rounded bg-white/10 animate-pulse" />
-                )}
+        <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-5 pb-6 sm:pt-14 sm:pb-14 lg:pt-20 lg:pb-16">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 sm:gap-8 lg:gap-12 items-center">
+            {/* ستون اول: تیتر، معرفی و جست‌وجوی هوشمند با ارتفاع قفل‌شده (Zero-CLS) */}
+            <div className="lg:col-span-7 space-y-3.5 sm:space-y-5 text-center lg:text-start">
+              {/* نام مجموعه: رندر فوری روی فریم صفر بدون اسکلت جهنده */}
+              <div className="min-h-[36px] sm:min-h-[24px] flex items-center justify-center lg:justify-start">
+                <p
+                  className={`text-[11px] sm:text-xs font-semibold text-[#F0CC92] drop-shadow-[0_1px_4px_rgba(0,0,0,0.65)] ${
+                    isLtr ? 'tracking-[0.18em] uppercase' : 'tracking-normal'
+                  }`}
+                >
+                  {siteConfig.identity.brandName} · {activeSlide.kicker}
+                </p>
               </div>
 
               <h1
-                className="font-heading-doran text-3xl sm:text-4xl lg:text-[44px] font-extrabold text-white leading-[1.3] tracking-tight"
+                className="font-heading-doran text-[24px] min-[390px]:text-[28px] sm:text-4xl lg:text-[42px] font-extrabold text-white leading-[1.32] tracking-normal lg:tracking-tight min-h-[78px] min-[390px]:min-h-[84px] sm:min-h-[96px] lg:min-h-[112px] flex flex-col justify-center drop-shadow-[0_2px_10px_rgba(4,10,18,0.55)]"
                 style={{ textWrap: 'balance' }}
               >
-                <span>{activeSlide.titleWhite} </span>
-                <span className="text-[#DDB47B]">{activeSlide.titleGold}</span>
+                <span>
+                  {activeSlide.titleWhite}{' '}
+                  <span className="text-[#F0CC92]">{activeSlide.titleGold}</span>
+                </span>
               </h1>
 
-              <p className="text-sm sm:text-base text-white/75 leading-relaxed max-w-2xl">
+              <p className="text-[13px] sm:text-base text-white/90 leading-[1.68] max-w-2xl mx-auto lg:mx-0 min-h-[98px] min-[390px]:min-h-[88px] sm:min-h-[78px] drop-shadow-[0_1px_6px_rgba(4,10,18,0.55)]">
                 {activeSlide.description}
               </p>
 
               {/* نوار جست‌وجوی واقعی کاتالوگ گوهرسنگ‌ها */}
-              <form onSubmit={onSearchSubmit} className="pt-1 max-w-2xl" role="search">
+              <form onSubmit={onSearchSubmit} className="pt-0.5 max-w-2xl mx-auto lg:mx-0" role="search">
                 <div
-                  className={`flex items-center rounded-xl bg-white/[0.06] backdrop-blur-md border transition-colors duration-200 ${
+                  className={`flex items-center rounded-xl bg-[#0D1C2E]/65 backdrop-blur-md border transition-colors duration-200 ${
                     isHeroSearchFocused
-                      ? 'border-[#DDB47B]/75 bg-white/[0.09]'
-                      : 'border-white/15 hover:border-white/25'
+                      ? 'border-[#DDB47B]/85 bg-[#0D1C2E]/80'
+                      : 'border-white/25 hover:border-white/40'
                   }`}
                 >
-                  <Search className="w-4 h-4 text-[#DDB47B] shrink-0 mx-4" />
+                  <Search className="w-4 h-4 text-[#F0CC92] shrink-0 mx-3 sm:mx-4" />
                   <input
                     type="text"
                     value={homeStripQuery}
@@ -296,69 +425,174 @@ export const HomePageView: React.FC<HomePageViewProps> = ({
                     onBlur={() => onHeroSearchFocusChange(false)}
                     onChange={(e) => onChangeHomeStripQuery(e.target.value)}
                     placeholder={siteConfig.hero.searchPlaceholder}
-                    className="w-full py-3.5 bg-transparent text-sm text-white placeholder:text-white/45 focus:outline-none"
+                    className="w-full py-2.5 sm:py-3.5 bg-transparent text-xs sm:text-sm text-white placeholder:text-white/55 focus:outline-none text-start"
                   />
                   {homeStripQuery && (
                     <button
                       type="button"
                       onClick={() => onChangeHomeStripQuery('')}
                       aria-label={t('پاک کردن جست‌وجو', 'Clear search', 'Effacer la recherche')}
-                      className="p-2 text-white/45 hover:text-white transition-colors"
+                      className="p-2 text-white/60 hover:text-white transition-colors"
                     >
                       <X className="w-4 h-4" />
                     </button>
                   )}
                   <button
                     type="submit"
-                    className="shrink-0 m-1.5 px-5 py-2.5 rounded-lg bg-[#DDB47B] hover:bg-[#E7C695] text-[#08111C] text-xs sm:text-sm font-bold transition-colors whitespace-nowrap"
+                    className="shrink-0 m-1 sm:m-1.5 px-3.5 sm:px-5 py-2 sm:py-2.5 rounded-lg bg-[#DDB47B] hover:bg-[#E7C695] text-[#08111C] text-xs sm:text-sm font-bold transition-colors whitespace-nowrap"
                   >
                     {siteConfig.hero.searchButtonLabel}
                   </button>
                 </div>
 
-                {/* جست‌وجوهای سریع متنی و بی‌شلوغی */}
-                {trendingSearches.length > 0 && (
-                  <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs text-white/60">
-                    <span className="text-white/40">{siteConfig.hero.popularSearchesLabel}</span>
-                    {trendingSearches.slice(0, 4).map((keyword) => (
-                      <button
-                        key={keyword}
-                        type="button"
-                        onClick={() => onTrendingClick(keyword)}
-                        className="text-white/75 hover:text-[#DDB47B] transition-colors underline-offset-4 hover:underline"
-                      >
-                        {keyword}
-                      </button>
-                    ))}
-                  </div>
-                )}
+                {/* جست‌وجوهای سریع متنی با ارتفاع پایدار */}
+                <div className="mt-2.5 min-h-[24px] flex flex-wrap items-center justify-center lg:justify-start gap-x-3 sm:gap-x-4 gap-y-1 text-[11px] sm:text-xs text-white/75">
+                  <span className="text-white/55">{siteConfig.hero.popularSearchesLabel}</span>
+                  {trendingSearches.slice(0, 4).map((keyword) => (
+                    <button
+                      key={keyword}
+                      type="button"
+                      onClick={() => onTrendingClick(keyword)}
+                      className="text-white/90 hover:text-[#F0CC92] transition-colors underline-offset-4 hover:underline whitespace-nowrap"
+                    >
+                      {keyword}
+                    </button>
+                  ))}
+                </div>
               </form>
 
-              {/* دو اقدام کلیدی شفاف و تک‌خطی */}
-              <div className="pt-2 flex flex-wrap items-center gap-3">
+              {/* گالری تعاملی منتخب زیر نوار جست‌وجو (۸ تصویر با تغییر خودکار هر ۳ ثانیه و کنترل دستی) */}
+              <div
+                onMouseEnter={() => setHeroMiniPaused(true)}
+                onMouseLeave={() => setHeroMiniPaused(false)}
+                onFocusCapture={() => setHeroMiniPaused(true)}
+                onBlurCapture={() => setHeroMiniPaused(false)}
+                className="max-w-2xl mx-auto lg:mx-0 rounded-xl bg-[#0D1C2E]/60 backdrop-blur-md border border-white/18 p-2 sm:p-2.5 shadow-[0_12px_32px_-18px_rgba(0,0,0,0.6)]"
+                aria-label={t(
+                  'مرور سریع آثار و دسته‌بندی‌های شاخص',
+                  'Quick browse featured specimens',
+                  'Aperçu rapide des pièces phares'
+                )}
+              >
+                <div className="flex items-center gap-2 sm:gap-3">
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setHeroMiniIdx((prev) => (prev - 1 + heroMiniSlides.length) % heroMiniSlides.length)
+                    }
+                    aria-label={t('تصویر قبلی', 'Previous item', 'Précédent')}
+                    className="w-7 h-7 sm:w-8 sm:h-8 shrink-0 rounded-lg bg-white/10 hover:bg-[#DDB47B] text-white/90 hover:text-[#08111C] flex items-center justify-center transition-colors cursor-pointer"
+                  >
+                    {isLtr ? (
+                      <ChevronLeft className="w-4 h-4" />
+                    ) : (
+                      <ChevronRight className="w-4 h-4" />
+                    )}
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => onNavigate(activeMiniSlide.route)}
+                    className="group/mini flex-1 min-w-0 flex items-center gap-2.5 sm:gap-3 text-start cursor-pointer"
+                  >
+                    <div
+                      key={activeMiniSlide.id}
+                      className="gpa-mini-slide-enter w-14 h-10 sm:w-16 sm:h-12 shrink-0 rounded-lg overflow-hidden bg-[#091526] ring-1 ring-white/20"
+                    >
+                      <ResilientImage
+                        src={activeMiniSlide.image}
+                        alt={activeMiniSlide.label}
+                        width={160}
+                        height={120}
+                        className="w-full h-full object-cover group-hover/mini:scale-105 transition-transform duration-500"
+                      />
+                    </div>
+                    <div key={`${activeMiniSlide.id}-txt`} className="gpa-mini-slide-enter min-w-0 flex-1">
+                      <p className="font-heading-doran text-xs sm:text-[13px] font-bold text-white group-hover/mini:text-[#F0CC92] truncate transition-colors">
+                        {activeMiniSlide.label}
+                      </p>
+                      <p className="text-[10px] sm:text-[11px] text-white/68 truncate">
+                        {activeMiniSlide.sub}
+                      </p>
+                    </div>
+                  </button>
+
+                  <div className="hidden sm:flex items-center gap-1 shrink-0 px-1">
+                    {heroMiniSlides.map((slide, idx) => (
+                      <button
+                        key={slide.id}
+                        type="button"
+                        onClick={() => setHeroMiniIdx(idx)}
+                        aria-label={`${idx + 1}: ${slide.label}`}
+                        className={`h-1.5 rounded-full transition-all duration-300 cursor-pointer ${
+                          idx === heroMiniIdx
+                            ? 'w-4 bg-[#F0CC92]'
+                            : 'w-1.5 bg-white/30 hover:bg-white/60'
+                        }`}
+                      />
+                    ))}
+                  </div>
+
+                  <button
+                    type="button"
+                    onClick={() => setHeroMiniIdx((prev) => (prev + 1) % heroMiniSlides.length)}
+                    aria-label={t('تصویر بعدی', 'Next item', 'Suivant')}
+                    className="w-7 h-7 sm:w-8 sm:h-8 shrink-0 rounded-lg bg-white/10 hover:bg-[#DDB47B] text-white/90 hover:text-[#08111C] flex items-center justify-center transition-colors cursor-pointer"
+                  >
+                    {isLtr ? (
+                      <ChevronRight className="w-4 h-4" />
+                    ) : (
+                      <ChevronLeft className="w-4 h-4" />
+                    )}
+                  </button>
+                </div>
+
+                {/* نقاط انتخاب موبایل برای مرور دستی کل تصاویر */}
+                <div className="mt-2 flex sm:hidden items-center justify-center gap-1.5">
+                  {heroMiniSlides.map((slide, idx) => (
+                    <button
+                      key={slide.id}
+                      type="button"
+                      onClick={() => setHeroMiniIdx(idx)}
+                      aria-label={`${idx + 1}: ${slide.label}`}
+                      className={`h-1 rounded-full transition-all duration-300 cursor-pointer ${
+                        idx === heroMiniIdx
+                          ? 'w-5 bg-[#F0CC92]'
+                          : 'w-1.5 bg-white/30'
+                      }`}
+                    />
+                  ))}
+                </div>
+              </div>
+
+              {/* دو اقدام کلیدی متوازن بدون بریدگی متن در موبایل */}
+              <div className="pt-1 grid grid-cols-2 sm:flex sm:flex-wrap items-stretch sm:items-center gap-2.5 sm:gap-3 max-w-2xl mx-auto lg:mx-0">
                 <button
                   type="button"
                   onClick={() => onNavigate({ page: 'products' })}
-                  className="btn-gold-gradient px-6 py-3 rounded-lg text-xs sm:text-sm font-bold inline-flex items-center gap-2 whitespace-nowrap"
+                  className="btn-gold-gradient min-h-[44px] px-3 sm:px-6 py-2.5 sm:py-3 rounded-lg text-xs sm:text-sm font-bold inline-flex items-center justify-center gap-1.5 sm:gap-2 whitespace-nowrap cursor-pointer"
                 >
-                  <span>
+                  <span className="sm:hidden">
+                    {t('مشاهده کاتالوگ', 'View Catalog', 'Catalogue')}
+                  </span>
+                  <span className="hidden sm:inline">
                     {t(
                       'مشاهده کاتالوگ گوهرسنگ‌ها',
                       'Explore Vault Collection',
                       'Explorer le catalogue du coffre'
                     )}
                   </span>
-                  <ArrowLeft className={`w-4 h-4 ${isLtr ? 'rotate-180' : ''}`} />
+                  <ArrowLeft className={`w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0 ${isLtr ? 'rotate-180' : ''}`} />
                 </button>
                 <button
                   type="button"
                   onClick={() => onNavigate({ page: 'services' })}
-                  className="px-5 py-3 rounded-lg border border-white/20 hover:border-[#DDB47B]/60 text-white/90 hover:text-white text-xs sm:text-sm font-medium inline-flex items-center gap-2 transition-colors whitespace-nowrap"
+                  className="min-h-[44px] px-3 sm:px-5 py-2.5 sm:py-3 rounded-lg border border-white/30 bg-[#0D1C2E]/45 backdrop-blur-xs hover:border-[#DDB47B]/75 hover:bg-[#0D1C2E]/65 text-white text-xs sm:text-sm font-bold inline-flex items-center justify-center gap-1.5 sm:gap-2 transition-colors whitespace-nowrap cursor-pointer"
                 >
-                  <ShieldCheck className="w-4 h-4 text-[#DDB47B]" />
+                  <ShieldCheck className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-[#F0CC92] shrink-0" />
                   <span>
                     {t(
-                      'خدمات گوهرشناسی و کارشناسی',
+                      'خدمات گوهرشناسی',
                       'Gemological Services',
                       'Services Gemmologiques'
                     )}
@@ -367,19 +601,23 @@ export const HomePageView: React.FC<HomePageViewProps> = ({
               </div>
             </div>
 
-            {/* ستون دوم: نشان برنجی تعاملی برند GPA */}
-            <div className="lg:col-span-5 flex items-center justify-center lg:justify-end">
-              <div className="w-full max-w-[320px] sm:max-w-[350px] flex flex-col items-center">
+            {/* ستون دوم: نشان برنجی تعاملی برند GPA با اندازه نصف شده مطابق درخواست */}
+            <div className="order-first lg:order-last lg:col-span-5 flex items-center justify-center lg:justify-end">
+              <div className="w-[86px] min-[390px]:w-[98px] sm:w-[125px] lg:w-[172px] flex flex-col items-center">
                 <GpaLogoMotion
                   language={language}
                   variant="hero-dark"
-                  isReady={heroAssetsReady}
+                  isReady={true}
                 />
-                <p className="mt-4 text-[11px] tracking-[0.2em] uppercase text-white/45 text-center">
+                <p
+                  className={`mt-1.5 sm:mt-2.5 text-[9px] sm:text-[10px] text-white/78 text-center whitespace-nowrap drop-shadow-[0_1px_4px_rgba(0,0,0,0.65)] ${
+                    isLtr ? 'tracking-[0.14em] uppercase' : 'tracking-normal'
+                  }`}
+                >
                   {t(
-                    'اصالت تضمین‌شده · GIA · IGI · GRS · GPA LAB',
-                    'Certified Gemology · GIA · IGI · GRS · GPA LAB',
-                    'Gemmologie Certifiée · GIA · IGI · GRS · GPA LAB'
+                    'اصالت تضمین‌شده · GIA · IGI · GRS · HRD · AGSI',
+                    'Certified Gemology · GIA · IGI · GRS · HRD · AGSI',
+                    'Gemmologie Certifiée · GIA · IGI · GRS · HRD · AGSI'
                   )}
                 </p>
               </div>
@@ -387,23 +625,23 @@ export const HomePageView: React.FC<HomePageViewProps> = ({
           </div>
 
           {/* نوار مینیمال انتخاب اسلاید در پایین هیرو */}
-          <div className="mt-12 pt-5 border-t border-white/10 flex flex-wrap items-center justify-between gap-4">
-            <div className="flex items-center gap-2">
+          <div className="mt-6 sm:mt-10 pt-4 border-t border-white/15 flex items-center justify-between gap-3">
+            <div className="flex items-center gap-2 shrink-0">
               {heroSlides.map((slide, idx) => (
                 <button
                   key={slide.id}
                   type="button"
                   onClick={() => onSelectHeroSlide(idx)}
                   aria-label={slide.kicker}
-                  className={`h-1 rounded-full transition-all duration-300 ${
+                  className={`h-1.5 sm:h-1 rounded-full transition-all duration-300 cursor-pointer ${
                     idx === heroSlideIndex
-                      ? 'w-10 bg-[#DDB47B]'
-                      : 'w-4 bg-white/25 hover:bg-white/50'
+                      ? 'w-9 sm:w-10 bg-[#F0CC92]'
+                      : 'w-4 bg-white/30 hover:bg-white/60'
                   }`}
                 />
               ))}
             </div>
-            <p className="text-xs text-white/50">{activeSlide.kicker}</p>
+            <p className="text-[11px] sm:text-xs text-white/70 truncate text-end">{activeSlide.kicker}</p>
           </div>
         </div>
       </section>
@@ -416,10 +654,14 @@ export const HomePageView: React.FC<HomePageViewProps> = ({
         aria-labelledby="home-divisions-heading"
         className="bg-[#FAF9F6] border-b border-[#E9E6E0]"
       >
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 sm:py-16">
-          <div className="flex flex-wrap items-end justify-between gap-4 mb-8">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16">
+          <div className="flex flex-wrap items-end justify-between gap-4 mb-7 sm:mb-8">
             <div>
-              <p className="text-[11px] font-semibold tracking-[0.18em] uppercase text-[#B08246] mb-1.5">
+              <p
+                className={`text-[11px] font-semibold text-[#B08246] mb-1.5 ${
+                  isLtr ? 'tracking-[0.18em] uppercase' : 'tracking-normal'
+                }`}
+              >
                 {t('بخش‌های اصلی مجموعه', 'Core Divisions', 'Pôles Principaux')}
               </p>
               <h2
@@ -443,7 +685,7 @@ export const HomePageView: React.FC<HomePageViewProps> = ({
             </button>
           </div>
 
-          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4">
+          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 sm:gap-4">
             {homeCategoryCards.map((cat) => {
               const countInCat = products.filter(
                 (p) =>
@@ -462,6 +704,8 @@ export const HomePageView: React.FC<HomePageViewProps> = ({
                     <ResilientImage
                       src={cat.image}
                       alt={cat.name}
+                      width={640}
+                      height={480}
                       className="w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.04]"
                     />
                   </div>
@@ -494,16 +738,20 @@ export const HomePageView: React.FC<HomePageViewProps> = ({
         aria-labelledby="home-showcase-heading"
         className="bg-[#FAF9F6]"
       >
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-20">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-20">
           {/* هدر ویترین + تب‌های فیلتر خطی */}
-          <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 pb-5 border-b border-[#E9E6E0] mb-10">
+          <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-5 sm:gap-6 pb-5 border-b border-[#E9E6E0] mb-8 sm:mb-10">
             <div>
-              <p className="text-[11px] font-semibold tracking-[0.18em] uppercase text-[#B08246] mb-1.5">
+              <p
+                className={`text-[11px] font-semibold text-[#B08246] mb-1.5 ${
+                  isLtr ? 'tracking-[0.18em] uppercase' : 'tracking-normal'
+                }`}
+              >
                 {t('ویترین منتخب خزانه', 'Live Vault Showcase', 'Sélection du Coffre')}
               </p>
               <h2
                 id="home-showcase-heading"
-                className="font-heading-doran text-2xl sm:text-[28px] font-extrabold text-[#0E1724]"
+                className="font-heading-doran text-xl sm:text-[28px] font-extrabold text-[#0E1724]"
               >
                 {t(
                   'آثار منتخب آماده بررسی و استعلام',
@@ -513,7 +761,7 @@ export const HomePageView: React.FC<HomePageViewProps> = ({
               </h2>
             </div>
 
-            <div className="flex flex-wrap items-center justify-between lg:justify-end gap-4">
+            <div className="flex flex-wrap items-center justify-between lg:justify-end gap-3 sm:gap-4">
               <div
                 role="tablist"
                 aria-label={t(
@@ -521,7 +769,7 @@ export const HomePageView: React.FC<HomePageViewProps> = ({
                   'Filter showcase by category',
                   'Filtrer par catégorie'
                 )}
-                className="flex items-center gap-5 overflow-x-auto pb-1 -mb-1"
+                className="flex items-center gap-4 sm:gap-5 overflow-x-auto pb-1 -mb-1"
               >
                 {filterTabs.map((tab) => {
                   const isActive = homeCollectionFilter === tab.id;
@@ -605,9 +853,10 @@ export const HomePageView: React.FC<HomePageViewProps> = ({
 
                 if (catalogLayoutMode === 'list') {
                   return (
-                    <article
+                    <Desktop3DTiltCard
                       key={product.id}
-                      className="group bg-white rounded-2xl border border-[#E9E6E0]/90 hover:border-[#CFA368]/60 overflow-hidden transition-all duration-300 hover:shadow-[0_18px_40px_-22px_rgba(14,23,36,0.16)] p-3.5 sm:p-4 flex flex-col sm:flex-row gap-5 items-stretch"
+                      maxTilt={2.6}
+                      className="group bg-white rounded-2xl border border-[#E9E6E0]/90 overflow-hidden p-3 sm:p-4 flex flex-col sm:flex-row gap-3.5 sm:gap-5 items-stretch"
                     >
                       <button
                         type="button"
@@ -618,7 +867,9 @@ export const HomePageView: React.FC<HomePageViewProps> = ({
                           <ResilientImage
                             src={coverImage}
                             alt={product.name}
-                            className="w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.04]"
+                            width={640}
+                            height={480}
+                            className="gpa-tilt-media w-full h-full object-cover"
                           />
                         </div>
                       </button>
@@ -688,13 +939,13 @@ export const HomePageView: React.FC<HomePageViewProps> = ({
                           </dl>
                         </div>
 
-                        <div className="pt-2 flex flex-wrap items-center justify-between gap-3">
+                        <div className="pt-3 border-t border-[#F2EFE8] flex flex-wrap items-center justify-between gap-2.5">
                           <button
                             type="button"
                             onClick={() =>
                               onNavigate({ page: 'product-detail', slug: product.slug })
                             }
-                            className="text-xs sm:text-sm font-bold text-[#0E1724] hover:text-[#B08246] inline-flex items-center gap-1.5 transition-colors cursor-pointer"
+                            className="min-h-[40px] text-xs sm:text-sm font-bold text-[#0E1724] hover:text-[#B08246] inline-flex items-center gap-1.5 transition-colors cursor-pointer"
                           >
                             <span>
                               {t(
@@ -712,7 +963,7 @@ export const HomePageView: React.FC<HomePageViewProps> = ({
                             <button
                               type="button"
                               onClick={() => onToggleCompareItem(product.id)}
-                              className={`px-3 py-2 rounded-lg text-xs font-semibold inline-flex items-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap ${
+                              className={`min-h-[40px] px-3 py-2 rounded-lg text-xs font-semibold inline-flex items-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap ${
                                 isCompared
                                   ? 'bg-[#08111C] text-[#DDB47B]'
                                   : 'bg-[#F6F4EF] text-[#4E5969] hover:bg-[#EFEAE0] hover:text-[#0E1724]'
@@ -728,7 +979,7 @@ export const HomePageView: React.FC<HomePageViewProps> = ({
                             <button
                               type="button"
                               onClick={() => onToggleInquiryItem(product)}
-                              className={`px-3.5 py-2 rounded-lg text-xs font-semibold inline-flex items-center gap-1 transition-colors whitespace-nowrap cursor-pointer ${
+                              className={`min-h-[40px] px-3.5 py-2 rounded-lg text-xs font-semibold inline-flex items-center gap-1 transition-colors whitespace-nowrap cursor-pointer ${
                                 isInInquiry
                                   ? 'bg-[#08111C] text-[#DDB47B]'
                                   : 'btn-gold-gradient'
@@ -753,37 +1004,40 @@ export const HomePageView: React.FC<HomePageViewProps> = ({
                           </div>
                         </div>
                       </div>
-                    </article>
+                    </Desktop3DTiltCard>
                   );
                 }
 
                 if (catalogLayoutMode === 'compact') {
                   return (
-                    <article
+                    <Desktop3DTiltCard
                       key={product.id}
-                      className="group bg-white rounded-xl border border-[#E9E6E0]/90 hover:border-[#CFA368]/60 overflow-hidden flex flex-col justify-between transition-all duration-300 hover:-translate-y-0.5 hover:shadow-[0_14px_30px_-18px_rgba(14,23,36,0.15)]"
+                      maxTilt={5.2}
+                      className="group bg-white rounded-xl border border-[#E9E6E0]/90 overflow-hidden flex flex-col justify-between"
                     >
                       <div>
                         <button
                           type="button"
                           onClick={() => onNavigate({ page: 'product-detail', slug: product.slug })}
-                          className="block w-full p-2 pb-0 text-start cursor-pointer"
+                          className="block w-full p-1.5 sm:p-2 pb-0 text-start cursor-pointer"
                         >
                           <div className="aspect-[4/3] w-full rounded-lg overflow-hidden bg-[#F5F2EB]">
                             <ResilientImage
                               src={coverImage}
                               alt={product.name}
-                              className="w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.04]"
+                              width={640}
+                              height={480}
+                              className="gpa-tilt-media w-full h-full object-cover"
                             />
                           </div>
                         </button>
 
-                        <div className="px-3.5 pt-3 pb-2.5">
-                          <div className="flex items-center justify-between gap-2 text-[10px] mb-1.5">
+                        <div className="px-2.5 sm:px-3.5 pt-2.5 sm:pt-3 pb-2">
+                          <div className="flex items-center justify-between gap-1.5 text-[10px] mb-1">
                             <span className="truncate font-semibold text-[#B08246]">
                               {categoryName}
                             </span>
-                            <span className="font-mono shrink-0 text-[#9A8B74]">
+                            <span className="font-mono shrink-0 text-[#9A8B74] hidden min-[390px]:inline">
                               {product.productCode}
                             </span>
                           </div>
@@ -793,9 +1047,9 @@ export const HomePageView: React.FC<HomePageViewProps> = ({
                             onClick={() =>
                               onNavigate({ page: 'product-detail', slug: product.slug })
                             }
-                            className="text-start cursor-pointer"
+                            className="text-start cursor-pointer w-full"
                           >
-                            <h3 className="font-heading-doran text-xs sm:text-[13px] font-bold text-[#0E1724] group-hover:text-[#B08246] transition-colors leading-snug line-clamp-2 mb-1.5">
+                            <h3 className="font-heading-doran text-xs sm:text-[13px] font-bold text-[#0E1724] group-hover:text-[#B08246] transition-colors leading-snug line-clamp-2 min-h-[2.6em] mb-1">
                               {product.name}
                             </h3>
                           </button>
@@ -806,11 +1060,11 @@ export const HomePageView: React.FC<HomePageViewProps> = ({
                         </div>
                       </div>
 
-                      <div className="px-3.5 pt-1 pb-3 flex items-center justify-between gap-1.5">
+                      <div className="px-2.5 sm:px-3.5 pt-2 pb-2.5 border-t border-[#F2EFE8] flex items-center justify-between gap-1">
                         <button
                           type="button"
                           onClick={() => onNavigate({ page: 'product-detail', slug: product.slug })}
-                          className="text-[11px] font-bold text-[#0E1724] hover:text-[#B08246] inline-flex items-center gap-1 transition-colors cursor-pointer whitespace-nowrap"
+                          className="min-h-[34px] text-[11px] font-bold text-[#0E1724] hover:text-[#B08246] inline-flex items-center gap-1 transition-colors cursor-pointer whitespace-nowrap"
                         >
                           <span>{t('جزئیات', 'Dossier', 'Dossier')}</span>
                           <ArrowLeft
@@ -818,66 +1072,69 @@ export const HomePageView: React.FC<HomePageViewProps> = ({
                           />
                         </button>
 
-                        <div className="flex items-center gap-1">
+                        <div className="flex items-center gap-1 shrink-0">
                           <button
                             type="button"
                             onClick={() => onToggleCompareItem(product.id)}
                             title={t('افزودن به جدول مقایسه', 'Compare', 'Comparer')}
                             aria-label={t('مقایسه این اثر', 'Compare specimen', 'Comparer cette pièce')}
-                            className={`p-1.5 rounded-md transition-colors cursor-pointer ${
+                            className={`w-8 h-8 rounded-md flex items-center justify-center transition-colors cursor-pointer ${
                               isCompared
                                 ? 'bg-[#08111C] text-[#DDB47B]'
                                 : 'bg-[#F6F4EF] text-[#4E5969] hover:bg-[#EFEAE0]'
                             }`}
                           >
-                            <Scale className="w-3 h-3" />
+                            <Scale className="w-3.5 h-3.5" />
                           </button>
                           <button
                             type="button"
                             onClick={() => onToggleInquiryItem(product)}
-                            className={`px-2.5 py-1 rounded-md text-[11px] font-semibold inline-flex items-center gap-1 transition-colors whitespace-nowrap cursor-pointer ${
+                            className={`h-8 px-2 sm:px-2.5 rounded-md text-[10px] min-[390px]:text-[11px] font-semibold inline-flex items-center gap-1 transition-colors whitespace-nowrap cursor-pointer ${
                               isInInquiry
                                 ? 'bg-[#08111C] text-[#DDB47B]'
                                 : 'bg-[#F6F4EF] text-[#0E1724] hover:bg-[#EFEAE0]'
                             }`}
                           >
                             {isInInquiry ? (
-                              <Check className="w-3 h-3" />
+                              <Check className="w-3 h-3 shrink-0" />
                             ) : (
-                              <Plus className="w-3 h-3 text-[#B08246]" />
+                              <Plus className="w-3 h-3 text-[#B08246] shrink-0" />
                             )}
                             <span>
                               {isInInquiry
-                                ? t('ثبت‌شده', 'Added', 'Ajouté')
+                                ? t('ثبت', 'Added', 'Ajouté')
                                 : t('استعلام', 'Inquire', 'Devis')}
                             </span>
                           </button>
                         </div>
                       </div>
-                    </article>
+                    </Desktop3DTiltCard>
                   );
                 }
 
                 return (
-                  <article
+                  <Desktop3DTiltCard
                     key={product.id}
-                    className="group bg-white rounded-2xl border border-[#E9E6E0]/90 hover:border-[#CFA368]/60 overflow-hidden flex flex-col transition-all duration-300 hover:-translate-y-0.5 hover:shadow-[0_18px_40px_-22px_rgba(14,23,36,0.16)]"
+                    maxTilt={4.6}
+                    className="group bg-white rounded-2xl border border-[#E9E6E0]/90 overflow-hidden flex flex-col"
                   >
                     <button
                       type="button"
                       onClick={() => onNavigate({ page: 'product-detail', slug: product.slug })}
-                      className="block w-full p-3 pb-0 text-start cursor-pointer"
+                      className="block w-full p-2.5 sm:p-3 pb-0 text-start cursor-pointer"
                     >
                       <div className="aspect-[4/3] w-full rounded-xl overflow-hidden bg-[#F5F2EB]">
                         <ResilientImage
                           src={coverImage}
                           alt={product.name}
-                          className="w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.04]"
+                          width={640}
+                          height={480}
+                          className="gpa-tilt-media w-full h-full object-cover"
                         />
                       </div>
                     </button>
 
-                    <div className="px-5 pt-5 pb-5 flex-1 flex flex-col">
+                    <div className="px-4 pt-3.5 pb-4 sm:px-5 sm:pt-5 sm:pb-5 flex-1 flex flex-col">
                       <div className="flex items-center justify-between gap-2 text-[11px] mb-2">
                         <span className="truncate font-semibold text-[#B08246]">{categoryName}</span>
                         <span className="font-mono shrink-0 text-[#9A8B74]">
@@ -890,7 +1147,7 @@ export const HomePageView: React.FC<HomePageViewProps> = ({
                         onClick={() => onNavigate({ page: 'product-detail', slug: product.slug })}
                         className="text-start cursor-pointer"
                       >
-                        <h3 className="font-heading-doran text-base font-bold text-[#0E1724] group-hover:text-[#B08246] transition-colors leading-snug mb-2">
+                        <h3 className="font-heading-doran text-[15px] sm:text-base font-bold text-[#0E1724] group-hover:text-[#B08246] transition-colors leading-snug mb-2">
                           {product.name}
                         </h3>
                       </button>
@@ -926,11 +1183,11 @@ export const HomePageView: React.FC<HomePageViewProps> = ({
                         )}
                       </dl>
 
-                      <div className="mt-5 flex items-center justify-between gap-2">
+                      <div className="mt-4 pt-3 border-t border-[#F2EFE8] flex flex-wrap items-center justify-between gap-2">
                         <button
                           type="button"
                           onClick={() => onNavigate({ page: 'product-detail', slug: product.slug })}
-                          className="text-xs font-bold text-[#0E1724] hover:text-[#B08246] inline-flex items-center gap-1.5 transition-colors cursor-pointer"
+                          className="min-h-[40px] text-xs font-bold text-[#0E1724] hover:text-[#B08246] inline-flex items-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap"
                         >
                           <span>{t('مشاهده پرونده اثر', 'View Dossier', 'Voir le dossier')}</span>
                           <ArrowLeft
@@ -938,13 +1195,13 @@ export const HomePageView: React.FC<HomePageViewProps> = ({
                           />
                         </button>
 
-                        <div className="flex items-center gap-1.5">
+                        <div className="flex items-center gap-1.5 shrink-0">
                           <button
                             type="button"
                             onClick={() => onToggleCompareItem(product.id)}
                             title={t('افزودن به جدول مقایسه', 'Compare', 'Comparer')}
                             aria-label={t('مقایسه این اثر', 'Compare specimen', 'Comparer cette pièce')}
-                            className={`p-2 rounded-lg text-xs transition-colors cursor-pointer ${
+                            className={`w-10 h-10 rounded-lg flex items-center justify-center text-xs transition-colors cursor-pointer ${
                               isCompared
                                 ? 'bg-[#08111C] text-[#DDB47B]'
                                 : 'bg-[#F6F4EF] text-[#4E5969] hover:bg-[#EFEAE0] hover:text-[#0E1724]'
@@ -955,7 +1212,7 @@ export const HomePageView: React.FC<HomePageViewProps> = ({
                           <button
                             type="button"
                             onClick={() => onToggleInquiryItem(product)}
-                            className={`px-3 py-2 rounded-lg text-xs font-semibold inline-flex items-center gap-1 transition-colors whitespace-nowrap cursor-pointer ${
+                            className={`min-h-[40px] px-3 py-2 rounded-lg text-xs font-semibold inline-flex items-center gap-1 transition-colors whitespace-nowrap cursor-pointer ${
                               isInInquiry
                                 ? 'bg-[#08111C] text-[#DDB47B]'
                                 : 'bg-[#F6F4EF] text-[#0E1724] hover:bg-[#EFEAE0]'
@@ -976,7 +1233,7 @@ export const HomePageView: React.FC<HomePageViewProps> = ({
                         </div>
                       </div>
                     </div>
-                  </article>
+                  </Desktop3DTiltCard>
                 );
               })}
             </div>
@@ -1035,16 +1292,16 @@ export const HomePageView: React.FC<HomePageViewProps> = ({
             <div className="space-y-2">
               <h3 className="font-heading-doran text-base font-bold text-white">
                 {t(
-                  'شناسنامه معتبر و آزمایشگاه گوهرشناسی',
-                  'Independent Laboratory Certification',
-                  'Certifications de Laboratoires Indépendants'
+                  'شناسنامه معتبر و گزارش‌های گوهرشناسی',
+                  'Independent Laboratory Reports',
+                  'Rapports de Laboratoires Indépendants'
                 )}
               </h3>
               <p className="text-xs sm:text-sm text-white/65 leading-relaxed">
                 {t(
-                  'ارزیابی دقیق اصالت، تشخیص بهسازی و صدور یا تطبیق گزارش‌های بین‌المللی GIA، IGI، GRS و آزمایشگاه GPA.',
-                  'Every natural gemstone is documented with verifiable grading, origin testing, and treatment disclosure.',
-                  'Chaque gemme naturelle est documentée avec expertise vérifiable, détermination d’origine et transparence sur les traitements.'
+                  'ارائه‌دهنده نگین‌های طبیعی گوهری با شناسنامه‌های معتبر بین‌المللی GIA, IGI, GRS, HRD و داخلی AGSI.',
+                  'Offering natural gem-quality stones accompanied by recognized international GIA, IGI, GRS, HRD and domestic AGSI reports.',
+                  'Fourniture de gemmes naturelles accompagnées de certificats internationaux GIA, IGI, GRS, HRD et AGSI.'
                 )}
               </p>
             </div>
@@ -1052,16 +1309,16 @@ export const HomePageView: React.FC<HomePageViewProps> = ({
             <div className="space-y-2 md:border-s md:border-white/10 md:ps-8">
               <h3 className="font-heading-doran text-base font-bold text-white">
                 {t(
-                  'تأمین مستقیم از خزانه با شفافیت خاستگاه',
-                  'Direct Mine-to-Vault Sourcing',
-                  'Approvisionnement Direct Mine-au-Coffre'
+                  'زنجیره تأمین مستقیم گوهرها، از معدن تا عرضه',
+                  'Direct Mine-to-Market Gemstone Supply',
+                  'Approvisionnement Direct Mine-au-Marché'
                 )}
               </h3>
               <p className="text-xs sm:text-sm text-white/65 leading-relaxed">
                 {t(
-                  'عرضه مستقیم سنگ‌های تراش‌خورده، کابوشن، راف و کلکسیون‌های ایرانی برای جواهرسازان و کلکسیونرها بدون واسطه.',
-                  'Direct access to faceted gems, cabochons, natural rough, and fine Persian collections for jewelers and collectors.',
-                  'Accès direct aux gemmes facettées, cabochons, bruts naturels et collections persanes pour joailliers et collectionneurs.'
+                  'تأمین و عرضه مستقیم راف‌های جواهری و گوهرهای تراش فست، برای آتلیه‌های طراحی و ساخت جواهرات و کلکسیونرها',
+                  'Direct sourcing and supply of gem-grade rough and faceted gemstones for bespoke jewelry ateliers and collectors.',
+                  'Fourniture directe de bruts joailliers et de gemmes facettées pour ateliers de création et collectionneurs.'
                 )}
               </p>
             </div>
@@ -1069,16 +1326,16 @@ export const HomePageView: React.FC<HomePageViewProps> = ({
             <div className="space-y-2 md:border-s md:border-white/10 md:ps-8">
               <h3 className="font-heading-doran text-base font-bold text-white">
                 {t(
-                  'مقایسه فنی آثار و مشاوره اختصاصی',
-                  'Side-by-Side Comparison & Private Desk',
-                  'Comparaison Technique & Bureau Privé'
+                  'مشاوره و برآورد هزینه ساخت جواهرات سفارشی',
+                  'Bespoke Jewelry Consultation & Cost Estimation',
+                  'Conseil & Estimation pour Joaillerie Sur-Mesure'
                 )}
               </h3>
               <p className="text-xs sm:text-sm text-white/65 leading-relaxed">
                 {t(
-                  'امکان مقایسه هم‌زمان تا ۴ اثر در کنار هم و ثبت یکجای استعلام موجودی و قیمت برای کارگاه‌ها و خریداران.',
-                  'Compare up to 4 stones side by side and submit a single consolidated inquiry directly to our desk.',
-                  'Comparez jusqu’à 4 pierres côte à côte et soumettez une demande consolidée directement à notre bureau.'
+                  'با ارائه مشاوره تخصصی در زمینه طراحی و ساخت جواهرات سفارشی، شما را در انتخاب سبک، نوع فلز، گوهرهای طبیعی مورد نظر و جزئیات ساخت همراهی می‌کنیم. هزینه ساخت بر اساس طرح نهایی، مشخصات مواد اولیه، وزن فلز و پیچیدگی اجرای کار برآورد می‌شود. هدف ما ارائه راهکاری متناسب با سلیقه، انتظارات و بودجه شما، با حفظ کیفیت و ظرافت در ساخت است.',
+                  'We guide you in selecting the style, precious metal, natural gemstones, and craftsmanship details for your bespoke jewelry. Production costs are estimated based on the final design, materials, metal weight, and complexity to match your taste and budget with fine craftsmanship.',
+                  'Nous vous accompagnons dans le choix du style, du métal précieux, des gemmes naturelles et des finitions pour votre pièce sur-mesure. Le devis est établi selon le dessin final, les matériaux, le poids du métal et la complexité de fabrication.'
                 )}
               </p>
             </div>
@@ -1092,15 +1349,15 @@ export const HomePageView: React.FC<HomePageViewProps> = ({
             >
               <span>
                 {t(
-                  'خدمات آزمایشگاه و کارشناسی',
-                  'Gemological Lab Services',
-                  'Services de laboratoire gemmologique'
+                  'خدمات گزارش‌ها و کارشناسی گوهرشناسی',
+                  'Gemological Reports & Expertise',
+                  'Rapports & Expertise Gemmologique'
                 )}
               </span>
               <ArrowLeft className={`w-3.5 h-3.5 ${isLtr ? 'rotate-180' : ''}`} />
             </button>
             <span className="text-[11px] font-mono tracking-[0.18em] text-white/40">
-              GIA · IGI · GRS · GPA LAB
+              GIA · IGI · GRS · HRD · AGSI
             </span>
           </div>
         </div>

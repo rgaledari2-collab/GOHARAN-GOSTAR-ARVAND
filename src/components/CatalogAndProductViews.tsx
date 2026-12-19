@@ -14,6 +14,7 @@ import {
 } from '../data/tradeHouseData';
 import { TradeHouseRoute } from './TradeHouseHeader';
 import { ResilientImage } from './ResilientImage';
+import { Desktop3DTiltCard } from './Desktop3DTiltCard';
 import {
   VaultEmptyState,
   VaultCatalogLoadingPlaceholder,
@@ -99,7 +100,10 @@ export const StandardProductCard: React.FC<ProductCardProps> = ({
   // حالت فهرست باز (Expanded List): چیدمان افقی تحریریه با جزئیات بیشتر و فضای سفید گسترده
   if (layoutMode === 'list') {
     return (
-      <article className="bg-[#FFFFFF] rounded-2xl border border-[#E9E6E0]/90 hover:border-[#CFA368]/60 overflow-hidden group transition-all duration-300 hover:shadow-[0_18px_40px_-22px_rgba(14,23,36,0.16)] p-3.5 sm:p-4 flex flex-col sm:flex-row gap-5 items-stretch">
+      <Desktop3DTiltCard
+        maxTilt={2.6}
+        className="bg-[#FFFFFF] rounded-2xl border border-[#E9E6E0]/90 overflow-hidden group p-3 sm:p-4 flex flex-col sm:flex-row gap-3.5 sm:gap-5 items-stretch"
+      >
         <button
           type="button"
           onClick={() => onNavigate({ page: 'product-detail', slug: product.slug })}
@@ -109,7 +113,9 @@ export const StandardProductCard: React.FC<ProductCardProps> = ({
             <ResilientImage
               src={product.media[0]?.url || ''}
               alt={product.media[0]?.altText || product.name}
-              className="w-full h-full object-cover group-hover:scale-[1.04] transition-transform duration-700 ease-out"
+              width={640}
+              height={480}
+              className="gpa-tilt-media w-full h-full object-cover"
             />
           </div>
         </button>
@@ -199,11 +205,11 @@ export const StandardProductCard: React.FC<ProductCardProps> = ({
             </dl>
           </div>
 
-          <div className="pt-2 flex flex-wrap items-center justify-between gap-3">
+          <div className="pt-3 border-t border-[#F2EFE8] flex flex-wrap items-center justify-between gap-2.5">
             <button
               type="button"
               onClick={() => onNavigate({ page: 'product-detail', slug: product.slug })}
-              className="text-xs sm:text-sm font-bold text-[#0E1724] hover:text-[#B08246] inline-flex items-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap"
+              className="min-h-[40px] text-xs sm:text-sm font-bold text-[#0E1724] hover:text-[#B08246] inline-flex items-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap"
             >
               <span>
                 {tr(
@@ -221,7 +227,7 @@ export const StandardProductCard: React.FC<ProductCardProps> = ({
               <button
                 type="button"
                 onClick={() => onToggleCompareItem(product.id)}
-                className={`px-3 py-2 rounded-lg text-xs font-semibold inline-flex items-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap ${
+                className={`min-h-[40px] px-3 py-2 rounded-lg text-xs font-semibold inline-flex items-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap ${
                   isInCompareList
                     ? 'bg-[#08111C] text-[#DDB47B]'
                     : 'bg-[#F6F4EF] text-[#5A626E] hover:bg-[#EFEAE0] hover:text-[#0E1724]'
@@ -238,7 +244,7 @@ export const StandardProductCard: React.FC<ProductCardProps> = ({
               <button
                 type="button"
                 onClick={() => onToggleInquiryItem(product)}
-                className={`px-4 py-2 text-xs font-bold rounded-lg transition-all cursor-pointer whitespace-nowrap ${
+                className={`min-h-[40px] px-4 py-2 text-xs font-bold rounded-lg transition-all cursor-pointer whitespace-nowrap ${
                   isInInquiryList ? 'bg-[#08111C] text-[#DDB47B]' : 'btn-gold-gradient'
                 }`}
               >
@@ -249,42 +255,47 @@ export const StandardProductCard: React.FC<ProductCardProps> = ({
             </div>
           </div>
         </div>
-      </article>
+      </Desktop3DTiltCard>
     );
   }
 
-  // حالت شبکه فشرده (Compact Grid): نمایش متراکم‌تر با تاکید بر تصویر و اسکن سریع
+  // حالت شبکه فشرده (Compact Grid): نمایش متراکم‌تر با تاکید بر تصویر و تناسب موبایل
   if (layoutMode === 'compact') {
     return (
-      <article className="bg-[#FFFFFF] rounded-xl border border-[#E9E6E0]/90 hover:border-[#CFA368]/60 overflow-hidden flex flex-col justify-between h-full group transition-all duration-300 hover:-translate-y-0.5 hover:shadow-[0_14px_30px_-18px_rgba(14,23,36,0.15)]">
+      <Desktop3DTiltCard
+        maxTilt={5.2}
+        className="bg-[#FFFFFF] rounded-xl border border-[#E9E6E0]/90 overflow-hidden flex flex-col justify-between h-full group"
+      >
         <div>
           <button
             type="button"
             onClick={() => onNavigate({ page: 'product-detail', slug: product.slug })}
-            className="block w-full p-2 pb-0 text-start cursor-pointer"
+            className="block w-full p-1.5 sm:p-2 pb-0 text-start cursor-pointer"
           >
             <div className="aspect-[4/3] w-full rounded-lg bg-[#F5F2EB] overflow-hidden">
               <ResilientImage
                 src={product.media[0]?.url || ''}
                 alt={product.media[0]?.altText || product.name}
-                className="w-full h-full object-cover group-hover:scale-[1.04] transition-transform duration-700 ease-out"
+                width={640}
+                height={480}
+                className="gpa-tilt-media w-full h-full object-cover"
               />
             </div>
           </button>
 
-          <div className="px-3.5 pt-3 pb-2.5">
-            <div className="flex items-center justify-between gap-2 text-[10px] mb-1.5">
+          <div className="px-2.5 sm:px-3.5 pt-2.5 sm:pt-3 pb-2">
+            <div className="flex items-center justify-between gap-1.5 text-[10px] mb-1">
               <span className="font-semibold text-[#B08246] truncate">
                 {primaryCategory?.name || tr('گروه کالا', 'Category', 'Catégorie')}
               </span>
-              <span className="font-mono-index text-[#9A8B74] shrink-0">
+              <span className="font-mono-index text-[#9A8B74] shrink-0 hidden min-[390px]:inline">
                 {product.productCode}
               </span>
             </div>
 
             <h3
               onClick={() => onNavigate({ page: 'product-detail', slug: product.slug })}
-              className="font-heading-doran text-xs sm:text-[13px] font-bold text-[#0E1724] group-hover:text-[#B08246] transition-colors leading-snug line-clamp-2 mb-2 cursor-pointer"
+              className="font-heading-doran text-xs sm:text-[13px] font-bold text-[#0E1724] group-hover:text-[#B08246] transition-colors leading-snug line-clamp-2 min-h-[2.6em] mb-1 cursor-pointer"
             >
               {product.name}
             </h3>
@@ -295,19 +306,19 @@ export const StandardProductCard: React.FC<ProductCardProps> = ({
           </div>
         </div>
 
-        <div className="px-3.5 pt-1 pb-3 flex items-center justify-between gap-1.5">
+        <div className="px-2.5 sm:px-3.5 pt-2 pb-2.5 border-t border-[#F2EFE8] flex items-center justify-between gap-1">
           <button
             type="button"
             onClick={() => onNavigate({ page: 'product-detail', slug: product.slug })}
-            className="text-[11px] font-bold text-[#0E1724] hover:text-[#B08246] inline-flex items-center gap-1 transition-colors cursor-pointer whitespace-nowrap"
+            className="min-h-[34px] text-[11px] font-bold text-[#0E1724] hover:text-[#B08246] inline-flex items-center gap-1 transition-colors cursor-pointer whitespace-nowrap"
           >
-            <span>{tr('جزئیات', 'Details', 'Détails')}</span>
+            <span>{tr('جزئیات', 'Dossier', 'Dossier')}</span>
             <ArrowLeft
               className={`w-3 h-3 text-[#B08246] ${isLtr ? 'rotate-180' : ''}`}
             />
           </button>
 
-          <div className="flex items-center gap-1">
+          <div className="flex items-center gap-1 shrink-0">
             <button
               type="button"
               onClick={() => onToggleCompareItem(product.id)}
@@ -317,50 +328,55 @@ export const StandardProductCard: React.FC<ProductCardProps> = ({
                   : tr('مقایسه', 'Compare', 'Comparer')
               }
               aria-label={tr('مقایسه این اثر', 'Compare item', 'Comparer cette pièce')}
-              className={`p-1.5 rounded-md transition-colors cursor-pointer ${
+              className={`w-8 h-8 rounded-md flex items-center justify-center transition-colors cursor-pointer ${
                 isInCompareList
                   ? 'bg-[#08111C] text-[#DDB47B]'
                   : 'bg-[#F6F4EF] text-[#5A626E] hover:bg-[#EFEAE0]'
               }`}
             >
-              <Scale className="w-3 h-3" />
+              <Scale className="w-3.5 h-3.5" />
             </button>
             <button
               type="button"
               onClick={() => onToggleInquiryItem(product)}
-              className={`px-2.5 py-1 text-[11px] font-bold rounded-md transition-all cursor-pointer whitespace-nowrap ${
+              className={`h-8 px-2 sm:px-2.5 text-[10px] min-[390px]:text-[11px] font-bold rounded-md inline-flex items-center transition-all cursor-pointer whitespace-nowrap ${
                 isInInquiryList ? 'bg-[#08111C] text-[#DDB47B]' : 'btn-gold-gradient'
               }`}
             >
               {isInInquiryList
-                ? tr('ثبت‌شده', 'Added', 'Ajouté')
+                ? tr('ثبت', 'Added', 'Ajouté')
                 : tr('+ استعلام', '+ Inquire', '+ Devis')}
             </button>
           </div>
         </div>
-      </article>
+      </Desktop3DTiltCard>
     );
   }
 
   return (
-    <article className="bg-[#FFFFFF] rounded-2xl border border-[#E9E6E0]/90 hover:border-[#CFA368]/60 overflow-hidden flex flex-col justify-between h-full group transition-all duration-300 hover:-translate-y-0.5 hover:shadow-[0_18px_40px_-22px_rgba(14,23,36,0.16)]">
+    <Desktop3DTiltCard
+      maxTilt={4.6}
+      className="bg-[#FFFFFF] rounded-2xl border border-[#E9E6E0]/90 overflow-hidden flex flex-col justify-between h-full group"
+    >
       <div>
         <button
           type="button"
           onClick={() => onNavigate({ page: 'product-detail', slug: product.slug })}
-          className="block w-full p-3 pb-0 text-start cursor-pointer"
+          className="block w-full p-2.5 sm:p-3 pb-0 text-start cursor-pointer"
         >
           <div className="aspect-[4/3] w-full rounded-xl bg-[#F5F2EB] overflow-hidden">
             <ResilientImage
               src={product.media[0]?.url || ''}
               alt={product.media[0]?.altText || product.name}
-              className="w-full h-full object-cover group-hover:scale-[1.04] transition-transform duration-700 ease-out"
+              width={640}
+              height={480}
+              className="gpa-tilt-media w-full h-full object-cover"
             />
           </div>
         </button>
 
-        <div className="px-5 pt-5 pb-4">
-          <div className="flex items-center justify-between gap-3 text-[11px] mb-2.5">
+        <div className="px-4 pt-3.5 pb-3.5 sm:px-5 sm:pt-5 sm:pb-4">
+          <div className="flex items-center justify-between gap-3 text-[11px] mb-2">
             <span className="font-semibold text-[#B08246] truncate">
               {primaryCategory?.name || tr('گروه کالا', 'Category', 'Catégorie')}
             </span>
@@ -371,14 +387,14 @@ export const StandardProductCard: React.FC<ProductCardProps> = ({
 
           <h3
             onClick={() => onNavigate({ page: 'product-detail', slug: product.slug })}
-            className="font-heading-doran text-base font-bold text-[#0E1724] group-hover:text-[#B08246] transition-colors leading-snug line-clamp-2 mb-3 cursor-pointer"
+            className="font-heading-doran text-[15px] sm:text-base font-bold text-[#0E1724] group-hover:text-[#B08246] transition-colors leading-snug line-clamp-2 mb-2.5 cursor-pointer"
           >
             {product.name}
           </h3>
 
           <span
             aria-hidden="true"
-            className="block h-[1.5px] w-7 bg-[#C89D62]/70 group-hover:w-12 transition-all duration-300 mb-4"
+            className="block h-[1.5px] w-7 bg-[#C89D62]/70 group-hover:w-12 transition-all duration-300 mb-3.5"
           />
 
           <div className="space-y-2 text-xs">
@@ -427,17 +443,17 @@ export const StandardProductCard: React.FC<ProductCardProps> = ({
         </div>
       </div>
 
-      <div className="px-5 pt-2 pb-5 flex items-center justify-between gap-2">
+      <div className="px-4 pt-3 pb-4 sm:px-5 sm:pb-5 border-t border-[#F2EFE8] flex flex-wrap items-center justify-between gap-2">
         <button
           type="button"
           onClick={() => onNavigate({ page: 'product-detail', slug: product.slug })}
-          className="text-xs font-bold text-[#0E1724] hover:text-[#B08246] inline-flex items-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap"
+          className="min-h-[40px] text-xs font-bold text-[#0E1724] hover:text-[#B08246] inline-flex items-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap"
         >
           <span>{tr('مشخصات فنی', 'Specifications', 'Spécifications')}</span>
           <ArrowLeft className={`w-3.5 h-3.5 text-[#B08246] ${isLtr ? 'rotate-180' : ''}`} />
         </button>
 
-        <div className="flex items-center gap-1.5">
+        <div className="flex items-center gap-1.5 shrink-0">
           <button
             type="button"
             onClick={() => onToggleCompareItem(product.id)}
@@ -447,7 +463,7 @@ export const StandardProductCard: React.FC<ProductCardProps> = ({
                 : tr('مقایسه', 'Compare', 'Comparer')
             }
             aria-label={tr('مقایسه این اثر', 'Compare item', 'Comparer cette pièce')}
-            className={`p-2 rounded-lg transition-colors cursor-pointer ${
+            className={`w-10 h-10 rounded-lg flex items-center justify-center transition-colors cursor-pointer ${
               isInCompareList
                 ? 'bg-[#08111C] text-[#DDB47B]'
                 : 'bg-[#F6F4EF] text-[#5A626E] hover:bg-[#EFEAE0] hover:text-[#0E1724]'
@@ -459,7 +475,7 @@ export const StandardProductCard: React.FC<ProductCardProps> = ({
           <button
             type="button"
             onClick={() => onToggleInquiryItem(product)}
-            className={`px-3.5 py-1.5 text-xs font-bold rounded-lg transition-all cursor-pointer whitespace-nowrap ${
+            className={`min-h-[40px] px-3.5 py-2 text-xs font-bold rounded-lg transition-all cursor-pointer whitespace-nowrap ${
               isInInquiryList ? 'bg-[#08111C] text-[#DDB47B]' : 'btn-gold-gradient'
             }`}
           >
@@ -469,7 +485,7 @@ export const StandardProductCard: React.FC<ProductCardProps> = ({
           </button>
         </div>
       </div>
-    </article>
+    </Desktop3DTiltCard>
   );
 };
 
@@ -1121,7 +1137,7 @@ export const ProductDirectoryView: React.FC<ProductDirectoryViewProps> = ({
   return (
     <div className="pb-16 bg-[#FAF9F6]">
       {/* ۱. هدر کاتالوگ با جست‌وجوی یکپارچه داخل هیرو */}
-      <section className="relative bg-[#08111C] text-white overflow-hidden pt-9 pb-20 lg:pt-12 lg:pb-24">
+      <section className="relative bg-[#08111C] text-white overflow-hidden pt-6 pb-14 sm:pt-9 sm:pb-20 lg:pt-12 lg:pb-24">
         <div className="absolute inset-0 z-0 overflow-hidden">
           <div
             key={activeCategory?.slug || 'all-catalog'}
@@ -1138,18 +1154,18 @@ export const ProductDirectoryView: React.FC<ProductDirectoryViewProps> = ({
                       'Catalogue Complet des Gemmes & Collections'
                     )
               }
-              className="w-full h-full object-cover object-center"
+              className="w-full h-full object-cover object-center brightness-[1.12] contrast-[1.04] saturate-[1.08]"
             />
           </div>
           <div className="absolute inset-0 hero-diagonal-overlay" />
           <div className="absolute inset-0 hero-diagonal-beam pointer-events-none" />
         </div>
 
-        <div className="relative z-10 max-w-[1400px] mx-auto px-4 sm:px-8 space-y-5">
+        <div className="relative z-10 max-w-[1400px] mx-auto px-4 sm:px-8 space-y-4 sm:space-y-5">
           {/* مسیر صفحه */}
           <nav
             aria-label={tr('مسیر صفحه', 'Breadcrumb', 'Fil d’Ariane')}
-            className="flex items-center gap-2 text-xs text-white/70"
+            className="flex flex-wrap items-center gap-2 text-xs text-white/70"
           >
             <button
               type="button"
@@ -1170,8 +1186,8 @@ export const ProductDirectoryView: React.FC<ProductDirectoryViewProps> = ({
             )}
           </nav>
 
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-end">
-            <div className="lg:col-span-7 space-y-3">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 sm:gap-8 items-end">
+            <div className="lg:col-span-7 space-y-2.5 sm:space-y-3">
               <div className="flex items-center gap-2 text-xs font-bold text-[#DDB47B]">
                 <span className="w-0.5 h-3.5 bg-[#DDB47B] inline-block" />
                 <span>
@@ -1182,7 +1198,7 @@ export const ProductDirectoryView: React.FC<ProductDirectoryViewProps> = ({
                   )}
                 </span>
               </div>
-              <h1 className="font-heading-doran text-3xl sm:text-4xl lg:text-5xl font-black leading-tight">
+              <h1 className="font-heading-doran text-2xl min-[390px]:text-3xl sm:text-4xl lg:text-5xl font-black leading-tight">
                 <span className="text-white">
                   {activeCategory
                     ? activeCategory.name
@@ -1192,11 +1208,11 @@ export const ProductDirectoryView: React.FC<ProductDirectoryViewProps> = ({
                   {tr('و مسیرهای تأمین', '& Supply Channels', '& Sources d’Approvisionnement')}
                 </span>
               </h1>
-              <p className="text-xs sm:text-sm text-white/80 leading-relaxed max-w-2xl">
+              <p className="text-xs sm:text-sm text-white/85 leading-relaxed max-w-2xl">
                 {activeCategory
                   ? activeCategory.description
                   : tr(
-                      'جست‌وجو و فیلتر تخصصی در گوهرسنگ‌های تراش‌خورده، کابوشن، راف، جواهرات فاخر، مروارید و کلکسیون‌های اصیل ایرانی بر اساس نام، کد اثر و مشخصات گوهرشناسی.',
+                      'جست‌وجو و فیلتر تخصصی در گوهرسنگ‌های تراش فست، کابوشن، راف، جواهرات فاخر، مروارید و کلکسیون‌های اصیل ایرانی بر اساس نام، کد اثر و مشخصات گوهرشناسی.',
                       'Search and filter certified faceted, cabochon, and rough gemstones, fine jewelry, cultured pearls, and Persian heritage collections by name, code, and gemological specification.',
                       'Recherchez et filtrez nos gemmes facettées, cabochons, bruts naturels, créations joaillières, perles et collections persanes par nom, référence ou critère gemmologique.'
                     )}
@@ -1213,9 +1229,9 @@ export const ProductDirectoryView: React.FC<ProductDirectoryViewProps> = ({
                   'Search Product Catalog',
                   'Rechercher dans le catalogue'
                 )}
-                className="hero-search-bar-focus rounded-xl p-1.5 flex items-center gap-2"
+                className="hero-search-bar-focus rounded-xl p-1 sm:p-1.5 flex items-center gap-1.5 sm:gap-2"
               >
-                <div className="ps-3 text-[#68707A] hero-search-icon">
+                <div className="ps-2.5 sm:ps-3 text-[#68707A] hero-search-icon">
                   <Search className="w-4 h-4" />
                 </div>
                 <input
@@ -1227,20 +1243,20 @@ export const ProductDirectoryView: React.FC<ProductDirectoryViewProps> = ({
                     'Search gemstones, jewelry, collections, brand or code...',
                     'Rechercher gemme, bijou, collection ou code...'
                   )}
-                  className="flex-1 bg-transparent text-[#0E1724] placeholder:text-[#7B838E] text-xs sm:text-sm py-2.5 px-2 outline-none"
+                  className="flex-1 min-w-0 bg-transparent text-[#0E1724] placeholder:text-[#7B838E] text-xs sm:text-sm py-2.5 px-1.5 sm:px-2 outline-none"
                 />
                 {searchQuery && (
                   <button
                     type="button"
                     onClick={() => setSearchQuery('')}
-                    className="text-xs text-[#5A626E] hover:text-[#0E1724] px-2 cursor-pointer"
+                    className="text-xs text-[#5A626E] hover:text-[#0E1724] px-1.5 sm:px-2 cursor-pointer shrink-0"
                   >
                     {tr('پاک کردن', 'Clear', 'Effacer')}
                   </button>
                 )}
                 <button
                   type="submit"
-                  className="btn-gold-gradient h-10 px-6 rounded-lg text-xs sm:text-sm font-bold shrink-0 cursor-pointer"
+                  className="btn-gold-gradient h-10 px-4 sm:px-6 rounded-lg text-xs sm:text-sm font-bold shrink-0 cursor-pointer"
                 >
                   {tr('جستجو', 'Search', 'Rechercher')}
                 </button>
@@ -1284,7 +1300,7 @@ export const ProductDirectoryView: React.FC<ProductDirectoryViewProps> = ({
       </section>
 
       {/* ۲. نوار دسته‌بندی شناور روی لبه هیرو */}
-      <section className="relative z-20 -mt-10 max-w-[1400px] mx-auto px-4 sm:px-8">
+      <section className="relative z-20 -mt-8 sm:-mt-10 max-w-[1400px] mx-auto px-4 sm:px-8">
         <div className="bg-[#FFFFFF] rounded-2xl shadow-[0_16px_40px_rgba(8,17,28,0.10)] border border-[#E9E6E0] p-3 sm:p-4 flex items-center justify-between gap-4 overflow-x-auto no-scrollbar">
           <div className="flex items-center gap-2">
             <button
@@ -1691,21 +1707,21 @@ export const CategoryLandingView: React.FC<CategoryLandingViewProps> = ({
   return (
     <div className="pb-16 bg-[#FAF9F6]">
       {/* ۱. هیرو سرمه‌ای تیره با افکت Ken Burns */}
-      <section className="relative bg-[#08111C] text-white overflow-hidden pt-10 pb-24 lg:pt-14 lg:pb-28">
+      <section className="relative bg-[#08111C] text-white overflow-hidden pt-7 pb-16 sm:pt-10 sm:pb-24 lg:pt-14 lg:pb-28">
         <div className="absolute inset-0 z-0 overflow-hidden">
           <div key={category.slug} className="w-full h-full animate-ken-burns">
             <ResilientImage
               src={category.image}
               alt={category.name}
-              className="w-full h-full object-cover object-center"
+              className="w-full h-full object-cover object-center brightness-[1.12] contrast-[1.04] saturate-[1.08]"
             />
           </div>
           <div className="absolute inset-0 hero-diagonal-overlay" />
           <div className="absolute inset-0 hero-diagonal-beam pointer-events-none" />
         </div>
 
-        <div className="relative z-10 max-w-[1400px] mx-auto px-4 sm:px-8 space-y-5">
-          <nav className="flex items-center gap-2 text-xs text-white/70">
+        <div className="relative z-10 max-w-[1400px] mx-auto px-4 sm:px-8 space-y-4 sm:space-y-5">
+          <nav className="flex flex-wrap items-center gap-2 text-xs text-white/70">
             <button
               type="button"
               onClick={() => onNavigate({ page: 'home' })}
@@ -1737,7 +1753,7 @@ export const CategoryLandingView: React.FC<CategoryLandingViewProps> = ({
             <span className="font-bold text-[#DDB47B]">{category.name}</span>
           </nav>
 
-          <div className="max-w-2xl space-y-4">
+          <div className="max-w-2xl space-y-3.5 sm:space-y-4">
             <div className="flex items-center gap-2 text-xs font-bold text-[#DDB47B]">
               <span className="w-0.5 h-3.5 bg-[#DDB47B] inline-block" />
               <span>
@@ -1748,9 +1764,9 @@ export const CategoryLandingView: React.FC<CategoryLandingViewProps> = ({
                 )}
               </span>
             </div>
-            <h1 className="font-heading-doran text-3xl sm:text-4xl lg:text-5xl font-black leading-tight">
+            <h1 className="font-heading-doran text-2xl min-[390px]:text-3xl sm:text-4xl lg:text-5xl font-black leading-tight">
               <span className="text-white block">{category.name}</span>
-              <span className="text-gold-champagne block mt-1 text-2xl sm:text-3xl">
+              <span className="text-gold-champagne block mt-1 text-lg min-[390px]:text-2xl sm:text-3xl">
                 {tr(
                   'تأمین مستقیم و شبکه همکاران مجاز',
                   'Direct GPA Supply & Authorized Partner Network',
@@ -1761,11 +1777,11 @@ export const CategoryLandingView: React.FC<CategoryLandingViewProps> = ({
             <p className="text-xs sm:text-sm text-white/85 leading-relaxed">
               {category.description}
             </p>
-            <div className="flex flex-wrap items-center gap-3 pt-2">
+            <div className="flex flex-col sm:flex-row flex-wrap items-stretch sm:items-center gap-2.5 sm:gap-3 pt-1">
               <button
                 type="button"
                 onClick={() => onNavigate({ page: 'inquiry', initialType: 'supply_quote' })}
-                className="btn-gold-gradient px-6 py-3 rounded-xl text-xs font-bold cursor-pointer"
+                className="btn-gold-gradient min-h-[44px] px-5 py-3 rounded-xl text-xs font-bold inline-flex items-center justify-center cursor-pointer"
               >
                 {tr(
                   'استعلام شرایط عرضه این گروه',
@@ -1776,7 +1792,7 @@ export const CategoryLandingView: React.FC<CategoryLandingViewProps> = ({
               <button
                 type="button"
                 onClick={() => onNavigate({ page: 'products', categorySlug: category.slug })}
-                className="px-5 py-3 rounded-xl bg-white/10 hover:bg-white/15 border border-white/20 text-white text-xs font-bold cursor-pointer"
+                className="min-h-[44px] px-5 py-3 rounded-xl bg-white/10 hover:bg-white/15 border border-white/20 text-white text-xs font-bold inline-flex items-center justify-center cursor-pointer"
               >
                 {tr('فیلتر فنی در کاتالوگ ←', 'Filter in Catalog →', 'Filtrer au catalogue →')}
               </button>
@@ -1785,10 +1801,10 @@ export const CategoryLandingView: React.FC<CategoryLandingViewProps> = ({
         </div>
       </section>
 
-      {/* ۲. کارت شناور زیرگروه‌ها و راهنمای انتخاب فنی */}
-      <section className="relative z-20 -mt-14 max-w-[1400px] mx-auto px-4 sm:px-8">
+      {/* ۲. کارت شناور زیرگروه‌ها */}
+      <section className="relative z-20 -mt-10 sm:-mt-14 max-w-[1400px] mx-auto px-4 sm:px-8">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-          <div className="lg:col-span-7 bg-[#FFFFFF] rounded-2xl shadow-xl border border-[#E9E6E0] p-6 lg:p-8">
+          <div className="lg:col-span-12 bg-[#FFFFFF] rounded-2xl shadow-xl border border-[#E9E6E0] p-6 lg:p-8">
             <div className="flex items-center justify-between pb-3 mb-5 border-b border-[#E9E6E0]">
               <h2 className="font-heading-doran text-lg font-black text-[#0E1724]">
                 {tr('زیرگروه‌های تخصصی این خانواده', 'Specialized Subcategories', 'Sous-catégories spécialisées')}
@@ -1832,33 +1848,6 @@ export const CategoryLandingView: React.FC<CategoryLandingViewProps> = ({
                 )}
               </p>
             )}
-          </div>
-
-          <div className="lg:col-span-5 bg-[#0B1726] text-white rounded-2xl shadow-xl border border-white/10 p-6 lg:p-8">
-            <div className="flex items-center justify-between pb-3 mb-5 border-b border-white/10">
-              <h2 className="font-heading-doran text-lg font-black text-white">
-                {tr(
-                  'نکات کلیدی پیش از ثبت استعلام',
-                  'Key Criteria Before Submitting an Inquiry',
-                  'Critères Essentiels Avant Demande'
-                )}
-              </h2>
-            </div>
-            <ul className="space-y-3.5">
-              {category.selectionCriteria.map((crit, idx) => (
-                <li
-                  key={idx}
-                  className="flex items-start gap-2.5 text-xs text-white/85 leading-relaxed"
-                >
-                  <span className="font-heading-doran text-xs font-black text-[#DDB47B] tabular-nums shrink-0">
-                    {isLtr
-                      ? `${EN_DIGITS[idx] || `0${idx + 1}`}.`
-                      : `${PERSIAN_DIGITS[idx] || `۰${idx + 1}`}.`}
-                  </span>
-                  <span>{crit}</span>
-                </li>
-              ))}
-            </ul>
           </div>
         </div>
       </section>
@@ -2036,11 +2025,11 @@ export const ProductDetailView: React.FC<ProductDetailViewProps> = ({
   return (
     <div className="pb-20 bg-[#FAF9F6]">
       {/* ۱. نوار سرمه‌ای فشرده بالای صفحه محصول */}
-      <section className="relative bg-[#08111C] text-white overflow-hidden pt-8 pb-20 lg:pt-10 lg:pb-24">
+      <section className="relative bg-[#08111C] text-white overflow-hidden pt-6 pb-16 sm:pt-8 sm:pb-20 lg:pt-10 lg:pb-24">
         <div className="absolute inset-0 hero-diagonal-overlay" />
         <div className="absolute inset-0 hero-diagonal-beam pointer-events-none" />
 
-        <div className="relative z-10 max-w-[1400px] mx-auto px-4 sm:px-8 flex flex-wrap items-center justify-between gap-4">
+        <div className="relative z-10 max-w-[1400px] mx-auto px-4 sm:px-8 flex flex-wrap items-center justify-between gap-3 sm:gap-4">
           <nav
             aria-label={tr('مسیر صفحه', 'Breadcrumb', 'Fil d’Ariane')}
             className="flex flex-wrap items-center gap-2 text-xs text-white/70"
@@ -2088,9 +2077,9 @@ export const ProductDetailView: React.FC<ProductDetailViewProps> = ({
       </section>
 
       {/* ۲. ویترین دو ستونه محصول و شناسنامه بازرگانی */}
-      <section className="relative z-20 -mt-12 max-w-[1400px] mx-auto px-4 sm:px-8">
-        <div className="bg-[#FFFFFF] rounded-2xl shadow-[0_20px_50px_rgba(8,17,28,0.12)] border border-[#E9E6E0] p-6 lg:p-10">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12">
+      <section className="relative z-20 -mt-10 sm:-mt-12 max-w-[1400px] mx-auto px-4 sm:px-8">
+        <div className="bg-[#FFFFFF] rounded-2xl shadow-[0_20px_50px_rgba(8,17,28,0.12)] border border-[#E9E6E0] p-4 sm:p-6 lg:p-10">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 sm:gap-8 lg:gap-12">
             {/* گالری محصول مجهز به ذره‌بین گوهرشناسی */}
             <div className="lg:col-span-6 space-y-4">
               <div
@@ -2107,13 +2096,16 @@ export const ProductDetailView: React.FC<ProductDetailViewProps> = ({
                 <ResilientImage
                   src={activeMedia?.url || ''}
                   alt={activeMedia?.altText || product.name}
+                  width={800}
+                  height={600}
                   className="w-full h-full object-cover"
                 />
 
                 {/* نشان راهنمای ذره‌بین گوهرشناسی */}
-                <div className="absolute top-3 end-3 z-20 pointer-events-none bg-[#08111C]/85 backdrop-blur-md text-[#DDB47B] border border-[#DDB47B]/45 px-3 py-1 rounded-full text-[11px] font-bold flex items-center gap-1.5 shadow-md">
-                  <Search className="w-3.5 h-3.5" />
-                  <span>
+                <div className="absolute top-2.5 end-2.5 sm:top-3 sm:end-3 z-20 pointer-events-none bg-[#08111C]/85 backdrop-blur-md text-[#DDB47B] border border-[#DDB47B]/45 px-2.5 sm:px-3 py-1 rounded-full text-[10px] sm:text-[11px] font-bold flex items-center gap-1.5 shadow-md">
+                  <Search className="w-3 h-3 sm:w-3.5 sm:h-3.5" />
+                  <span className="sm:hidden">{tr('۱۰x', '10x Loupe', 'Loupe 10x')}</span>
+                  <span className="hidden sm:inline">
                     {tr(
                       'ذره‌بین گوهرشناسی ۱۰x (حرکت موس)',
                       '10x Gemological Loupe (Hover)',
@@ -2164,42 +2156,6 @@ export const ProductDetailView: React.FC<ProductDetailViewProps> = ({
                   ))}
                 </div>
               )}
-
-              {/* شناسنامه خلاصه فیلدهای گوهرشناسی */}
-              <div className="bg-[#08111C] text-white rounded-xl border border-[#DDB47B]/40 p-4 grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
-                <div>
-                  <span className="text-white/60 block text-[10px]">
-                    {tr('مرجع گواهی:', 'Lab Authority:', 'Laboratoire :')}
-                  </span>
-                  <strong className="font-mono-index text-[#DDB47B]">
-                    {product.attributes['attr-lab'] || 'GIA / IR-LAB'}
-                  </strong>
-                </div>
-                <div>
-                  <span className="text-white/60 block text-[10px]">
-                    {tr('درجه پاکی / گرید:', 'Clarity / Grade:', 'Pureté / Grade :')}
-                  </span>
-                  <strong className="text-white">
-                    {product.attributes['attr-grade-std'] || 'VVS / Certified'}
-                  </strong>
-                </div>
-                <div>
-                  <span className="text-white/60 block text-[10px]">
-                    {tr('منشأ و خاستگاه:', 'Mine / Origin:', 'Origine :')}
-                  </span>
-                  <strong className="text-white">
-                    {product.attributes['attr-origin'] || product.originInfo}
-                  </strong>
-                </div>
-                <div>
-                  <span className="text-white/60 block text-[10px]">
-                    {tr('وضعیت موجودی:', 'Archive Sync:', 'Statut Coffre :')}
-                  </span>
-                  <strong className="text-emerald-400">
-                    {tr('تأییدشده (خزانه GPA)', 'Verified (GPA Vault)', 'Certifié (Coffre GPA)')}
-                  </strong>
-                </div>
-              </div>
             </div>
 
             {/* شناسنامه مدخل و تفکیک برند از مسیر عرضه */}
@@ -2290,7 +2246,7 @@ export const ProductDetailView: React.FC<ProductDetailViewProps> = ({
               </div>
 
               {/* دکمه‌های اقدام اصلی صفحه محصول */}
-              <div className="pt-2 flex flex-wrap items-center gap-3">
+              <div className="pt-2 flex flex-wrap items-center gap-2.5 sm:gap-3">
                 <button
                   type="button"
                   onClick={() =>
@@ -2300,7 +2256,7 @@ export const ProductDetailView: React.FC<ProductDetailViewProps> = ({
                       preselectedProductId: product.id,
                     })
                   }
-                  className="btn-gold-gradient px-6 py-3.5 rounded-xl text-xs sm:text-sm font-bold shadow-md cursor-pointer"
+                  className="btn-gold-gradient w-full sm:w-auto min-h-[44px] px-6 py-3 rounded-xl text-xs sm:text-sm font-bold shadow-md inline-flex items-center justify-center cursor-pointer"
                 >
                   {tr(
                     'درخواست اطلاعات و شرایط عرضه',
@@ -2312,37 +2268,37 @@ export const ProductDetailView: React.FC<ProductDetailViewProps> = ({
                 <button
                   type="button"
                   onClick={() => onToggleInquiryItem(product)}
-                  className={`px-5 py-3.5 text-xs sm:text-sm font-bold rounded-xl border transition-colors flex items-center gap-2 cursor-pointer ${
+                  className={`flex-1 sm:flex-initial min-h-[44px] px-4 sm:px-5 py-3 text-xs sm:text-sm font-bold rounded-xl border transition-colors inline-flex items-center justify-center gap-2 cursor-pointer whitespace-nowrap ${
                     isInInquiryList
                       ? 'bg-[#08111C] text-[#DDB47B] border-[#08111C]'
                       : 'bg-[#F6F5F2] text-[#0E1724] border-[#E9E6E0] hover:border-[#CFA368]'
                   }`}
                 >
-                  <ClipboardList className="w-4 h-4 text-[#B88746]" />
+                  <ClipboardList className="w-4 h-4 text-[#B88746] shrink-0" />
                   <span>
                     {isInInquiryList
                       ? tr(
-                          'موجود در فهرست من (حذف)',
-                          'In My Inquiry List (Remove)',
-                          'Dans ma sélection (Retirer)'
+                          'در فهرست من (حذف)',
+                          'In My List (Remove)',
+                          'Sélectionné (Retirer)'
                         )
-                      : tr('افزودن به فهرست استعلام', 'Add to Inquiry List', 'Ajouter au devis')}
+                      : tr('افزودن به استعلام', 'Add to Inquiry', 'Ajouter au devis')}
                   </span>
                 </button>
 
                 <button
                   type="button"
                   onClick={() => onToggleCompareItem(product.id)}
-                  className={`px-4 py-3.5 text-xs font-bold rounded-xl border transition-colors flex items-center gap-1.5 cursor-pointer ${
+                  className={`flex-1 sm:flex-initial min-h-[44px] px-4 py-3 text-xs font-bold rounded-xl border transition-colors inline-flex items-center justify-center gap-1.5 cursor-pointer whitespace-nowrap ${
                     isInCompareList
                       ? 'bg-[#08111C] text-[#DDB47B] border-[#08111C]'
                       : 'bg-[#FFFFFF] text-[#0E1724] border-[#E9E6E0] hover:border-[#CFA368]'
                   }`}
                 >
-                  <Scale className="w-4 h-4 text-[#B88746]" />
+                  <Scale className="w-4 h-4 text-[#B88746] shrink-0" />
                   <span>
                     {isInCompareList
-                      ? tr('در برگه مقایسه', 'In Compare Sheet', 'Dans le comparateur')
+                      ? tr('در مقایسه', 'In Compare', 'En comparaison')
                       : tr('مقایسه', 'Compare', 'Comparer')}
                   </span>
                 </button>
@@ -2578,9 +2534,9 @@ export const ProductDetailView: React.FC<ProductDetailViewProps> = ({
               <div className="bg-[#FFFFFF] rounded-2xl border border-[#E9E6E0] p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                 <p className="text-xs text-[#0E1724]">
                   {tr(
-                    'گزارش رسمی گوهرشناسی (GIA / IGI / GRS یا GPA Reports) منطبق با کد این اثر همراه با پاسخ استعلام ارسال می‌شود.',
-                    'Official gemological reports (GIA / IGI / GRS or GPA Reports) specific to this item are provided with your inquiry response.',
-                    'Les certificats gemmologiques officiels (GIA / IGI / GRS ou GPA Lab) correspondant à cette pièce accompagnent chaque réponse.'
+                    'گزارش رسمی آزمایشگاه‌های معتبر گوهرشناسی (GIA / IGI / GRS / HRD / AGSI) منطبق با کد این اثر همراه با پاسخ استعلام ارسال می‌شود.',
+                    'Official gemological reports (GIA / IGI / GRS / HRD / AGSI) specific to this item are provided with your inquiry response.',
+                    'Les certificats gemmologiques officiels (GIA / IGI / GRS / HRD / AGSI) correspondant à cette pièce accompagnent chaque réponse.'
                   )}
                 </p>
                 <button

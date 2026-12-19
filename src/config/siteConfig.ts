@@ -335,13 +335,13 @@ export interface SiteConfig {
  * 1. Home (خانه)
  * 2. About Us (درباره ما)
  * 3. Gemstones & Jewelry (سنگ‌های قیمتی و جواهرات) -> ۸ زیرمجموعه کامل:
- *    - Faceted gemstones (۲۸ گونه گوهرسنگ تراش‌خورده)
+ *    - Faceted gemstones (۳۱ گونه گوهرسنگ تراش فست)
  *    - Cabochon gemstones (۱۶ گونه گوهرسنگ دامله / کابوشن)
  *    - Rough gemstones (۵ گونه گوهرسنگ راف / خام)
- *    - Jewelry (۶ زیرشاخه جواهرات)
- *    - Pearl (مروارید)
+ *    - Jewelry (۸ زیرشاخه جواهرات)
+ *    - Pearl (مروارید — ۷ زیرشاخه)
  *    - Accessories (اکسسوری‌ها)
- *    - Gemological services (گزارش‌های بین‌المللی GIA/IGI/GRS و گزارش‌های ایرانی GPA Reports)
+ *    - Gemological services (گزارش‌های بین‌المللی GIA/IGI/GRS/HRD و گزارش‌های داخلی AGSI)
  *    - Education (آموزش)
  * 4. Collections (کلکسیون‌ها) -> ۷ زیرمجموعه
  * 5. Discover Iran (کشف ایران — غیرفعال در حال حاضر اما موجود در ساختار سایت)
@@ -375,12 +375,12 @@ export const DEFAULT_NAVIGATION_MENU: NavMenuItemConfig[] = [
     children: [
       {
         id: 'faceted-gemstones',
-        labelFa: 'گوهرسنگ‌های تراش‌خورده',
+        labelFa: 'گوهرسنگ‌های تراش فست',
         labelEn: 'Faceted gemstones',
         labelFr: 'Pierres facettées',
-        subtitleFa: '۲۸ گونه گوهرسنگ اصیل با تراش استاندارد و شناسنامه معتبر',
-        subtitleEn: '28 precision-cut natural gemstones with certified grading',
-        subtitleFr: '28 variétés de gemmes naturelles taillées avec certificat gemmologique',
+        subtitleFa: '۳۱ گونه گوهرسنگ اصیل با تراش فست استاندارد و شناسنامه معتبر',
+        subtitleEn: '31 precision-cut natural gemstones with certified grading',
+        subtitleFr: '31 variétés de gemmes naturelles taillées avec certificat gemmologique',
         slug: 'faceted-gemstones',
         targetPage: 'products',
         searchQuery: 'Faceted',
@@ -395,6 +395,15 @@ export const DEFAULT_NAVIGATION_MENU: NavMenuItemConfig[] = [
             featured: true,
           },
           {
+            id: 'fac-diamond',
+            labelFa: 'الماس',
+            labelEn: 'Diamond',
+            labelFr: 'Diamant',
+            slug: 'diamond',
+            searchQuery: 'Diamond',
+            featured: true,
+          },
+          {
             id: 'fac-emerald',
             labelFa: 'زمرد',
             labelEn: 'Emerald',
@@ -405,11 +414,20 @@ export const DEFAULT_NAVIGATION_MENU: NavMenuItemConfig[] = [
           },
           {
             id: 'fac-ruby',
-            labelFa: 'یاقوت سرخ',
+            labelFa: 'روبی (یاقوت سرخ)',
             labelEn: 'Ruby',
             labelFr: 'Rubis',
             slug: 'ruby',
             searchQuery: 'Ruby',
+            featured: true,
+          },
+          {
+            id: 'fac-sapphire',
+            labelFa: 'سافایر (یاقوت‌های کبود و رنگی)',
+            labelEn: 'Sapphire (Blue & Fancy)',
+            labelFr: 'Saphir (Bleu & Couleur)',
+            slug: 'sapphire',
+            searchQuery: 'Sapphire',
             featured: true,
           },
           {
@@ -421,6 +439,14 @@ export const DEFAULT_NAVIGATION_MENU: NavMenuItemConfig[] = [
             searchQuery: 'Spinel',
           },
           {
+            id: 'fac-tourmaline',
+            labelFa: 'تورمالین',
+            labelEn: 'Tourmaline',
+            labelFr: 'Tourmaline',
+            slug: 'tourmaline',
+            searchQuery: 'Tourmaline',
+          },
+          {
             id: 'fac-tanzanite',
             labelFa: 'تانزانایت',
             labelEn: 'Tanzanite',
@@ -429,12 +455,12 @@ export const DEFAULT_NAVIGATION_MENU: NavMenuItemConfig[] = [
             searchQuery: 'Tanzanite',
           },
           {
-            id: 'fac-tourmaline',
-            labelFa: 'تورمالین',
-            labelEn: 'Tourmaline',
-            labelFr: 'Tourmaline',
-            slug: 'tourmaline',
-            searchQuery: 'Tourmaline',
+            id: 'fac-tsavorite-garnet',
+            labelFa: 'ساورایت',
+            labelEn: 'Tsavorite garnet',
+            labelFr: 'Grenat tsavorite',
+            slug: 'tsavorite-garnet',
+            searchQuery: 'Tsavorite garnet',
           },
           {
             id: 'fac-aquamarine',
@@ -491,14 +517,6 @@ export const DEFAULT_NAVIGATION_MENU: NavMenuItemConfig[] = [
             labelFr: 'Alexandrite',
             slug: 'alexandrite',
             searchQuery: 'Alexandrite',
-          },
-          {
-            id: 'fac-tsavorite-garnet',
-            labelFa: 'گارنت تساوریت',
-            labelEn: 'Tsavorite garnet',
-            labelFr: 'Grenat tsavorite',
-            slug: 'tsavorite-garnet',
-            searchQuery: 'Tsavorite garnet',
           },
           {
             id: 'fac-andradite-garnet',
@@ -605,8 +623,16 @@ export const DEFAULT_NAVIGATION_MENU: NavMenuItemConfig[] = [
             searchQuery: 'Other Beryls',
           },
           {
+            id: 'fac-afghanite',
+            labelFa: 'افغانایت',
+            labelEn: 'Afghanite',
+            labelFr: 'Afghanite',
+            slug: 'afghanite',
+            searchQuery: 'Afghanite',
+          },
+          {
             id: 'fac-other-faceted',
-            labelFa: 'سایر گوهرسنگ‌های تراش‌خورده',
+            labelFa: 'سایر گوهرسنگ‌های تراش فست',
             labelEn: 'Other Faceted gemstones',
             labelFr: 'Autres pierres facettées',
             slug: 'other-faceted-gemstones',
@@ -816,8 +842,8 @@ export const DEFAULT_NAVIGATION_MENU: NavMenuItemConfig[] = [
         labelFa: 'جواهرات',
         labelEn: 'Jewelry',
         labelFr: 'Haute Joaillerie',
-        subtitleFa: 'مجموعه جواهرات دست‌ساز و کلکسیونی مزین به گوهرسنگ‌های طبیعی',
-        subtitleEn: 'Fine handcrafted jewelry set with natural precious gemstones',
+        subtitleFa: 'مجموعه جواهرات با طراحی سفارشی و کلکسیونی مزین به گوهرسنگ‌های طبیعی',
+        subtitleEn: 'Fine bespoke jewelry set with natural precious gemstones',
         subtitleFr: 'Créations joaillières serties de pierres précieuses naturelles certifiées',
         slug: 'jewelry',
         targetPage: 'products',
@@ -825,11 +851,19 @@ export const DEFAULT_NAVIGATION_MENU: NavMenuItemConfig[] = [
         items: [
           {
             id: 'jewelry-rings',
-            labelFa: 'انگشتر و حلقه',
+            labelFa: 'انگشتر',
             labelEn: 'Rings',
-            labelFr: 'Bagues & Solitaires',
+            labelFr: 'Bagues',
             slug: 'rings',
             searchQuery: 'Rings',
+          },
+          {
+            id: 'jewelry-engagement-wedding',
+            labelFa: 'حلقه نامزدی و ازدواج',
+            labelEn: 'Engagement & Wedding Rings',
+            labelFr: 'Bagues de fiançailles & Alliances',
+            slug: 'engagement-wedding-rings',
+            searchQuery: 'Engagement Wedding Rings',
           },
           {
             id: 'jewelry-earrings',
@@ -864,6 +898,14 @@ export const DEFAULT_NAVIGATION_MENU: NavMenuItemConfig[] = [
             searchQuery: 'Anklets',
           },
           {
+            id: 'jewelry-brooches',
+            labelFa: 'سنجاق سینه',
+            labelEn: 'Brooches',
+            labelFr: 'Broches',
+            slug: 'brooches',
+            searchQuery: 'Brooch',
+          },
+          {
             id: 'jewelry-sets',
             labelFa: 'سرویس و نیم‌ست جواهر',
             labelEn: 'Jewelry Sets',
@@ -878,12 +920,70 @@ export const DEFAULT_NAVIGATION_MENU: NavMenuItemConfig[] = [
         labelFa: 'مروارید',
         labelEn: 'Pearl',
         labelFr: 'Perles de culture',
-        subtitleFa: 'مرواریدهای پرورشی خلیج فارس، دریای جنوب و کلکسیون‌های ممتاز',
-        subtitleEn: 'Cultured pearls of the Persian Gulf & South Seas',
-        subtitleFr: 'Perles de culture du Golfe Persique et des mers du Sud',
+        subtitleFa: 'مرواریدهای پرورشی آب شیرین، آکویا، دریای جنوب و تاهیتی',
+        subtitleEn: 'Cultured freshwater, Akoya, South Sea & Tahitian pearls',
+        subtitleFr: 'Perles de culture d’eau douce, Akoya, mers du Sud et Tahiti',
         slug: 'pearl',
         targetPage: 'products',
         searchQuery: 'Pearl',
+        items: [
+          {
+            id: 'pearl-rings',
+            labelFa: 'انگشتر',
+            labelEn: 'Rings',
+            labelFr: 'Bagues',
+            slug: 'pearl-rings',
+            searchQuery: 'Pearl Rings',
+          },
+          {
+            id: 'pearl-earrings',
+            labelFa: 'گوشواره',
+            labelEn: 'Earrings',
+            labelFr: "Boucles d'oreilles",
+            slug: 'pearl-earrings',
+            searchQuery: 'Pearl Earrings',
+          },
+          {
+            id: 'pearl-necklaces-pendants',
+            labelFa: 'گردنبند و آویز',
+            labelEn: 'Necklaces & Pendants',
+            labelFr: 'Colliers & Pendentifs',
+            slug: 'pearl-necklaces-and-pendants',
+            searchQuery: 'Pearl Necklaces',
+          },
+          {
+            id: 'pearl-bracelets',
+            labelFa: 'دستبند',
+            labelEn: 'Bracelets',
+            labelFr: 'Bracelets',
+            slug: 'pearl-bracelets',
+            searchQuery: 'Pearl Bracelets',
+          },
+          {
+            id: 'pearl-anklets',
+            labelFa: 'پابند',
+            labelEn: 'Anklets',
+            labelFr: 'Chaînes de cheville',
+            slug: 'pearl-anklets',
+            searchQuery: 'Pearl Anklets',
+          },
+          {
+            id: 'pearl-brooches',
+            labelFa: 'سنجاق سینه',
+            labelEn: 'Brooches',
+            labelFr: 'Broches',
+            slug: 'pearl-brooches',
+            searchQuery: 'Pearl Brooch',
+          },
+          {
+            id: 'pearl-sets',
+            labelFa: 'سرویس و نیم‌ست جواهر',
+            labelEn: 'Jewelry Sets',
+            labelFr: 'Parures complètes',
+            slug: 'pearl-sets',
+            searchQuery: 'Pearl Sets',
+          },
+        ],
       },
       {
         id: 'accessories',
@@ -952,11 +1052,11 @@ export const DEFAULT_NAVIGATION_MENU: NavMenuItemConfig[] = [
             children: [
               {
                 id: 'srv-iran-gpa-reports',
-                labelFa: 'گزارش‌های گوهرشناسی GPA',
-                labelEn: 'GPA Reports',
-                labelFr: 'Rapports GPA',
-                slug: 'gpa-reports',
-                searchQuery: 'GPA Reports',
+                labelFa: 'گزارش‌های آزمایشگاهی داخلی (AGSI)',
+                labelEn: 'AGSI Reports',
+                labelFr: 'Rapports AGSI',
+                slug: 'agsi-reports',
+                searchQuery: 'AGSI',
               },
             ],
           },
@@ -1210,20 +1310,20 @@ export const DEFAULT_SITE_CONFIG: SiteConfig = {
     brandTagline: 'گوهرسنگ‌های قیمتی، جواهرات فاخر و کلکسیون‌های شناسنامه‌دار',
     shortCode: 'GPA',
     logoUrl: BUNDLED_STUDIO_ASSETS.gpaLogo,
-    persianSubtitle: 'شرکت گوهران پارس اروند — گوهرسنگ‌های شناسنامه‌دار، جواهرات و کلکسیون‌ها',
+    persianSubtitle: 'تجارتخانه گوهران پارس اروند — گوهرسنگ‌های شناسنامه‌دار، جواهرات و کلکسیون‌ها',
     footerDescription:
-      'شرکت گوهران پارس اروند (GPA UNIVERSE)؛ مرجع تخصصی عرضه گوهرسنگ‌های تراش‌خورده و کابوشن، راف‌های طبیعی، جواهرات فاخر، مروارید، خدمات گوهرشناسی (GIA / IGI / GRS / GPA Reports) و کلکسیون‌های اصیل ایرانی با شبکه تأمین بین‌المللی.',
+      'تجارتخانه گوهران پارس اروند (GPA UNIVERSE)؛ مرجع تخصصی عرضه گوهرسنگ‌های تراش فست و کابوشن، راف‌های جواهری، جواهرات فاخر با طراحی سفارشی، مرواریدهای پرورشی، گزارش‌های آزمایشگاه‌های معتبر گوهرشناسی (GIA / IGI / GRS / HRD / AGSI) و کلکسیون‌های اصیل ایرانی با شبکه تأمین بین‌المللی.',
     copyrightText:
-      '© ۱۴۰۴ شرکت گوهران پارس اروند (GPA UNIVERSE) · کلیه حقوق محفوظ است',
+      '© ۱۴۰۴ تجارتخانه گوهران پارس اروند (GPA UNIVERSE) · کلیه حقوق محفوظ است',
     footerPromises: ['تضمین اصالت و گزارش‌های گوهرشناسی بین‌المللی', 'تأمین مستقیم از معادن و شبکه صادرات جهانی'],
   },
   contact: {
-    phoneDisplay: '021 - 8894 2100',
-    phoneHref: 'tel:+982188942100',
+    phoneDisplay: '',
+    phoneHref: '',
     email: 'info@gpauniverse.com',
-    address: 'تهران، خیابان شهید بهشتی، پلاک ۲۴۰ — دفتر مرکزی گوهران پارس اروند',
-    whatsappUrl: 'https://wa.me/989120000000',
-    whatsappDisplay: '+98 912 000 0000',
+    address: '',
+    whatsappUrl: 'https://wa.me/989370624949',
+    whatsappDisplay: '+98 937 062 4949',
     instagramUrl: 'https://instagram.com/gpauniverse',
     instagramHandle: '@gpauniverse',
   },
@@ -1236,9 +1336,9 @@ export const DEFAULT_SITE_CONFIG: SiteConfig = {
         titleWhite: 'گوهرهای ناب،',
         titleGold: 'جواهراتی ماندگار',
         description:
-          'عرضه تخصصی نگین‌های تراش‌خورده (دمانتوئید، زمرد، یاقوت، تورمالین و اسپینل)، فیروزه‌های نیشابور، راف‌های معدنی و جواهرات دست‌ساز با گواهی‌های معتبر بین‌المللی و ایرانی.',
+          'عرضه تخصصی نگین‌های تراش فست (دمانتوئید، الماس، زمرد، روبی، سافایر، تورمالین، اسپینل و ...)، فیروزه‌های نیشابور، راف‌های معدنی و جواهرات سفارشی با گواهی‌های معتبر بین‌المللی و ایرانی.',
         bgImage: BUNDLED_STUDIO_ASSETS.heroFacetedGems,
-        bgAlt: 'گوهرسنگ‌های تراش‌خورده دمانتوئید، زمرد، یاقوت و اسپینل روی سنگ تیره',
+        bgAlt: 'گوهرسنگ‌های تراش فست دمانتوئید، الماس، زمرد، یاقوت و اسپینل روی سنگ تیره',
       },
       {
         id: '۰۲',
@@ -1246,17 +1346,17 @@ export const DEFAULT_SITE_CONFIG: SiteConfig = {
         titleWhite: 'پیوند هنر اصیل و',
         titleGold: 'طراحی مدرن در جواهرات فاخر',
         description:
-          'مجموعه‌ای برگزیده از جواهرات در قالب انگشتر، آویز، گوشواره، دستبند و اکسسوری‌های ظریف. درخشش مرواریدهای نفیس در کنار شکوه گارنت دمانتوئید ایران و زیبایی بی‌همتای دیگر گوهرهای طبیعی.',
+          'مجموعه‌ای برگزیده از جواهرات فاخر در قالب انگشتر، آویز، گوشواره، دستبند و اکسسوری‌های ظریف. درخشش مرواریدهای نفیس در کنار شکوه گارنت دمانتوئید ایران و زیبایی بی‌همتای دیگر گوهرهای طبیعی.',
         bgImage: BUNDLED_STUDIO_ASSETS.heroFineJewelry,
         bgAlt: 'جواهرات طلای ۱۸ عیار، آویز زمرد و مرواریدهای نفیس روی مخمل سرمه‌ای',
       },
       {
         id: '۰۳',
-        kicker: 'آزمایشگاه گوهرشناسی، گزارش‌های GIA / IGI / GRS و GPA Reports',
+        kicker: 'گزارش‌های آزمایشگاه‌های گوهرشناسی GIA / IGI / GRS / HRD / AGSI',
         titleWhite: 'گزارش اصالت و خاستگاه هر گوهر',
         titleGold: 'توسط آزمایشگاه‌های معتبر گوهرشناسی',
         description:
-          'ارائه خدمات کارشناسی و صدور گزارش‌های گوهرشناسی بین‌المللی و ایرانی، تأمین مستقیم راف و فیروزه نیشابور از معادن منتخب و ارسال بیمه‌شده به گالری‌ها و کلکسیونرهای سراسر جهان.',
+          'ارائه خدمات کارشناسی و گزارش‌های معتبر گوهرشناسی بین‌المللی و ایرانی، تأمین مستقیم راف‌های جواهری از معادن منتخب و ارسال بیمه‌شده به گالری‌ها و کلکسیونرهای سراسر جهان.',
         bgImage: BUNDLED_STUDIO_ASSETS.heroGemologyRough,
         bgAlt: 'بلورهای راف زمرد و تورمالین، فیروزه نیشابور و لوپ ۱۰ برابر گوهرشناسی',
       },
@@ -1269,7 +1369,7 @@ export const DEFAULT_SITE_CONFIG: SiteConfig = {
       { label: 'فیروزه نیشابور', q: 'فیروزه' },
       { label: 'زمرد و یاقوت', q: 'زمرد' },
       { label: 'مروارید و جواهرات', q: 'جواهرات' },
-      { label: 'گزارش‌های GIA و GPA', q: 'گواهی' },
+      { label: 'گزارش‌های GIA و GRS', q: 'گواهی' },
     ],
     quickCards: [
       {
@@ -1289,7 +1389,7 @@ export const DEFAULT_SITE_CONFIG: SiteConfig = {
       {
         id: 'hq-3',
         title: 'خدمات گوهرشناسی',
-        subtitle: 'GIA · IGI · GRS · GPA',
+        subtitle: 'GIA · IGI · GRS · HRD',
         targetPage: 'services',
         iconKey: 'factory',
       },
@@ -1310,8 +1410,8 @@ export const DEFAULT_SITE_CONFIG: SiteConfig = {
     preset1: [
       {
         id: 'fc-1',
-        title: 'گوهرسنگ‌های تراش‌خورده',
-        subtitle: '۲۸ نوع Faceted',
+        title: 'گوهرسنگ‌های تراش فست',
+        subtitle: '۳۱ نوع Faceted',
         slug: 'faceted-gemstones',
         image: BUNDLED_STUDIO_ASSETS.heroFacetedGems,
         visualType: 'photo',
@@ -1343,7 +1443,7 @@ export const DEFAULT_SITE_CONFIG: SiteConfig = {
       {
         id: 'fc-5',
         title: 'خدمات گوهرشناسی',
-        subtitle: 'گزارش GIA · IGI · GRS · GPA',
+        subtitle: 'گزارش GIA · IGI · GRS · HRD',
         slug: 'gemological-services',
         image: BUNDLED_STUDIO_ASSETS.heroGemologyRough,
         visualType: 'photo',
@@ -1385,7 +1485,7 @@ export const DEFAULT_SITE_CONFIG: SiteConfig = {
       {
         id: 'fc-10',
         title: 'آموزش و کارشناسی',
-        subtitle: 'آکادمی و آزمایشگاه GPA',
+        subtitle: 'آکادمی و مشاوره گوهرشناسی',
         slug: 'gemological-services',
         image: BUNDLED_STUDIO_ASSETS.heroGemologyRough,
         visualType: 'photo',
@@ -1394,16 +1494,16 @@ export const DEFAULT_SITE_CONFIG: SiteConfig = {
   },
   bentoRow1: {
     companyIntro: {
-      title: 'معرفی شرکت گوهران پارس اروند',
-      subtitle: 'نگاهی به آزمایشگاه گوهرشناسی، خزانه و شبکه تأمین GPA',
+      title: 'معرفی تجارتخانه گوهران پارس اروند',
+      subtitle: 'نگاهی به خزانه گوهرسنگ‌ها، گزارش‌های معتبر و شبکه تأمین GPA',
       ctaLabel: 'مشاهده معرفی مجموعه',
-      modalKicker: 'شرکت گوهران پارس اروند · GPA UNIVERSE',
-      modalTitle: 'معرفی شرکت گوهران پارس اروند و شبکه تأمین جهانی',
+      modalKicker: 'تجارتخانه گوهران پارس اروند · GPA UNIVERSE',
+      modalTitle: 'معرفی تجارتخانه گوهران پارس اروند و شبکه تأمین جهانی',
       modalBadge: 'GOHARAN PARS ARVAND · GPA UNIVERSE',
       modalDescription:
-        'شرکت گوهران پارس اروند (GPA UNIVERSE) عرضه‌کننده تخصصی گوهرسنگ‌های تراش‌خورده و کابوشن، راف‌های طبیعی معدنی، جواهرات دست‌ساز، مرواریدهای پرورشی و گزارش‌های معتبر گوهرشناسی (GIA / IGI / GRS / GPA Reports) با پوشش قطب‌های داخلی و صادرات جهانی است.',
+        'تجارتخانه گوهران پارس اروند (GPA UNIVERSE) عرضه‌کننده تخصصی گوهرسنگ‌های تراش فست و کابوشن، راف‌های جواهری، جواهرات سفارشی، مرواریدهای پرورشی و هماهنگ‌کننده گزارش‌های آزمایشگاه‌های معتبر گوهرشناسی (GIA / IGI / GRS / HRD / AGSI) با پوشش قطب‌های داخلی و صادرات جهانی است.',
       modalHighlights: [
-        { title: 'آزمایشگاه و اصالت', subtitle: 'ارائه گزارش‌های GIA · IGI · GRS و GPA Reports' },
+        { title: 'گزارش‌های معتبر و اصالت', subtitle: 'ارائه گزارش‌های GIA · IGI · GRS · HRD · AGSI' },
         { title: 'شبکه تأمین جهانی', subtitle: 'از معادن کرمان و نیشابور تا ژنو، آنتورپ، دبی و هنگ‌کنگ' },
       ],
       modalButtonLabel: 'مشاهده کامل صفحه درباره ما',
@@ -1417,7 +1517,7 @@ export const DEFAULT_SITE_CONFIG: SiteConfig = {
           slug: 'certified-faceted-gemstones-collection',
           title: 'دمانتوئید و زمرد',
           code: 'GPA-GEM-001',
-          subtitle: 'گوهرسنگ‌های تراش‌خورده شناسنامه‌دار (GIA / GPA)',
+          subtitle: 'گوهرسنگ‌های تراش فست شناسنامه‌دار (GIA / IGI / GRS)',
           visualType: 'photo',
           image: BUNDLED_STUDIO_ASSETS.gemEmeraldDemantoid,
         },
@@ -1435,7 +1535,7 @@ export const DEFAULT_SITE_CONFIG: SiteConfig = {
           slug: 'handcrafted-fine-jewelry-collection',
           title: 'جواهرات فاخر ۱۸K',
           code: 'GPA-JWL-003',
-          subtitle: 'انگشتر، آویز زمرد و سرویس‌های دست‌ساز',
+          subtitle: 'انگشتر، آویز زمرد و سرویس‌های سفارشی',
           visualType: 'photo',
           image: BUNDLED_STUDIO_ASSETS.heroFineJewelry,
         },
@@ -1444,7 +1544,7 @@ export const DEFAULT_SITE_CONFIG: SiteConfig = {
           slug: 'natural-persian-gulf-south-sea-pearls-accessories',
           title: 'مروارید و اکسسوری',
           code: 'GPA-PRL-004',
-          subtitle: 'مرواریدهای پرورشی خلیج فارس و دریای جنوب',
+          subtitle: 'مرواریدهای پرورشی آکویا، دریای جنوب و تاهیتی',
           visualType: 'photo',
           image: BUNDLED_STUDIO_ASSETS.gemNaturalPearls,
         },
@@ -1455,7 +1555,7 @@ export const DEFAULT_SITE_CONFIG: SiteConfig = {
       subtitle: 'تأمین مستقیم از معدن، کارشناسی دقیق، ارسال امن جهانی',
       ctaLabel: 'بیشتر بدانید',
       pillars: [
-        { id: 'cap-1', title: 'گزارش‌های GIA / GPA', iconKey: 'shield' },
+        { id: 'cap-1', title: 'گزارش‌های GIA / IGI / GRS', iconKey: 'shield' },
         { id: 'cap-2', title: 'خزانه و موجودی مستقیم', iconKey: 'warehouse' },
         { id: 'cap-3', title: 'تأمین از معادن منتخب', iconKey: 'handshake' },
         { id: 'cap-4', title: 'صادرات بیمه‌شده جهانی', iconKey: 'globe' },
@@ -1480,7 +1580,7 @@ export const DEFAULT_SITE_CONFIG: SiteConfig = {
       ctaLabel: 'مشاهده خدمات گوهرشناسی',
       metrics: [
         { title: 'کارشناسی دقیق', subtitle: 'و پاسخگویی سریع', iconKey: 'zap' },
-        { title: 'تضمین اصالت', subtitle: 'GIA · IGI · GRS · GPA', iconKey: 'shield' },
+        { title: 'تضمین اصالت', subtitle: 'GIA · IGI · GRS · HRD', iconKey: 'shield' },
         { title: 'شبکه صادرات', subtitle: 'اروپا، خلیج فارس و آسیا', iconKey: 'globe' },
       ],
     },
@@ -1491,11 +1591,11 @@ export const DEFAULT_SITE_CONFIG: SiteConfig = {
       { name: 'GIA', style: 'font-serif font-black tracking-[0.2em]' },
       { name: 'IGI', style: 'font-black tracking-[0.22em]' },
       { name: 'GRS', style: 'font-serif font-black tracking-[0.18em]' },
-      { name: 'GPA REPORTS', style: 'font-black tracking-[0.12em]' },
+      { name: 'HRD', style: 'font-black tracking-[0.2em]' },
+      { name: 'AGSI', style: 'font-black tracking-[0.18em]' },
       { name: 'CIBJO', style: 'font-bold tracking-[0.18em]' },
       { name: 'SSEF', style: 'font-serif font-bold tracking-[0.2em]' },
       { name: 'GÜBELIN', style: 'font-serif font-bold tracking-[0.14em]' },
-      { name: 'ANTWERP', style: 'font-black tracking-[0.16em]' },
     ],
   },
   bottomFeatureCards: [
@@ -1509,8 +1609,8 @@ export const DEFAULT_SITE_CONFIG: SiteConfig = {
     },
     {
       id: 'bf-2',
-      title: 'آزمایشگاه و خدمات گوهرشناسی',
-      subtitle: 'صدور گزارش‌های بین‌المللی (GIA / IGI / GRS) و ایرانی (GPA)',
+      title: 'گزارش‌ها و خدمات گوهرشناسی',
+      subtitle: 'هماهنگی گزارش‌های بین‌المللی (GIA / IGI / GRS / HRD) و داخلی (AGSI)',
       targetPage: 'services',
       iconKey: 'factory',
       bgImage: BUNDLED_STUDIO_ASSETS.gemLabCertification,
@@ -1678,7 +1778,7 @@ export function mapWPTermToCategoryItem(term: WPTermV2, index: number): Category
     ? (fields.selectionCriteria as string[])
     : typeof fields.selection_criteria === 'string'
       ? fields.selection_criteria.split('|').map((s) => s.trim()).filter(Boolean)
-      : ['تطابق دقیق با استانداردهای گوهرشناسی و اصالت', 'ارائه گزارش رسمی GIA / IGI / GRS یا GPA Reports'];
+      : ['تطابق دقیق با استانداردهای گوهرشناسی و اصالت', 'ارائه گزارش رسمی GIA / IGI / GRS / HRD / AGSI'];
 
   const attributeIds = Array.isArray(fields.attributeIds)
     ? (fields.attributeIds as string[])
@@ -2098,16 +2198,16 @@ export function getLocalizedSiteConfig(
         brandTagline: 'Pierres précieuses certifiées, Haute Joaillerie & Collections persanes',
         persianSubtitle: 'Maison de Haute Joaillerie, Gemmes d’Exception & Trésors de Perse',
         footerDescription:
-          'GPA UNIVERSE est une maison internationale de gemmologie et de haute joaillerie spécialisée dans les pierres facettées et cabochons certifiés, les cristaux bruts issus directement des mines, la joaillerie sur mesure en or 18 carats, les perles de culture, les rapports gemmologiques indépendants (GIA · IGI · GRS · GPA) et les collections patrimoniales persanes.',
+          'GPA UNIVERSE est une maison internationale de gemmologie et de haute joaillerie spécialisée dans les pierres facettées et cabochons certifiés, les cristaux bruts issus directement des mines, la joaillerie sur mesure en or 18 carats, les perles de culture, les rapports gemmologiques indépendants (GIA · IGI · GRS · HRD · AGSI) et les collections patrimoniales persanes.',
         copyrightText: '© 2026 GPA UNIVERSE · Tous droits réservés',
         footerPromises: [
-          'Certification gemmologique indépendante (GIA · IGI · GRS · GPA)',
+          'Certification gemmologique indépendante (GIA · IGI · GRS · HRD · AGSI)',
           'Provenance minière directe & Expédition internationale assurée',
         ],
       },
       contact: {
         ...base.contact,
-        address: 'N° 240, Av. Beheshti, Téhéran — Coffre-fort & Siège GPA UNIVERSE',
+        address: '',
       },
       hero: {
         ...base.hero,
@@ -2118,7 +2218,7 @@ export function getLocalizedSiteConfig(
             titleWhite: 'Gemmes Pures &',
             titleGold: 'Joaillerie Intemporelle',
             description:
-              'Sélection experte de pierres facettées — grenat démantoïde, émeraude, rubis, tourmaline et spinelle — aux côtés des turquoises de Nichapour, cristaux bruts et haute joaillerie avec certificats internationaux.',
+              'Sélection experte de pierres facettées (grenat démantoïde, émeraude, rubis, tourmaline, spinelle et…), turquoises de Nichapour, cristaux bruts et joaillerie sur mesure avec certificats internationaux.',
             bgImage: base.hero.slides[0]?.bgImage || BUNDLED_STUDIO_ASSETS.heroFacetedGems,
             bgAlt: 'Grenat démantoïde, émeraude, rubis et spinelle facettés sur ardoise sombre',
           },
@@ -2134,11 +2234,11 @@ export function getLocalizedSiteConfig(
           },
           {
             id: '03',
-            kicker: 'Laboratoire Gemmologique · Rapports GIA, IGI, GRS & GPA',
+            kicker: 'Rapports de Laboratoires · GIA, IGI, GRS, HRD & AGSI',
             titleWhite: 'Authenticité & Origine Certifiées',
             titleGold: 'Par des Laboratoires Gemmologiques Reconnus',
             description:
-              'Classification gemmologique internationale et iranienne, divulgation transparente des traitements, provenance directe de Kerman et Nichapour, et livraison scellée aux collectionneurs et joailliers.',
+              'Rapports gemmologiques internationaux et iraniens, fourniture directe de bruts joailliers de qualité gemme et livraison scellée aux collectionneurs et joailliers.',
             bgImage: base.hero.slides[2]?.bgImage || BUNDLED_STUDIO_ASSETS.heroGemologyRough,
             bgAlt: 'Cristaux bruts d’émeraude et de tourmaline, turquoise de Nichapour et loupe 10x de gemmologue',
           },
@@ -2151,7 +2251,7 @@ export function getLocalizedSiteConfig(
           { label: 'Émeraude de Colombie', q: 'Emerald' },
           { label: 'Turquoise de Nichapour', q: 'Turquoise' },
           { label: 'Joaillerie & Perles', q: 'Jewelry' },
-          { label: 'Rapports GIA & GPA', q: 'GIA' },
+          { label: 'Rapports GIA & GRS', q: 'GIA' },
         ],
         quickCards: [
           {
@@ -2170,8 +2270,8 @@ export function getLocalizedSiteConfig(
           },
           {
             id: 'hq-3',
-            title: 'Laboratoire GPA',
-            subtitle: 'GIA · IGI · GRS · GPA',
+            title: 'Services Gemmologiques',
+            subtitle: 'GIA · IGI · GRS · HRD',
             targetPage: 'services',
             iconKey: 'factory',
           },
@@ -2192,11 +2292,11 @@ export function getLocalizedSiteConfig(
         viewAllLabel: 'Voir toutes les divisions',
         preset1: base.floatingCategories.preset1.map((item, idx) => {
           const titles = [
-            { title: 'Pierres facettées', subtitle: '28 variétés certifiées' },
+            { title: 'Pierres facettées', subtitle: '31 variétés certifiées' },
             { title: 'Pierres cabochon', subtitle: 'Turquoise, Opale & 16 tailles' },
             { title: 'Pierres brutes', subtitle: 'Cristaux minéraux naturels' },
             { title: 'Joaillerie & Perles', subtitle: 'Bagues, Pendentifs & Perles' },
-            { title: 'Services gemmologiques', subtitle: 'GIA · IGI · GRS · GPA' },
+            { title: 'Services gemmologiques', subtitle: 'GIA · IGI · GRS · HRD' },
           ];
           const fallback = titles[idx % titles.length];
           return {
@@ -2354,16 +2454,16 @@ export function getLocalizedSiteConfig(
       brandTagline: 'Certified Gemstones, Fine Jewelry & Persian Collections',
       persianSubtitle: 'Precious Gemstones, Haute Joaillerie & Heritage Vault',
       footerDescription:
-        'GPA UNIVERSE is an international gemstone and fine jewelry house specializing in certified faceted and cabochon stones, mine-direct rough crystals, bespoke 18K jewelry, cultured pearls, independent laboratory reports (GIA · IGI · GRS · GPA), and authentic Persian heritage collections.',
+        'GPA UNIVERSE is an international gemstone and fine jewelry house specializing in certified faceted and cabochon stones, mine-direct rough crystals, bespoke 18K jewelry, cultured pearls, independent laboratory reports (GIA · IGI · GRS · HRD · AGSI), and authentic Persian heritage collections.',
       copyrightText: '© 2026 GPA UNIVERSE · All Rights Reserved',
       footerPromises: [
-        'Independent Gemological Certification (GIA · IGI · GRS · GPA)',
+        'Independent Gemological Certification (GIA · IGI · GRS · HRD · AGSI)',
         'Mine-Direct Provenance & Insured Global Dispatch',
       ],
     },
     contact: {
       ...base.contact,
-      address: 'No. 240, Beheshti Ave., Tehran — GPA UNIVERSE Vault & Headquarters',
+      address: '',
     },
     hero: {
       ...base.hero,
@@ -2374,7 +2474,7 @@ export function getLocalizedSiteConfig(
           titleWhite: 'Pure Gemstones,',
           titleGold: 'Timeless Fine Jewelry',
           description:
-            'Specialized curation of faceted stones (Demantoid Garnet, Emerald, Ruby, Tourmaline, and Spinel), Nishapur Turquoise, mineral rough crystals, and bespoke fine jewelry backed by accredited laboratory certificates.',
+            'Specialized curation of faceted stones (Demantoid Garnet, Emerald, Ruby, Tourmaline, Spinel, etc.), Nishapur Turquoise, mineral rough crystals, and bespoke fine jewelry backed by accredited laboratory certificates.',
           bgImage: base.hero.slides[0]?.bgImage || BUNDLED_STUDIO_ASSETS.heroFacetedGems,
           bgAlt: 'Faceted Demantoid Garnet, Emerald, Ruby, and Spinel on dark volcanic slate',
         },
@@ -2390,11 +2490,11 @@ export function getLocalizedSiteConfig(
         },
         {
           id: '03',
-          kicker: 'Gemological Laboratory · GIA, IGI, GRS & GPA Reports',
+          kicker: 'Gemological Laboratory Reports · GIA, IGI, GRS, HRD & AGSI',
           titleWhite: 'Authenticity & Provenance Reports',
           titleGold: 'By Accredited Gemological Laboratories',
           description:
-            'International and Iranian gemological grading, transparent treatment disclosure, mine-direct Kerman and Nishapur provenance, and sealed vault dispatch to global collectors and jewelers.',
+            'International and Iranian gemological reports, direct supply of gem-grade rough crystals, and sealed vault dispatch to global collectors and jewelers.',
           bgImage: base.hero.slides[2]?.bgImage || BUNDLED_STUDIO_ASSETS.heroGemologyRough,
           bgAlt: 'Raw emerald and tourmaline crystals, Nishapur turquoise, and brass 10x gemologist loupe',
         },
@@ -2407,7 +2507,7 @@ export function getLocalizedSiteConfig(
         { label: 'Colombian Emerald', q: 'Emerald' },
         { label: 'Nishapur Turquoise', q: 'Turquoise' },
         { label: 'Fine Jewelry & Pearls', q: 'Jewelry' },
-        { label: 'GIA & GPA Reports', q: 'GIA' },
+        { label: 'GIA & GRS Reports', q: 'GIA' },
       ],
       quickCards: [
         {
@@ -2448,11 +2548,11 @@ export function getLocalizedSiteConfig(
       viewAllLabel: 'View All Divisions',
       preset1: base.floatingCategories.preset1.map((item, idx) => {
         const titles = [
-          { title: 'Faceted Gemstones', subtitle: '28 Certified Varieties' },
+          { title: 'Faceted Gemstones', subtitle: '31 Certified Varieties' },
           { title: 'Cabochon Gemstones', subtitle: 'Turquoise, Opal & 16 Cuts' },
           { title: 'Rough Gemstones', subtitle: 'Natural Mineral Crystals' },
           { title: 'Jewelry & Pearls', subtitle: 'Rings, Pendants & Pearls' },
-          { title: 'Gemological Services', subtitle: 'GIA · IGI · GRS · GPA' },
+          { title: 'Gemological Services', subtitle: 'GIA · IGI · GRS · HRD' },
         ];
         const fallback = titles[idx % titles.length];
         return {
@@ -2533,7 +2633,7 @@ export function getLocalizedSiteConfig(
         subtitle: 'Independent Grading, Mine-Direct Sourcing & Insured Global Export',
         ctaLabel: 'Learn More',
         pillars: [
-          { id: 'cap-1', title: 'GIA / GPA Reports', iconKey: 'shield' },
+          { id: 'cap-1', title: 'GIA / IGI / GRS Reports', iconKey: 'shield' },
           { id: 'cap-2', title: 'Direct Vault Stock', iconKey: 'warehouse' },
           { id: 'cap-3', title: 'Mine-Direct Partners', iconKey: 'handshake' },
           { id: 'cap-4', title: 'Insured Global Reach', iconKey: 'globe' },

@@ -70,7 +70,18 @@ html {
   text-wrap: balance;
 }
 
-/* فونت نمایشی مکمل برای عناوین فرانسوی (پشتیبانی کامل حروف اعراب‌دار é, è, ê, à, ç, œ در کنار Doran) */
+/* تضمین قطعی وزن Bold (700) به بالا و فونت انحصاری دوران برای تمامی تیترها و عناوین اصلی */
+h1:not(.font-extrabold):not(.font-black),
+h2:not(.font-extrabold):not(.font-black),
+h3:not(.font-extrabold):not(.font-black),
+h4:not(.font-extrabold):not(.font-black),
+h5:not(.font-extrabold):not(.font-black),
+h6:not(.font-extrabold):not(.font-black),
+.font-heading-doran:not(.font-extrabold):not(.font-black) {
+  font-weight: 700;
+}
+
+/* اولویت مطلق فونت دوران در زبان فرانسوی با پشتیبانی جایگزین صرفاً برای حروف اعراب‌دار خاص */
 html[lang="fr"] h1,
 html[lang="fr"] h2,
 html[lang="fr"] h3,
@@ -78,7 +89,7 @@ html[lang="fr"] h4,
 html[lang="fr"] h5,
 html[lang="fr"] h6,
 html[lang="fr"] .font-heading-doran {
-  font-family: 'Playfair Display', 'Doran', 'Vazirmatn', Georgia, serif;
+  font-family: 'Doran', 'Playfair Display', 'Vazirmatn', Georgia, serif;
 }
 
 html[dir="ltr"] h1,
@@ -1626,8 +1637,107 @@ html[dir="ltr"] .gpa-scroll-progress-bar {
   }
 }
 
+/* ========================================================================== */
+/* سیستم انیمیشن‌های سه‌بعدی لوکس کارت‌های محصولات (ویژه دسکتاپ hover/fine)    */
+/* ========================================================================== */
+.gpa-tilt-card {
+  position: relative;
+  transform-style: preserve-3d;
+  will-change: auto;
+  transition:
+    transform 0.55s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.45s cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+}
 
+.gpa-tilt-sheen {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0;
+  z-index: 20;
+  background:
+    radial-gradient(
+      420px circle at var(--tilt-gx, 50%) var(--tilt-gy, 50%),
+      rgba(243, 213, 165, var(--tilt-glow, 0.22)) 0%,
+      rgba(221, 180, 123, 0.08) 32%,
+      transparent 68%
+    );
+  mix-blend-mode: soft-light;
+  transition: opacity 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+}
 
+@media (hover: hover) and (pointer: fine) {
+  .gpa-tilt-card {
+    transform: perspective(1100px) rotateX(0deg) rotateY(0deg) translate3d(0, 0, 0);
+  }
 
+  .gpa-tilt-card.is-tilting {
+    will-change: transform;
+    transition:
+      transform 0.14s cubic-bezier(0.22, 1, 0.36, 1),
+      box-shadow 0.42s cubic-bezier(0.22, 1, 0.36, 1),
+      border-color 0.3s ease;
+  }
 
+  .gpa-tilt-card:hover {
+    transform: perspective(1100px) rotateX(var(--tilt-rx, 0deg)) rotateY(var(--tilt-ry, 0deg)) translate3d(0, -6px, 0);
+    border-color: rgba(207, 163, 104, 0.72);
+    box-shadow:
+      0 26px 48px -22px rgba(8, 17, 28, 0.24),
+      0 8px 20px -10px rgba(176, 130, 70, 0.18),
+      0 0 0 1px rgba(221, 180, 123, 0.16);
+  }
 
+  .gpa-tilt-card:hover > .gpa-tilt-sheen {
+    opacity: 1;
+  }
+
+  .gpa-tilt-card .gpa-tilt-media {
+    transform: translateZ(0) scale(1);
+    transition: transform 0.72s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .gpa-tilt-card:hover .gpa-tilt-media {
+    transform: translateZ(0) scale(1.06);
+  }
+
+  .gpa-tilt-card .gpa-tilt-accent {
+    transition:
+      width 0.42s cubic-bezier(0.22, 1, 0.36, 1),
+      background-color 0.32s ease;
+  }
+
+  .gpa-tilt-card:hover .gpa-tilt-accent {
+    background-color: rgba(176, 130, 70, 0.95);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gpa-tilt-card,
+  .gpa-tilt-card:hover,
+  .gpa-tilt-card .gpa-tilt-media,
+  .gpa-tilt-card:hover .gpa-tilt-media {
+    transform: none !important;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease !important;
+  }
+  .gpa-tilt-sheen {
+    display: none !important;
+  }
+}
+
+@keyframes gpaMiniSlideFade {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 4px, 0) scale(0.985);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+.gpa-mini-slide-enter {
+  animation: gpaMiniSlideFade 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
+}

@@ -24,7 +24,7 @@ export const CapabilitiesBento: React.FC<CapabilitiesBentoProps> = ({
             <p className="text-xs font-bold text-[#9A7209] tracking-wide mb-3">
               معماری زنجیره ارزش · یکپارچگی تامین، بانکداری فرامرزی و گمرک
             </p>
-            <h2 className="text-2xl sm:text-3xl lg:text-4xl font-extrabold text-[#0B111E] leading-tight max-w-2xl">
+            <h2 className="font-heading-doran text-2xl sm:text-3xl lg:text-4xl font-extrabold text-[#0B111E] leading-tight max-w-2xl">
               چهار ستون عملیاتی هلدینگ بازرگانی بین‌المللی مَلا
             </h2>
           </div>
@@ -71,7 +71,7 @@ export const CapabilitiesBento: React.FC<CapabilitiesBentoProps> = ({
 
               {/* Card Bottom Content */}
               <div className="relative z-10 p-6 sm:p-8 pt-0 mt-auto">
-                <h3 className="text-xl sm:text-2xl font-bold text-white mb-3 leading-snug">
+                <h3 className="font-heading-doran text-xl sm:text-2xl font-bold text-white mb-3 leading-snug">
                   {item.index}. {item.title}
                 </h3>
                 <p className="text-sm text-slate-200 leading-relaxed mb-5 max-w-2xl">
@@ -112,7 +112,7 @@ export const CapabilitiesBento: React.FC<CapabilitiesBentoProps> = ({
                 <span className="text-xs font-mono-tabular font-bold text-[#9A7209] block mb-1">
                   {activeModalItem.index} · {activeModalItem.latinSubtitle}
                 </span>
-                <h3 id="modal-capability-title" className="text-xl font-extrabold text-[#0B111E]">
+                <h3 id="modal-capability-title" className="font-heading-doran text-xl font-extrabold text-[#0B111E]">
                   {activeModalItem.title}
                 </h3>
               </div>
@@ -132,7 +132,7 @@ export const CapabilitiesBento: React.FC<CapabilitiesBentoProps> = ({
               </p>
 
               <div>
-                <h4 className="text-xs font-bold text-[#9A7209] mb-3">
+                <h4 className="font-heading-doran text-xs font-bold text-[#9A7209] mb-3">
                   تعهدات و خروجی‌های اجرایی دپارتمان:
                 </h4>
                 <ul className="space-y-2.5">

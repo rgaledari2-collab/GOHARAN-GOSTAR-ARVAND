@@ -44,7 +44,7 @@ export const SourcingCatalog: React.FC<SourcingCatalogProps> = ({ onRequestProfo
             <p className="text-xs font-bold text-[#9A7209] tracking-wide mb-3">
               پورتفولیوی تامین مستقیم از کارخانجات Tier-1 · کدهای تعرفه گمرکی (HS 2026)
             </p>
-            <h2 className="text-2xl sm:text-3xl lg:text-4xl font-extrabold text-[#0B111E] leading-tight max-w-2xl">
+            <h2 className="font-heading-doran text-2xl sm:text-3xl lg:text-4xl font-extrabold text-[#0B111E] leading-tight max-w-2xl">
               میز تامین کالاهای استراتژیک و خطوط بازرگانی فعال
             </h2>
           </div>
@@ -130,7 +130,7 @@ export const SourcingCatalog: React.FC<SourcingCatalogProps> = ({ onRequestProfo
                     </span>
                   </div>
 
-                  <h3 className="text-base font-extrabold text-[#0B111E] leading-snug mb-3">
+                  <h3 className="font-heading-doran text-base font-extrabold text-[#0B111E] leading-snug mb-3">
                     {item.title}
                   </h3>
 

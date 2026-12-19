@@ -168,7 +168,7 @@ export const VaultAuthenticityPlate: React.FC<VaultAuthenticityPlateProps> = ({
             letterSpacing="1.6"
             fontFamily="ui-monospace, SFMono-Regular, Menlo, monospace"
           >
-            GPA LAB
+            GPA
           </text>
         </svg>
       </div>

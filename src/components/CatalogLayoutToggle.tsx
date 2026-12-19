@@ -57,16 +57,16 @@ export function getCatalogGridClasses(
   variant: 'directory' | 'wide' = 'wide'
 ): string {
   if (layoutMode === 'list') {
-    return 'flex flex-col gap-5';
+    return 'flex flex-col gap-4 sm:gap-5';
   }
   if (layoutMode === 'compact') {
     return variant === 'directory'
-      ? 'grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-4 gap-4'
-      : 'grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4';
+      ? 'grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-4 gap-3 sm:gap-4'
+      : 'grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-4';
   }
   return variant === 'directory'
-    ? 'grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-7'
-    : 'grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-7';
+    ? 'grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4 sm:gap-6 xl:gap-7'
+    : 'grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6 lg:gap-7';
 }
 
 interface CatalogLayoutToggleProps {

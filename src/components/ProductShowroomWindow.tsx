@@ -115,7 +115,7 @@ export const ProductShowroomWindow: React.FC<ProductShowroomWindowProps> = ({
             <span className="text-[11px] font-mono-tabular font-bold text-[#9A7209] block">
               MOLA COMMODITY & PRODUCT SHOWROOM · ویترین رسمی عرضه کالای بازرگانی
             </span>
-            <h3 className="text-base sm:text-lg font-extrabold text-[#090F1D] mt-0.5">
+            <h3 className="font-heading-doran text-base sm:text-lg font-extrabold text-[#090F1D] mt-0.5">
               کلکسیون کالاهای آماده تحویل در انبار، محموله‌های روی آب و تامین مستقیم کارخانه
             </h3>
           </div>
@@ -214,7 +214,7 @@ export const ProductShowroomWindow: React.FC<ProductShowroomWindowProps> = ({
                   </span>
                 </div>
 
-                <h4 className="text-sm sm:text-base font-extrabold leading-snug mb-1.5">
+                <h4 className="font-heading-doran text-sm sm:text-base font-extrabold leading-snug mb-1.5">
                   {prod.title}
                 </h4>
 
@@ -272,7 +272,7 @@ export const ProductShowroomWindow: React.FC<ProductShowroomWindowProps> = ({
                 <div className="text-xs font-mono-tabular text-[#D4AF37] mb-0.5">
                   {activeProduct.latinGrade}
                 </div>
-                <h3 className="text-lg sm:text-xl font-extrabold text-white leading-snug">
+                <h3 className="font-heading-doran text-lg sm:text-xl font-extrabold text-white leading-snug">
                   {activeProduct.title}
                 </h3>
               </div>
@@ -358,7 +358,7 @@ export const ProductShowroomWindow: React.FC<ProductShowroomWindowProps> = ({
 
             {/* Technical Spec Table */}
             <div>
-              <h4 className="text-xs font-extrabold text-[#090F1D] mb-2.5 flex items-center gap-1.5">
+              <h4 className="font-heading-doran text-xs font-extrabold text-[#090F1D] mb-2.5 flex items-center gap-1.5">
                 <CheckCircle2 className="w-4 h-4 text-[#9A7209]" />
                 <span>جدول مشخصات فنی و گریدهای قابل عرضه (Technical Datasheet):</span>
               </h4>

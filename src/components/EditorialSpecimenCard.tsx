@@ -172,6 +172,8 @@ export const EditorialSpecimenCard: React.FC<EditorialSpecimenCardProps> = React
               <ResilientImage
                 src={product.media[0]?.url || ''}
                 alt={product.media[0]?.altText || product.name}
+                width={640}
+                height={480}
                 className="w-full h-full object-cover group-hover:scale-[1.04] transition-transform duration-700 ease-out"
               />
             </div>
@@ -203,7 +205,7 @@ export const EditorialSpecimenCard: React.FC<EditorialSpecimenCardProps> = React
             <h3
               onClick={() => onNavigate({ page: 'product-detail', slug: product.slug })}
               className={`font-heading-doran font-bold text-[#0E1724] group-hover:text-[#B08246] transition-colors cursor-pointer leading-snug mb-2.5 ${
-                featuredLarge ? 'text-xl lg:text-2xl' : 'text-base sm:text-lg'
+                featuredLarge ? 'text-lg sm:text-xl lg:text-2xl' : 'text-base sm:text-lg'
               }`}
             >
               {product.name}
@@ -232,11 +234,11 @@ export const EditorialSpecimenCard: React.FC<EditorialSpecimenCardProps> = React
             </div>
           </div>
 
-          <div className="flex items-center justify-between gap-4 pt-2">
+          <div className="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-[#F2EFE8]">
             <button
               type="button"
               onClick={() => onNavigate({ page: 'product-detail', slug: product.slug })}
-              className="text-xs sm:text-sm font-bold text-[#0E1724] hover:text-[#B08246] flex items-center gap-2 transition-colors cursor-pointer whitespace-nowrap"
+              className="min-h-[40px] text-xs sm:text-sm font-bold text-[#0E1724] hover:text-[#B08246] flex items-center gap-2 transition-colors cursor-pointer whitespace-nowrap"
             >
               <span>
                 {tr('بررسی شناسنامه فنی', 'Inspect Full Dossier', 'Consulter le dossier')}
@@ -251,7 +253,7 @@ export const EditorialSpecimenCard: React.FC<EditorialSpecimenCardProps> = React
             <button
               type="button"
               onClick={() => onToggleInquiryItem(product)}
-              className={`px-4 py-2 text-xs font-bold rounded-lg transition-all cursor-pointer whitespace-nowrap ${
+              className={`min-h-[40px] px-4 py-2 text-xs font-bold rounded-lg transition-all cursor-pointer whitespace-nowrap ${
                 isInInquiryList ? 'bg-[#08111C] text-[#DDB47B]' : 'btn-gold-gradient'
               }`}
             >

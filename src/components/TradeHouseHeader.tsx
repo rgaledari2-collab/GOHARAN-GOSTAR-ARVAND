@@ -28,6 +28,7 @@ import {
   Globe,
   Lock,
   TrendingUp,
+  ExternalLink,
 } from 'lucide-react';
 
 export type TradeHouseRoute =
@@ -707,17 +708,36 @@ export const TradeHouseHeader: React.FC<TradeHouseHeaderProps> = ({
                           </button>
                           {group.children && group.children.length > 0 && (
                             <div className="grid grid-cols-1 gap-2 ps-3 border-s border-[#DDB47B]/35">
-                              {group.children.map((child) => (
-                                <button
-                                  key={child.id}
-                                  type="button"
-                                  onClick={() => handleLeafItemClick(child, activeGemSub)}
-                                  className="text-start px-3.5 py-2 rounded-xl bg-white/6 hover:bg-[#DDB47B] text-xs font-bold text-white hover:text-[#08111C] border border-white/10 hover:border-[#DDB47B] transition-all cursor-pointer flex items-center gap-2"
-                                >
-                                  <span className="opacity-80">*</span>
-                                  <span>{getNavLabel(child)}</span>
-                                </button>
-                              ))}
+                              {group.children.map((child) =>
+                                child.externalUrl ? (
+                                  <a
+                                    key={child.id}
+                                    href={child.externalUrl}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    onClick={() => {
+                                      setOpenDropdownId(null);
+                                      setGlobalSearchOpen(false);
+                                      setMobileDrawerOpen(false);
+                                    }}
+                                    className="text-start px-3.5 py-2 rounded-xl bg-white/6 hover:bg-[#DDB47B] text-xs font-bold text-white hover:text-[#08111C] border border-white/10 hover:border-[#DDB47B] transition-all cursor-pointer flex items-center gap-2 group/ext"
+                                  >
+                                    <span className="opacity-80">*</span>
+                                    <span>{getNavLabel(child)}</span>
+                                    <ExternalLink className="w-3.5 h-3.5 ms-auto opacity-65 group-hover/ext:opacity-100 shrink-0" />
+                                  </a>
+                                ) : (
+                                  <button
+                                    key={child.id}
+                                    type="button"
+                                    onClick={() => handleLeafItemClick(child, activeGemSub)}
+                                    className="text-start px-3.5 py-2 rounded-xl bg-white/6 hover:bg-[#DDB47B] text-xs font-bold text-white hover:text-[#08111C] border border-white/10 hover:border-[#DDB47B] transition-all cursor-pointer flex items-center gap-2"
+                                  >
+                                    <span className="opacity-80">*</span>
+                                    <span>{getNavLabel(child)}</span>
+                                  </button>
+                                )
+                              )}
                             </div>
                           )}
                         </div>
@@ -1241,16 +1261,34 @@ export const TradeHouseHeader: React.FC<TradeHouseHeaderProps> = ({
                                           </button>
                                           {group.children && group.children.length > 0 && (
                                             <div className="grid grid-cols-2 gap-1.5 ps-2">
-                                              {group.children.map((child) => (
-                                                <button
-                                                  key={child.id}
-                                                  type="button"
-                                                  onClick={() => handleLeafItemClick(child, sub)}
-                                                  className="text-start py-1.5 px-2 rounded-md bg-white/6 hover:bg-[#DDB47B] text-[11px] font-medium text-slate-100 hover:text-[#08111C] truncate transition-colors cursor-pointer"
-                                                >
-                                                  * {getNavLabel(child)}
-                                                </button>
-                                              ))}
+                                              {group.children.map((child) =>
+                                                child.externalUrl ? (
+                                                  <a
+                                                    key={child.id}
+                                                    href={child.externalUrl}
+                                                    target="_blank"
+                                                    rel="noopener noreferrer"
+                                                    onClick={() => {
+                                                      setOpenDropdownId(null);
+                                                      setGlobalSearchOpen(false);
+                                                      setMobileDrawerOpen(false);
+                                                    }}
+                                                    className="text-start py-1.5 px-2 rounded-md bg-white/6 hover:bg-[#DDB47B] text-[11px] font-medium text-slate-100 hover:text-[#08111C] transition-colors cursor-pointer flex items-center gap-1.5 min-w-0"
+                                                  >
+                                                    <span className="truncate">* {getNavLabel(child)}</span>
+                                                    <ExternalLink className="w-3 h-3 ms-auto opacity-70 shrink-0" />
+                                                  </a>
+                                                ) : (
+                                                  <button
+                                                    key={child.id}
+                                                    type="button"
+                                                    onClick={() => handleLeafItemClick(child, sub)}
+                                                    className="text-start py-1.5 px-2 rounded-md bg-white/6 hover:bg-[#DDB47B] text-[11px] font-medium text-slate-100 hover:text-[#08111C] truncate transition-colors cursor-pointer"
+                                                  >
+                                                    * {getNavLabel(child)}
+                                                  </button>
+                                                )
+                                              )}
                                             </div>
                                           )}
                                         </div>

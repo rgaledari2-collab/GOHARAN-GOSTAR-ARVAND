@@ -165,6 +165,7 @@ export interface NavLeafItemConfig {
   labelFr?: string;
   slug: string;
   searchQuery?: string;
+  externalUrl?: string;
   featured?: boolean;
   children?: NavLeafItemConfig[];
 }
@@ -1031,6 +1032,7 @@ export const DEFAULT_NAVIGATION_MENU: NavMenuItemConfig[] = [
                 labelFr: 'Certificat GIA',
                 slug: 'gia-report',
                 searchQuery: 'GIA',
+                externalUrl: 'https://www.gia.edu/',
               },
               {
                 id: 'srv-intl-igi',
@@ -1039,6 +1041,7 @@ export const DEFAULT_NAVIGATION_MENU: NavMenuItemConfig[] = [
                 labelFr: 'Certificat IGI',
                 slug: 'igi-report',
                 searchQuery: 'IGI',
+                externalUrl: 'https://www.igi.org/',
               },
               {
                 id: 'srv-intl-grs',
@@ -1047,6 +1050,7 @@ export const DEFAULT_NAVIGATION_MENU: NavMenuItemConfig[] = [
                 labelFr: 'Certificat GRS',
                 slug: 'grs-report',
                 searchQuery: 'GRS',
+                externalUrl: 'https://www.gemresearch.ch/',
               },
             ],
           },
@@ -1060,11 +1064,12 @@ export const DEFAULT_NAVIGATION_MENU: NavMenuItemConfig[] = [
             children: [
               {
                 id: 'srv-iran-gpa-reports',
-                labelFa: 'گزارش‌های آزمایشگاهی داخلی (AGSI)',
-                labelEn: 'AGSI Reports',
-                labelFr: 'Rapports AGSI',
+                labelFa: 'گواهی AGSI',
+                labelEn: 'AGSI',
+                labelFr: 'Certificat AGSI',
                 slug: 'agsi-reports',
                 searchQuery: 'AGSI',
+                externalUrl: 'https://gemagsi.com/',
               },
             ],
           },

@@ -1315,12 +1315,12 @@ export function App() {
             </div>
           </div>
 
-          <div className="pt-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-white/50">
+          <div className="pt-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-white/50 text-center sm:text-start">
             <div>{siteConfig.identity.copyrightText}</div>
-            <div className="flex items-center gap-4">
+            <div className="flex flex-wrap items-center justify-center sm:justify-end gap-x-4 gap-y-1">
               {siteConfig.identity.footerPromises.map((promise, idx) => (
                 <React.Fragment key={promise}>
-                  {idx > 0 && <span>•</span>}
+                  {idx > 0 && <span className="hidden sm:inline">•</span>}
                   <span>{promise}</span>
                 </React.Fragment>
               ))}

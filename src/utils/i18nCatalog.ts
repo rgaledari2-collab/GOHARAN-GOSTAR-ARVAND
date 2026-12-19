@@ -1205,8 +1205,8 @@ export function localizeCatalogBundle(
     const docTypeFr =
       d.documentType === 'کاتالوگ PDF'
         ? 'Catalogue PDF'
-        : d.documentType === 'گزارش گوهرشناسی (GIA/GRS/GPA)'
-          ? 'Rapport gemmologique (GIA/GRS/GPA)'
+        : d.documentType === 'گزارش گوهرشناسی (GIA/IGI/GRS/HRD/AGSI)' || d.documentType === 'گزارش گوهرشناسی (GIA/GRS/GPA)'
+          ? 'Rapport gemmologique (GIA/IGI/GRS/HRD/AGSI)'
           : d.documentType === 'راهنمای درجه‌بندی و اصالت'
             ? 'Guide de classification et d’authenticité'
             : d.documentType === 'دفترچه کلکسیون (Lookbook)'
@@ -1216,8 +1216,8 @@ export function localizeCatalogBundle(
     const docTypeEn =
       d.documentType === 'کاتالوگ PDF'
         ? 'PDF Catalog'
-        : d.documentType === 'گزارش گوهرشناسی (GIA/GRS/GPA)'
-          ? 'Gemological Report (GIA/GRS/GPA)'
+        : d.documentType === 'گزارش گوهرشناسی (GIA/IGI/GRS/HRD/AGSI)' || d.documentType === 'گزارش گوهرشناسی (GIA/GRS/GPA)'
+          ? 'Gemological Report (GIA/IGI/GRS/HRD/AGSI)'
           : d.documentType === 'راهنمای درجه‌بندی و اصالت'
             ? 'Grading & Authenticity Guide'
             : d.documentType === 'دفترچه کلکسیون (Lookbook)'

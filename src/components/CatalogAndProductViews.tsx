@@ -2125,7 +2125,7 @@ export const ProductDetailView: React.FC<ProductDetailViewProps> = ({
                       backgroundPosition: `${loupeState.xPct}% ${loupeState.yPct}%`,
                       backgroundSize: '280%',
                     }}
-                    className="pointer-events-none absolute z-30 w-40 h-40 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-[#DDB47B] shadow-[0_18px_40px_rgba(0,0,0,0.75),inset_0_0_18px_rgba(221,180,123,0.35)] bg-no-repeat"
+                    className="hidden sm:block pointer-events-none absolute z-30 w-40 h-40 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-[#DDB47B] shadow-[0_18px_40px_rgba(0,0,0,0.75),inset_0_0_18px_rgba(221,180,123,0.35)] bg-no-repeat"
                   />
                 )}
               </div>

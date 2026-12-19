@@ -74,12 +74,12 @@ export const ContactUsPageView: React.FC<ContactUsPageViewProps> = ({
     mailtoHref: string;
   } | null>(null);
 
-  const companyEmail = siteConfig.contact.email || 'info@goharanpars.com';
+  const companyEmail = siteConfig.contact.email || 'info@gpauniverse.com';
   const whatsappUrl = siteConfig.contact.whatsappUrl || 'https://wa.me/989370624949';
   const whatsappDisplay = siteConfig.contact.whatsappDisplay || '+98 937 062 4949';
   const instagramUrl =
-    siteConfig.contact.instagramUrl || 'https://instagram.com/goharanparsarvand';
-  const instagramHandle = siteConfig.contact.instagramHandle || '@goharanparsarvand';
+    siteConfig.contact.instagramUrl || 'https://instagram.com/gpauniverse';
+  const instagramHandle = siteConfig.contact.instagramHandle || '@gpauniverse';
 
   const handleCopyEmail = async () => {
     try {

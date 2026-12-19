@@ -226,7 +226,7 @@ export const INQUIRY_TYPE_META: Record<
 > = {
   product_info: {
     title: 'درخواست کاتالوگ و شناسنامه گوهر',
-    purpose: 'دریافت مشخصات دقیق، تصاویر ماکرو یا گزارش آزمایشگاهی (GIA / IGI / GRS / GPA)',
+    purpose: 'دریافت مشخصات دقیق، تصاویر ماکرو یا گزارش آزمایشگاهی (GIA / IGI / GRS / HRD / AGSI)',
   },
   supply_quote: {
     title: 'استعلام موجودی و شرایط عرضه',
@@ -238,7 +238,7 @@ export const INQUIRY_TYPE_META: Record<
   },
   partnership: {
     title: 'همکاری با گالری‌ها و مزون‌های جواهر',
-    purpose: 'تأمین مستمر نگین، جواهرات دست‌ساز و کلکسیون‌ها برای گالری‌ها و خریداران عمده',
+    purpose: 'تأمین مستمر نگین، جواهرات سفارشی و کلکسیون‌ها برای گالری‌ها و خریداران عمده',
   },
   supplier_registration: {
     title: 'همکاری معادن، استادکاران و هنرمندان',
@@ -319,10 +319,10 @@ export const ATTRIBUTE_DEFINITIONS: AttributeDefinition[] = [
     unit: 'فرم ارائه',
     isFilterable: true,
     filterOptions: [
-      'گوهرسنگ تراش‌خورده (Faceted)',
+      'گوهرسنگ تراش فست (Faceted)',
       'کابوشن صیقل‌خورده (Cabochon)',
       'کریستال خام (Rough) و نمونه کانی',
-      'جواهر دست‌ساز فاخر',
+      'جواهر فاخر با طراحی سفارشی',
       'رشته مروارید و اکسسوری فاخر',
       'گزارش رسمی و خدمات آزمایشگاهی',
       'کلکسیون اصیل ایرانی و هدیه نفیس',
@@ -383,7 +383,7 @@ export const CATEGORIES_DATA: CategoryItem[] = [
       'کلکسیون ۳۱ گونه گوهرسنگ تراش فست طبیعی شامل دمانتوئید گارنت، الماس، زمرد، روبی (یاقوت سرخ)، سافایر، اسپینل، تورمالین، تانزانیت، ساورایت، آکوامارین و افغانایت با گزارش GIA / IGI / GRS / HRD / AGSI.',
     description:
       'عرضه تخصصی گوهرسنگ‌های فست طبیعی در تراش‌های دقیق بین‌المللی (برلیان، امرالد، بیضی، کوشن و ...) همراه با شناسنامه معتبر آزمایشگاه‌های گوهرشناسی و پلمپ امنیتی ویژه کلکسیونرها و جواهرسازان.',
-    image: STUDIO_IMAGES.gemEmeraldDemantoid,
+    image: STUDIO_IMAGES.realDemantoidFaceted,
     sortOrder: 1,
     isFeatured: true,
     bentoSpan: 'large',
@@ -404,7 +404,7 @@ export const CATEGORIES_DATA: CategoryItem[] = [
       'کلکسیون ۱۶ گونه سنگ کابوشن شامل فیروزه عجمی و شجری نیشابور، اوپال، عقیق، لاجورد، لابرادوریت، چشم‌ببر و مون‌استون.',
     description:
       'نگین‌های کابوشن صیقل‌خورده با انحنای متقارن و رنگ طبیعی غیربهسازی‌شده، دست‌چین‌شده از معادن نیشابور و مبادی منتخب جهانی.',
-    image: STUDIO_IMAGES.catCabochon,
+    image: STUDIO_IMAGES.realTurquoisePendant,
     sortOrder: 2,
     isFeatured: true,
     bentoSpan: 'medium',
@@ -425,7 +425,7 @@ export const CATEGORIES_DATA: CategoryItem[] = [
       'کریستال‌های طبیعی تراش‌نخورده (دمانتوئید، زمرد، تورمالین و گارنت) و نمونه‌های کانی کلکسیونی موزه‌ای با منشأ معدن مشخص.',
     description:
       'تأمین دست‌اول راف‌های تراش‌پذیر (Facet Grade و Cabochon Grade) برای کارگاه‌های گوهر‌تراشی و نمونه‌های بلوری روی سنگ‌مادر ویژه کلکسیونرها.',
-    image: STUDIO_IMAGES.catRoughCrystals,
+    image: STUDIO_IMAGES.realRoughBlueTourmaline,
     sortOrder: 3,
     isFeatured: true,
     bentoSpan: 'standard',
@@ -446,7 +446,7 @@ export const CATEGORIES_DATA: CategoryItem[] = [
       '۸ زیرشاخه جواهرات طلای ۱۸ عیار و پلاتین: انگشتر، حلقه نامزدی و ازدواج، گوشواره، گردنبند و آویز، دستبند، پابند، سنجاق سینه و سرویس و نیم‌ست جواهر.',
     description:
       'آثار سفارشی آتلیه گوهران پارس اروند با طراحی کلاسیک و مدرن، مرصع به گوهرسنگ‌های شناسنامه‌دار و عرضه در جعبه‌های تشریفاتی.',
-    image: STUDIO_IMAGES.heroFineJewelry,
+    image: STUDIO_IMAGES.realOpalPearlJewelry,
     sortOrder: 4,
     isFeatured: true,
     bentoSpan: 'medium',
@@ -466,8 +466,8 @@ export const CATEGORIES_DATA: CategoryItem[] = [
     shortDescription:
       'مرواریدهای پرورشی خلیج فارس و دریای جنوب با جلای صدفی بالا به همراه اکسسوری‌های فاخر جواهراتی (دکمه سردست، بروش و زیورآلات خاص).',
     description:
-      'گزیده‌ای از مرواریدهای پرورشی درجه‌بندی‌شده (AAA+) با قفل‌های طلای ۱۸ عیار و اکسسوری‌های دست‌ساز لوکس همراه با گزارش شناسایی اصالت.',
-    image: STUDIO_IMAGES.gemNaturalPearls,
+      'گزیده‌ای از مرواریدهای پرورشی درجه‌بندی‌شده (AAA+) با قفل‌های طلای ۱۸ عیار و اکسسوری‌های لوکس همراه با گزارش شناسایی اصالت.',
+    image: STUDIO_IMAGES.realPearlsSilk,
     sortOrder: 5,
     isFeatured: true,
     bentoSpan: 'standard',
@@ -488,7 +488,7 @@ export const CATEGORIES_DATA: CategoryItem[] = [
       'هماهنگی گزارش‌های بین‌المللی (GIA / IGI / GRS / HRD)، شناسنامه‌های آزمایشگاهی داخلی (AGSI) و دوره‌های آموزش تخصصی گوهرشناسی.',
     description:
       'هماهنگی ارزیابی علمی، تعیین منشأ جغرافیایی، تشخیص بهسازی و گزارش‌های معتبر آزمایشگاه‌های جهانی و داخلی همراه با آموزش تخصصی شناخت سنگ‌های قیمتی.',
-    image: STUDIO_IMAGES.gemLabCertification,
+    image: STUDIO_IMAGES.realIgiReports,
     sortOrder: 6,
     isFeatured: true,
     bentoSpan: 'standard',
@@ -689,13 +689,20 @@ export const PRODUCTS_DATA: ProductItem[] = [
     media: [
       {
         id: 'm-gem-001-1',
-        url: STUDIO_IMAGES.gemEmeraldDemantoid,
-        altText: 'زمرد کلمبیا و دمانتوئید گارنت کرمان تراش‌خورده GPA',
-        caption: 'تراش استاندارد بین‌المللی با گواهی اصالت و خلوص نوری',
+        url: STUDIO_IMAGES.realDemantoidFaceted,
+        altText: 'گارنت‌های دمانتوئید سبز تراش فست GPA UNIVERSE',
+        caption: 'تراش فست دقیق گارنت دمانتوئید با درخشش و آتش نوری خیره‌کننده',
         usageType: 'packshot',
       },
       {
         id: 'm-gem-001-2',
+        url: STUDIO_IMAGES.realDemantoidLoupe,
+        altText: 'بلورهای راف گارنت دمانتوئید زیر لوپ نورانی ۴۰ برابر',
+        caption: 'بررسی شفافیت داخلی و خلوص بلورهای دمانتوئید پیش از تراش فست',
+        usageType: 'in_use',
+      },
+      {
+        id: 'm-gem-001-3',
         url: STUDIO_IMAGES.heroFacetedGems,
         altText: 'کلکسیون گوهرسنگ‌های تراش فست GPA UNIVERSE',
         caption: 'نمونه منتخب نگین‌های دمانتوئید، یاقوت، زمرد و تورمالین',
@@ -703,12 +710,12 @@ export const PRODUCTS_DATA: ProductItem[] = [
       },
     ],
     attributes: {
-      'attr-grade': 'GIA / GPA Certified Gem Grade',
-      'attr-form': 'گوهرسنگ تراش‌خورده (Faceted)',
+      'attr-grade': 'GIA / IGI / GRS Certified Gem Grade',
+      'attr-form': 'گوهرسنگ تراش فست (Faceted)',
       'attr-purity-spec': 'شفافیت VVS / VS · طبیعی و بدون بهسازی حرارتی',
       'attr-dimensions': '۰.۵ تا ۲۵ قیراط (تک‌نگین و پارت کالیبره)',
       'attr-unit-weight': 'قیراط / قطعه شناسنامه‌دار',
-      'attr-inspection': 'گزارش رسمی GIA / IGI / GRS / GPA',
+      'attr-inspection': 'گزارش رسمی GIA / IGI / GRS / HRD / AGSI',
     },
     synonyms: [
       'گوهرسنگ',
@@ -775,10 +782,17 @@ export const PRODUCTS_DATA: ProductItem[] = [
     media: [
       {
         id: 'm-cab-002-1',
+        url: STUDIO_IMAGES.realTurquoisePendant,
+        altText: 'آویز طلا با فیروزه شجری نیشابور و برلیان در جعبه مخملی',
+        caption: 'فیروزه طبیعی شجری نیشابور با رگه‌های طلایی اصیل و مخراج‌کاری دقیق',
+        usageType: 'packshot',
+      },
+      {
+        id: 'm-cab-002-2',
         url: STUDIO_IMAGES.catCabochon,
         altText: 'کلکسیون سنگ‌های کابوشن فیروزه نیشابور و اوپال',
         caption: 'تراش دامله دقیق فیروزه عجمی، اوپال و لاجورد طبیعی',
-        usageType: 'packshot',
+        usageType: 'in_use',
       },
     ],
     attributes: {
@@ -840,10 +854,17 @@ export const PRODUCTS_DATA: ProductItem[] = [
     media: [
       {
         id: 'm-jwl-003-1',
+        url: STUDIO_IMAGES.realOpalPearlJewelry,
+        altText: 'آویز طلای فیلیگری با اوپال سیاه و گارنت دمانتوئید به همراه گوشواره و گردنبند مروارید',
+        caption: 'آتلیه جواهرات فاخر گوهران پارس اروند — اوپال سیاه، دمانتوئید، طلای ۱۸ عیار و مروارید',
+        usageType: 'packshot',
+      },
+      {
+        id: 'm-jwl-003-2',
         url: STUDIO_IMAGES.heroFineJewelry,
         altText: 'جواهرات فاخر ۱۸ عیار با طراحی سفارشی و زمرد و یاقوت',
-        caption: 'آتلیه جواهرات فاخر گوهران پارس اروند — طلای ۱۸ عیار و سنگ‌های شناسنامه‌دار',
-        usageType: 'packshot',
+        caption: 'طراحی اختصاصی و ساخت سفارشی در آتلیه GPA UNIVERSE',
+        usageType: 'in_use',
       },
     ],
     attributes: {
@@ -909,10 +930,17 @@ export const PRODUCTS_DATA: ProductItem[] = [
     media: [
       {
         id: 'm-prl-004-1',
-        url: STUDIO_IMAGES.gemNaturalPearls,
-        altText: 'مرواریدهای پرورشی نفیس آکویا، دریای جنوب و تاهیتی با قفل طلای ۱۸ عیار',
-        caption: 'رشته مرواریدهای پرورشی نفیس و اکسسوری‌های فاخر کلکسیونی GPA UNIVERSE',
+        url: STUDIO_IMAGES.realPearlsSilk,
+        altText: 'رشته‌های مروارید پرورشی سفید و طاووسی تاهیتی روی حریر شامپاینی GPA',
+        caption: 'درخشش صدفی آینه‌ای مرواریدهای پرورشی نفیس سفید و تاهیتی',
         usageType: 'packshot',
+      },
+      {
+        id: 'm-prl-004-2',
+        url: STUDIO_IMAGES.realOpalPearlJewelry,
+        altText: 'گردنبند و گوشواره مروارید پرورشی در کنار آویز اوپال سیاه و دمانتوئید',
+        caption: 'ترکیب مرواریدهای پرورشی با گوهرهای کمیاب و طلای ۱۸ عیار',
+        usageType: 'in_use',
       },
     ],
     attributes: {
@@ -983,16 +1011,23 @@ export const PRODUCTS_DATA: ProductItem[] = [
     media: [
       {
         id: 'm-rgh-005-1',
-        url: STUDIO_IMAGES.catRoughCrystals,
-        altText: 'کریستال‌های راف طبیعی دمانتوئید، زمرد، یاقوت، تورمالین و اسپینل',
-        caption: 'بلورهای خام کلکسیونی و راف تراش‌پذیر دست‌چین‌شده از معدن',
+        url: STUDIO_IMAGES.realRoughBlueTourmaline,
+        altText: 'بلورهای راف تورمالین آبی-سبز طبیعی روی سنگ مرمر GPA UNIVERSE',
+        caption: 'بلورهای خام کلکسیونی و راف تراش‌پذیر تورمالین با شفافیت ممتاز',
         usageType: 'packshot',
       },
       {
         id: 'm-rgh-005-2',
-        url: STUDIO_IMAGES.heroGemologyRough,
-        altText: 'نمونه کانی‌های خام در بررسی گوهرشناسی',
-        caption: 'ارزیابی شفافیت و ساختار بلوری پیش از تراش',
+        url: STUDIO_IMAGES.realDemantoidLoupe,
+        altText: 'بلورهای راف گارنت دمانتوئید روی لوپ نورانی ۴۰ برابر',
+        caption: 'بررسی شفافیت داخلی و ساختار بلوری راف دمانتوئید پیش از تراش',
+        usageType: 'in_use',
+      },
+      {
+        id: 'm-rgh-005-3',
+        url: STUDIO_IMAGES.catRoughCrystals,
+        altText: 'کریستال‌های راف طبیعی دمانتوئید، زمرد، یاقوت، تورمالین و اسپینل',
+        caption: 'دسته‌بندی بلورهای خام معدنی بر اساس بازده تراش',
         usageType: 'in_use',
       },
     ],
@@ -1049,10 +1084,24 @@ export const PRODUCTS_DATA: ProductItem[] = [
     media: [
       {
         id: 'm-lab-006-1',
+        url: STUDIO_IMAGES.realIgiReports,
+        altText: 'گزارش‌های رسمی و شناسنامه‌های بین‌المللی سنگ‌های رنگی IGI',
+        caption: 'نمونه شناسنامه‌های رسمی آزمایشگاه بین‌المللی IGI برای سنگ‌های رنگی',
+        usageType: 'packshot',
+      },
+      {
+        id: 'm-lab-006-2',
+        url: STUDIO_IMAGES.realDemantoidLoupe,
+        altText: 'ارزیابی نوری بلورهای دمانتوئید با لوپ ۴۰ برابر نورانی',
+        caption: 'بررسی اولیه و کنترل کیفیت دقیق پیش از ارسال به آزمایشگاه',
+        usageType: 'in_use',
+      },
+      {
+        id: 'm-lab-006-3',
         url: STUDIO_IMAGES.gemLabCertification,
         altText: 'میز بررسی گوهرشناسی و گزارش‌های GIA، IGI، GRS، HRD و AGSI',
-        caption: 'شناسنامه‌های رسمی آزمایشگاه‌های بین‌المللی و داخلی',
-        usageType: 'packshot',
+        caption: 'هماهنگی کامل دریافت شناسنامه از آزمایشگاه‌های معتبر بین‌المللی و داخلی',
+        usageType: 'in_use',
       },
     ],
     attributes: {
@@ -1408,10 +1457,10 @@ export const INDUSTRIES_DATA: IndustryItem[] = [
     latinTitle: 'FINE JEWELRY HOUSES & BOUTIQUES',
     slug: 'fine-jewelry-houses',
     shortDescription:
-      'تأمین نگین‌های تراش‌خورده کالیبره، کابوشن‌های نیشابور، مرواریدهای جفت‌شده و جواهرات دست‌ساز شناسنامه‌دار.',
+      'تأمین نگین‌های تراش فست کالیبره، کابوشن‌های نیشابور، مرواریدهای جفت‌شده و جواهرات سفارشی شناسنامه‌دار.',
     challengesAndNeeds:
       'گالری‌ها و مزون‌های جواهر نیازمند اصالت تضمین‌شده، یکنواختی رنگ و سایز در پارت‌های کالیبره و ارائه شناسنامه معتبر برای اعتماد مشتریان نهایی هستند.',
-    image: STUDIO_IMAGES.heroFineJewelry,
+    image: STUDIO_IMAGES.realOpalPearlJewelry,
     relatedCategoryIds: ['cat-faceted-gemstones', 'cat-cabochon-gemstones', 'cat-fine-jewelry', 'cat-pearls-accessories'],
     providedServices: [
       'ارائه نگین‌های کالیبره و جفت‌شده (Matched Pairs) ویژه گوشواره و سرویس جواهر',
@@ -1428,7 +1477,7 @@ export const INDUSTRIES_DATA: IndustryItem[] = [
       'گوهرسنگ‌های نادر بدون بهسازی (دمانتوئید کرمان، زمرد کلمبیا، یاقوت سرخ)، مرواریدهای پرورشی و نمونه‌های کانی موزه‌ای.',
     challengesAndNeeds:
       'برای خریداران کلکسیونی و سرمایه‌ای، شفافیت منشأ معدن (Origin)، نبود بهسازی حرارتی یا پرشدگی و اعتبار جهانی گزارش آزمایشگاهی مهم‌ترین معیار ارزش‌گذاری است.',
-    image: STUDIO_IMAGES.gemEmeraldDemantoid,
+    image: STUDIO_IMAGES.realDemantoidFaceted,
     relatedCategoryIds: ['cat-faceted-gemstones', 'cat-rough-gemstones', 'cat-pearls-accessories', 'cat-gemological-services'],
     providedServices: [
       'ارائه گوهرسنگ‌های کمیاب با گزارش منشأ جغرافیایی از GIA و GRS سوئیس',
@@ -1445,11 +1494,11 @@ export const INDUSTRIES_DATA: IndustryItem[] = [
       'تأمین دست‌اول سنگ‌های خام (راف) تراش‌پذیر از معادن کرمان و نیشابور، خدمات آزمایشگاهی و آموزش تخصصی گوهرشناسی.',
     challengesAndNeeds:
       'استادکاران گوهر‌تراشی به راف‌های دست‌چین با بازده تراش بالا، سلامت ساختاری بلور و دسترسی سریع به آزمون‌های غیرمخرب گوهرشناسی نیاز دارند.',
-    image: STUDIO_IMAGES.catRoughCrystals,
+    image: STUDIO_IMAGES.realRoughBlueTourmaline,
     relatedCategoryIds: ['cat-rough-gemstones', 'cat-cabochon-gemstones', 'cat-gemological-services'],
     providedServices: [
       'تفکیک دقیق پارت‌های راف بر اساس گرید تراش فست و کابوشن',
-      'بررسی اصالت و سلامت بلور پیش از تراش در آزمایشگاه GPA',
+      'هماهنگی بررسی اصالت و سلامت بلور پیش از تراش توسط آزمایشگاه‌های معتبر',
       'برگزاری کارگاه‌های تخصصی شناخت سنگ‌های قیمتی (Education)',
     ],
   },
@@ -1491,7 +1540,7 @@ export const SERVICES_DATA: ServiceItem[] = [
       'تحویل گوهر همراه با اصل شناسنامه بین‌المللی و کد استعلام آنلاین',
     ],
     scopeAndConditions:
-      'ویژه گوهرسنگ‌های قیمتی تراش‌خورده (زمرد، یاقوت، دمانتوئید، اسپینل)، الماس و مرواریدهای پرورشی کلکسیونی.',
+      'ویژه گوهرسنگ‌های قیمتی تراش فست (زمرد، یاقوت، دمانتوئید، اسپینل)، الماس و مرواریدهای پرورشی کلکسیونی.',
     faqs: [
       {
         q: 'صدور شناسنامه بین‌المللی GIA یا GRS چقدر زمان می‌برد؟',

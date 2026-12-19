@@ -1935,7 +1935,7 @@ export const AdminCMSWorkflowView: React.FC<AdminCMSWorkflowViewProps> = ({
   const [newProdShortDesc, setNewProdShortDesc] = useState('');
   const [newProdGrade, setNewProdGrade] = useState('Natural / Unheated (VVS)');
   const [newProdForm, setNewProdForm] = useState(
-    t('تراش‌خورده (Faceted)', 'Faceted', 'Taillée (Facettes)')
+    t('تراش فست (Faceted)', 'Faceted', 'Taillée (Facettes)')
   );
   const [newProdSupplier, setNewProdSupplier] = useState(suppliers[0]?.id || '');
   const [newProdChannel, setNewProdChannel] = useState<'direct' | 'partner'>('direct');
@@ -2056,9 +2056,9 @@ export const AdminCMSWorkflowView: React.FC<AdminCMSWorkflowViewProps> = ({
         'attr-grade': newProdGrade,
         'attr-form': newProdForm,
         'attr-inspection': t(
-          'گزارش رسمی GIA / IGI / GRS / GPA',
-          'Official GIA / IGI / GRS / GPA Report',
-          'Rapport officiel GIA / IGI / GRS / GPA'
+          'گزارش رسمی GIA / IGI / GRS / HRD / AGSI',
+          'Official GIA / IGI / GRS / HRD / AGSI Report',
+          'Rapport officiel GIA / IGI / GRS / HRD / AGSI'
         ),
       },
       synonyms: [newProdName, newProdCode],

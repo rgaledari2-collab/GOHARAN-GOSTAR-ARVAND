@@ -117,6 +117,14 @@ export const BUNDLED_STUDIO_ASSETS = {
   gemNaturalPearls: resolveAssetUrl(gemNaturalPearlsImg),
   gemLabCertification: resolveAssetUrl(gemLabCertImg),
   colPersianHeritage: resolveAssetUrl(colPersianHeritageImg),
+  // تصاویر واقعی و اختصاصی آپلودشده توسط تجارتخانه گوهران پارس اروند
+  realDemantoidFaceted: resolveAssetUrl('/assets/aistudio/InShot_20261217_010452763_b93376f9.jpg'),
+  realRoughBlueTourmaline: resolveAssetUrl('/assets/aistudio/InShot_20261125_143350625_bf8c2cae.jpg'),
+  realIgiReports: resolveAssetUrl('/assets/aistudio/IMG_20261217_121550_607_79ff5d9a.jpg'),
+  realPearlsSilk: resolveAssetUrl('/assets/aistudio/InShot_20261215_020518701_2f069ba5.jpg'),
+  realDemantoidLoupe: resolveAssetUrl('/assets/aistudio/InShot_20261215_020652132_ec0e2b54.jpg'),
+  realTurquoisePendant: resolveAssetUrl('/assets/aistudio/20251022_095817_b35bc009.jpg'),
+  realOpalPearlJewelry: resolveAssetUrl('/assets/aistudio/file_000000000e0c82109a31fd0fba53722b_3c66d4c6.png'),
 };
 
 export interface HeroSlideConfig {
@@ -1347,8 +1355,8 @@ export const DEFAULT_SITE_CONFIG: SiteConfig = {
         titleGold: 'طراحی مدرن در جواهرات فاخر',
         description:
           'مجموعه‌ای برگزیده از جواهرات فاخر در قالب انگشتر، آویز، گوشواره، دستبند و اکسسوری‌های ظریف. درخشش مرواریدهای نفیس در کنار شکوه گارنت دمانتوئید ایران و زیبایی بی‌همتای دیگر گوهرهای طبیعی.',
-        bgImage: BUNDLED_STUDIO_ASSETS.heroFineJewelry,
-        bgAlt: 'جواهرات طلای ۱۸ عیار، آویز زمرد و مرواریدهای نفیس روی مخمل سرمه‌ای',
+        bgImage: BUNDLED_STUDIO_ASSETS.realOpalPearlJewelry,
+        bgAlt: 'آویز طلای فیلیگری با اوپال سیاه و گارنت دمانتوئید در کنار رشته و گوشواره مروارید پرورشی GPA',
       },
       {
         id: '۰۳',
@@ -1413,7 +1421,7 @@ export const DEFAULT_SITE_CONFIG: SiteConfig = {
         title: 'گوهرسنگ‌های تراش فست',
         subtitle: '۳۱ نوع Faceted',
         slug: 'faceted-gemstones',
-        image: BUNDLED_STUDIO_ASSETS.heroFacetedGems,
+        image: BUNDLED_STUDIO_ASSETS.realDemantoidFaceted,
         visualType: 'photo',
       },
       {
@@ -1421,7 +1429,7 @@ export const DEFAULT_SITE_CONFIG: SiteConfig = {
         title: 'گوهرسنگ‌های کابوشن',
         subtitle: 'فیروزه، اوپال و ۱۶ شاخه',
         slug: 'cabochon-gemstones',
-        image: BUNDLED_STUDIO_ASSETS.catCabochon,
+        image: BUNDLED_STUDIO_ASSETS.realTurquoisePendant,
         visualType: 'photo',
       },
       {
@@ -1429,7 +1437,7 @@ export const DEFAULT_SITE_CONFIG: SiteConfig = {
         title: 'گوهرسنگ‌های راف',
         subtitle: 'بلورهای طبیعی و معدنی',
         slug: 'rough-gemstones',
-        image: BUNDLED_STUDIO_ASSETS.catRoughCrystals,
+        image: BUNDLED_STUDIO_ASSETS.realRoughBlueTourmaline,
         visualType: 'photo',
       },
       {
@@ -1437,7 +1445,7 @@ export const DEFAULT_SITE_CONFIG: SiteConfig = {
         title: 'جواهرات و مروارید',
         subtitle: 'Jewelry, Pearl & Accessories',
         slug: 'fine-jewelry',
-        image: BUNDLED_STUDIO_ASSETS.heroFineJewelry,
+        image: BUNDLED_STUDIO_ASSETS.realOpalPearlJewelry,
         visualType: 'photo',
       },
       {
@@ -1445,7 +1453,7 @@ export const DEFAULT_SITE_CONFIG: SiteConfig = {
         title: 'خدمات گوهرشناسی',
         subtitle: 'گزارش GIA · IGI · GRS · HRD',
         slug: 'gemological-services',
-        image: BUNDLED_STUDIO_ASSETS.heroGemologyRough,
+        image: BUNDLED_STUDIO_ASSETS.realIgiReports,
         visualType: 'photo',
       },
     ],
@@ -1455,7 +1463,7 @@ export const DEFAULT_SITE_CONFIG: SiteConfig = {
         title: 'دمانتوئید و زمرد',
         subtitle: 'کلکسیون سنگ‌های سبز ممتاز',
         slug: 'faceted-gemstones',
-        image: BUNDLED_STUDIO_ASSETS.heroFacetedGems,
+        image: BUNDLED_STUDIO_ASSETS.realDemantoidFaceted,
         visualType: 'photo',
       },
       {
@@ -1463,7 +1471,7 @@ export const DEFAULT_SITE_CONFIG: SiteConfig = {
         title: 'فیروزه و لاجورد',
         subtitle: 'کابوشن‌های اصیل ایرانی',
         slug: 'cabochon-gemstones',
-        image: BUNDLED_STUDIO_ASSETS.catCabochon,
+        image: BUNDLED_STUDIO_ASSETS.realTurquoisePendant,
         visualType: 'photo',
       },
       {
@@ -1471,7 +1479,7 @@ export const DEFAULT_SITE_CONFIG: SiteConfig = {
         title: 'مروارید و اکسسوری',
         subtitle: 'Pearl & Luxury Accessories',
         slug: 'pearls-and-accessories',
-        image: BUNDLED_STUDIO_ASSETS.gemNaturalPearls,
+        image: BUNDLED_STUDIO_ASSETS.realPearlsSilk,
         visualType: 'photo',
       },
       {
@@ -1479,7 +1487,7 @@ export const DEFAULT_SITE_CONFIG: SiteConfig = {
         title: 'نمونه‌های معدنی راف',
         subtitle: 'دمانتوئید، زمرد و تورمالین',
         slug: 'rough-gemstones',
-        image: BUNDLED_STUDIO_ASSETS.catRoughCrystals,
+        image: BUNDLED_STUDIO_ASSETS.realDemantoidLoupe,
         visualType: 'photo',
       },
       {
@@ -1487,7 +1495,7 @@ export const DEFAULT_SITE_CONFIG: SiteConfig = {
         title: 'آموزش و کارشناسی',
         subtitle: 'آکادمی و مشاوره گوهرشناسی',
         slug: 'gemological-services',
-        image: BUNDLED_STUDIO_ASSETS.heroGemologyRough,
+        image: BUNDLED_STUDIO_ASSETS.realIgiReports,
         visualType: 'photo',
       },
     ],
@@ -1519,7 +1527,7 @@ export const DEFAULT_SITE_CONFIG: SiteConfig = {
           code: 'GPA-GEM-001',
           subtitle: 'گوهرسنگ‌های تراش فست شناسنامه‌دار (GIA / IGI / GRS)',
           visualType: 'photo',
-          image: BUNDLED_STUDIO_ASSETS.gemEmeraldDemantoid,
+          image: BUNDLED_STUDIO_ASSETS.realDemantoidFaceted,
         },
         {
           id: 'prod-gpa-cabochon-turquoise',
@@ -1528,16 +1536,16 @@ export const DEFAULT_SITE_CONFIG: SiteConfig = {
           code: 'GPA-CAB-002',
           subtitle: 'فیروزه نیشابور، اوپال آتشین و لاجورد ممتاز',
           visualType: 'photo',
-          image: BUNDLED_STUDIO_ASSETS.catCabochon,
+          image: BUNDLED_STUDIO_ASSETS.realTurquoisePendant,
         },
         {
           id: 'prod-gpa-fine-jewelry-collection',
           slug: 'handcrafted-fine-jewelry-collection',
           title: 'جواهرات فاخر ۱۸K',
           code: 'GPA-JWL-003',
-          subtitle: 'انگشتر، آویز زمرد و سرویس‌های سفارشی',
+          subtitle: 'انگشتر، آویز اوپال و دمانتوئید و سرویس‌های سفارشی',
           visualType: 'photo',
-          image: BUNDLED_STUDIO_ASSETS.heroFineJewelry,
+          image: BUNDLED_STUDIO_ASSETS.realOpalPearlJewelry,
         },
         {
           id: 'prod-gpa-natural-pearls-accessories',
@@ -1546,7 +1554,7 @@ export const DEFAULT_SITE_CONFIG: SiteConfig = {
           code: 'GPA-PRL-004',
           subtitle: 'مرواریدهای پرورشی آکویا، دریای جنوب و تاهیتی',
           visualType: 'photo',
-          image: BUNDLED_STUDIO_ASSETS.gemNaturalPearls,
+          image: BUNDLED_STUDIO_ASSETS.realPearlsSilk,
         },
       ],
     },
@@ -1868,7 +1876,7 @@ export function mapWPPostToProductItem(
       ? fields.key_features.split('|').map((s) => s.trim()).filter(Boolean)
       : acfFeatureList.length > 0
         ? acfFeatureList
-        : ['دارای شناسنامه اصالت و گزارش گوهرشناسی (GIA / IGI / GRS / GPA)', 'تأمین مستقیم از خزانه مرکزی با ارسال بیمه‌شده جهانی'];
+        : ['دارای شناسنامه اصالت و گزارش گوهرشناسی (GIA / IGI / GRS / HRD / AGSI)', 'تأمین مستقیم از خزانه مرکزی با ارسال بیمه‌شده جهانی'];
 
   const applications = Array.isArray(fields.applications)
     ? (fields.applications as string[])

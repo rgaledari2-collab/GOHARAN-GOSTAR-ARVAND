@@ -1634,9 +1634,9 @@ export const KnowledgeAndDownloadsView: React.FC<KnowledgeAndDownloadsViewProps>
     const docTypes = [
       tr('کاتالوگ PDF', 'PDF Catalog', 'Catalogue PDF'),
       tr(
-        'گزارش گوهرشناسی (GIA/GRS/GPA)',
-        'Gemological Report (GIA/GRS/GPA)',
-        'Rapport gemmologique (GIA/GRS/GPA)'
+        'گزارش گوهرشناسی (GIA/IGI/GRS/HRD/AGSI)',
+        'Gemological Report (GIA/IGI/GRS/HRD/AGSI)',
+        'Rapport gemmologique (GIA/IGI/GRS/HRD/AGSI)'
       ),
       tr(
         'راهنمای درجه‌بندی و اصالت',
@@ -1655,7 +1655,7 @@ export const KnowledgeAndDownloadsView: React.FC<KnowledgeAndDownloadsViewProps>
           <div className="absolute inset-0 z-0 overflow-hidden">
             <div key="downloads-hero" className="w-full h-full animate-ken-burns">
               <ResilientImage
-                src={STUDIO_IMAGES.gemLabCertification}
+                src={STUDIO_IMAGES.realIgiReports}
                 alt={tr(
                   'کاتالوگ‌ها و گزارش‌های گوهرشناسی',
                   'Catalogs & Gemological Reports',
@@ -1712,9 +1712,9 @@ export const KnowledgeAndDownloadsView: React.FC<KnowledgeAndDownloadsViewProps>
               </h1>
               <p className="text-xs sm:text-sm text-white/80">
                 {tr(
-                  'دریافت مستقیم کاتالوگ‌های فصلی گوهرسنگ‌ها و جواهرات، نمونه گزارش‌های آزمایشگاهی (GIA / GRS / GPA) و دفترچه کلکسیون‌های ایرانی (PDF).',
-                  'Download seasonal gemstone & jewelry catalogs, sample lab reports (GIA / GRS / GPA), and Persian Heritage lookbooks in PDF.',
-                  'Téléchargez nos catalogues saisonniers, modèles de certificats de laboratoire (GIA / GRS / GPA) et lookbooks patrimoniaux en PDF.'
+                  'دریافت مستقیم کاتالوگ‌های فصلی گوهرسنگ‌ها و جواهرات، نمونه گزارش‌های آزمایشگاهی (GIA / IGI / GRS / HRD / AGSI) و دفترچه کلکسیون‌های ایرانی (PDF).',
+                  'Download seasonal gemstone & jewelry catalogs, sample lab reports (GIA / IGI / GRS / HRD / AGSI), and Persian Heritage lookbooks in PDF.',
+                  'Téléchargez nos catalogues saisonniers, modèles de certificats de laboratoire (GIA / IGI / GRS / HRD / AGSI) et lookbooks patrimoniaux en PDF.'
                 )}
               </p>
             </div>

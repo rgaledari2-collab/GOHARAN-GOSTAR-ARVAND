@@ -99,52 +99,52 @@ export const HomePageView: React.FC<HomePageViewProps> = ({
     () => [
       {
         id: 'ms-demantoid',
-        image: BUNDLED_STUDIO_ASSETS.gemEmeraldDemantoid,
-        label: t('دمانتوئید و زمرد', 'Demantoid & Emerald', 'Démantoïde & Émeraude'),
-        sub: t('نگین‌های تراش فست ممتاز', 'Certified Faceted Gems', 'Gemmes facettées certifiées'),
-        route: { page: 'category-landing', slug: 'faceted-gemstones' } as TradeHouseRoute,
+        image: BUNDLED_STUDIO_ASSETS.realDemantoidFaceted,
+        label: t('گارنت دمانتوئید تراش فست', 'Faceted Demantoid Garnet', 'Grenat Démantoïde Facetté'),
+        sub: t('درخشش و آتش نوری بی‌همتا', 'High-Dispersion Green Gems', 'Feu & Dispersion d’Exception'),
+        route: { page: 'product-detail', slug: 'certified-faceted-gemstones-collection' } as TradeHouseRoute,
       },
       {
-        id: 'ms-faceted',
-        image: BUNDLED_STUDIO_ASSETS.heroFacetedGems,
-        label: t('کلکسیون نگین‌های قیمتی', 'Fine Faceted Collection', 'Collection Facettée'),
-        sub: t('دمانتوئید، یاقوت، تورمالین و اسپینل', 'Demantoid, Ruby & Spinel', 'Démantoïde, Rubis & Spinelle'),
-        route: { page: 'category-landing', slug: 'faceted-gemstones' } as TradeHouseRoute,
-      },
-      {
-        id: 'ms-cabochon',
-        image: BUNDLED_STUDIO_ASSETS.catCabochon,
-        label: t('فیروزه نیشابور و کابوشن', 'Nishapur Turquoise', 'Turquoise de Nishapur'),
-        sub: t('اوپال، لاجورد و عقیق یمنی', 'Opal, Lapis & Cabochons', 'Opale, Lapis & Cabochons'),
-        route: { page: 'category-landing', slug: 'cabochon-gemstones' } as TradeHouseRoute,
-      },
-      {
-        id: 'ms-rough',
-        image: BUNDLED_STUDIO_ASSETS.catRoughCrystals,
-        label: t('راف‌های معدنی و جواهری', 'Natural Gem Rough', 'Bruts Gemmes Naturels'),
-        sub: t('ایران، افغانستان و پاکستان', 'Iran, Afghanistan & More', 'Iran, Afghanistan & Afrique'),
-        route: { page: 'category-landing', slug: 'rough-gemstones' } as TradeHouseRoute,
-      },
-      {
-        id: 'ms-jewelry',
-        image: BUNDLED_STUDIO_ASSETS.heroFineJewelry,
+        id: 'ms-opal-jewelry',
+        image: BUNDLED_STUDIO_ASSETS.realOpalPearlJewelry,
         label: t('جواهرات فاخر، طراحی سفارشی', 'Bespoke Fine Jewelry', 'Haute Joaillerie Sur-Mesure'),
-        sub: t('طلای ۱۸ عیار و پلاتین', '18K Gold & Platinum', 'Or 18K & Platine'),
-        route: { page: 'category-landing', slug: 'fine-jewelry' } as TradeHouseRoute,
+        sub: t('اوپال سیاه، دمانتوئید و مروارید', 'Black Opal, Demantoid & Pearls', 'Opale Noire, Démantoïde & Perles'),
+        route: { page: 'product-detail', slug: 'handcrafted-fine-jewelry-collection' } as TradeHouseRoute,
+      },
+      {
+        id: 'ms-turquoise',
+        image: BUNDLED_STUDIO_ASSETS.realTurquoisePendant,
+        label: t('فیروزه شجری نیشابور و کابوشن', 'Nishapur Turquoise', 'Turquoise de Nishapur'),
+        sub: t('رگه‌های طلایی اصیل و تراش دامله', 'Natural Matrix Turquoise', 'Turquoise Matrice Naturelle'),
+        route: { page: 'product-detail', slug: 'premium-cabochon-gemstones-turquoise-opal' } as TradeHouseRoute,
+      },
+      {
+        id: 'ms-rough-tourmaline',
+        image: BUNDLED_STUDIO_ASSETS.realRoughBlueTourmaline,
+        label: t('راف‌های معدنی تورمالین', 'Rough Tourmaline Crystals', 'Tourmalines Brutes Naturelles'),
+        sub: t('بلورهای آبی-سبز دست‌چین معدنی', 'Collector Blue-Green Rough', 'Cristaux Bleu-Vert de Collection'),
+        route: { page: 'product-detail', slug: 'natural-rough-gemstones-and-mineral-specimens' } as TradeHouseRoute,
+      },
+      {
+        id: 'ms-demantoid-loupe',
+        image: BUNDLED_STUDIO_ASSETS.realDemantoidLoupe,
+        label: t('راف دمانتوئید زیر لوپ ۴۰x', 'Demantoid Rough · 40x Loupe', 'Démantoïde Brut · Loupe 40x'),
+        sub: t('بررسی شفافیت داخلی پیش از تراش', 'Clarity & Crystal Inspection', 'Contrôle Optique Avant Taille'),
+        route: { page: 'product-detail', slug: 'natural-rough-gemstones-and-mineral-specimens' } as TradeHouseRoute,
       },
       {
         id: 'ms-pearls',
-        image: BUNDLED_STUDIO_ASSETS.gemNaturalPearls,
+        image: BUNDLED_STUDIO_ASSETS.realPearlsSilk,
         label: t('مرواریدهای پرورشی نفیس', 'Fine Cultured Pearls', 'Perles de Culture d’Exception'),
-        sub: t('آکویا، دریای جنوب و تاهیتی', 'Akoya, South Sea & Tahiti', 'Akoya, Mers du Sud & Tahiti'),
-        route: { page: 'category-landing', slug: 'pearls-and-accessories' } as TradeHouseRoute,
+        sub: t('آکویا، دریای جنوب و تاهیتی', 'White & Peacock Tahiti Strands', 'Perles Blanches & Tahiti'),
+        route: { page: 'product-detail', slug: 'natural-persian-gulf-south-sea-pearls-accessories' } as TradeHouseRoute,
       },
       {
-        id: 'ms-reports',
-        image: BUNDLED_STUDIO_ASSETS.heroGemologyRough,
+        id: 'ms-igi-reports',
+        image: BUNDLED_STUDIO_ASSETS.realIgiReports,
         label: t('گزارش‌های آزمایشگاه‌های معتبر', 'Certified Lab Reports', 'Rapports de Laboratoires'),
         sub: 'GIA · IGI · GRS · HRD · AGSI',
-        route: { page: 'services' } as TradeHouseRoute,
+        route: { page: 'product-detail', slug: 'gemological-services-international-and-gpa-reports' } as TradeHouseRoute,
       },
       {
         id: 'ms-saffron',
@@ -315,7 +315,7 @@ export const HomePageView: React.FC<HomePageViewProps> = ({
               idx === 0
                 ? 'object-[26%_center] sm:object-[32%_center] lg:object-center'
                 : idx === 1
-                  ? 'object-[32%_center] sm:object-[36%_center] lg:object-center'
+                  ? 'object-[48%_center] sm:object-center'
                   : 'object-[46%_center] sm:object-center';
 
             return (
@@ -337,7 +337,7 @@ export const HomePageView: React.FC<HomePageViewProps> = ({
                   decoding={idx === 0 ? 'sync' : 'async'}
                   width={1376}
                   height={768}
-                  className={`w-full h-full object-cover ${focalClass} scale-[1.03] brightness-[1.16] contrast-[1.05] saturate-[1.1]`}
+                  className={`w-full h-full object-cover ${focalClass} scale-[1.03] brightness-[1.06] contrast-[1.04] saturate-[1.06]`}
                 />
               </div>
             );
@@ -601,16 +601,18 @@ export const HomePageView: React.FC<HomePageViewProps> = ({
               </div>
             </div>
 
-            {/* ستون دوم: نشان برنجی تعاملی برند GPA با اندازه نصف شده مطابق درخواست */}
+            {/* ستون دوم: نشان برنجی تعاملی برند GPA با اندازه متعادل و بدون سرریز متن زیرین */}
             <div className="order-first lg:order-last lg:col-span-5 flex items-center justify-center lg:justify-end">
-              <div className="w-[86px] min-[390px]:w-[98px] sm:w-[125px] lg:w-[172px] flex flex-col items-center">
-                <GpaLogoMotion
-                  language={language}
-                  variant="hero-dark"
-                  isReady={true}
-                />
+              <div className="w-full max-w-[320px] flex flex-col items-center">
+                <div className="w-[86px] min-[390px]:w-[98px] sm:w-[125px] lg:w-[172px]">
+                  <GpaLogoMotion
+                    language={language}
+                    variant="hero-dark"
+                    isReady={true}
+                  />
+                </div>
                 <p
-                  className={`mt-1.5 sm:mt-2.5 text-[9px] sm:text-[10px] text-white/78 text-center whitespace-nowrap drop-shadow-[0_1px_4px_rgba(0,0,0,0.65)] ${
+                  className={`mt-1.5 sm:mt-2.5 text-[9px] sm:text-[10px] text-white/78 text-center drop-shadow-[0_1px_4px_rgba(0,0,0,0.65)] ${
                     isLtr ? 'tracking-[0.14em] uppercase' : 'tracking-normal'
                   }`}
                 >

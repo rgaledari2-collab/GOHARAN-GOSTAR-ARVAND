@@ -16,6 +16,7 @@ import {
   NavMenuItemConfig,
   NavSubItemConfig,
   NavLeafItemConfig,
+  isSafeExternalUrl,
 } from '../config/siteConfig';
 import { useTrendingSearches } from '../hooks/useTrendingSearches';
 import {
@@ -29,6 +30,7 @@ import {
   Lock,
   TrendingUp,
   ExternalLink,
+  ClipboardList,
 } from 'lucide-react';
 
 export type TradeHouseRoute =
@@ -178,6 +180,8 @@ export const TradeHouseHeader: React.FC<TradeHouseHeaderProps> = ({
   categories,
   products,
   brands,
+  inquiryListCount,
+  onOpenInquiryDrawer,
 }) => {
   const isLtr = language !== 'fa';
   const isEn = language === 'en';
@@ -219,6 +223,35 @@ export const TradeHouseHeader: React.FC<TradeHouseHeaderProps> = ({
   );
 
   const headerRef = useRef<HTMLElement>(null);
+  const prevInquiryCountRef = useRef(inquiryListCount);
+  const [badgeBounceKey, setBadgeBounceKey] = useState(0);
+  const [isScrolled, setIsScrolled] = useState(false);
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const onScroll = () => {
+      setIsScrolled(window.scrollY > 24);
+    };
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
+
+  useEffect(() => {
+    if (inquiryListCount > prevInquiryCountRef.current) {
+      setBadgeBounceKey((k) => k + 1);
+    }
+    prevInquiryCountRef.current = inquiryListCount;
+  }, [inquiryListCount]);
+
+  // آیتم‌های تمیز و یک‌ردیفه نوار دسکتاپ (بدون «خانه» تکراری و بدون آیتم قفل‌شده «کشف ایران»)
+  const desktopNavItems = useMemo(
+    () =>
+      navItems.filter(
+        (item) => item.id !== 'home' && item.id !== 'discover-iran' && !item.disabled
+      ),
+    [navItems]
+  );
 
   const seedPopularQueries = useMemo(
     () => siteConfig.hero.popularSearches.map((item) => item.label),
@@ -444,106 +477,194 @@ export const TradeHouseHeader: React.FC<TradeHouseHeaderProps> = ({
     return false;
   };
 
+  const isHomeRoute = currentRoute.page === 'home';
+  const isSolidHeader =
+    !isHomeRoute || isScrolled || Boolean(openDropdownId) || globalSearchOpen || mobileDrawerOpen;
+
   return (
     <header
       ref={headerRef}
-      className="sticky top-0 z-40 gpa-liquid-glass-dark text-white"
+      className={`${
+        isHomeRoute ? 'fixed top-0 inset-x-0' : 'sticky top-0'
+      } z-40 text-white transition-all duration-300 ${
+        isSolidHeader ? 'gpa-header-glass-solid' : 'gpa-header-glass'
+      }`}
     >
-      {/* ردیف اول: نوار سرمه‌ای سلطنتی با نشان و عنوان متمرکز در وسط (دقیقاً مطابق مرجع GPA UNIVERSE) */}
-      <div className="max-w-[1440px] mx-auto px-3 sm:px-8 h-[62px] sm:h-[74px] flex items-center justify-between sm:grid sm:grid-cols-[1fr_auto_1fr] gap-2">
-        {/* ستون اول: انتخابگر سه‌زبانه (فارسی | EN | FR) */}
-        <div className="flex items-center justify-start shrink-0">
-          <div
-            role="group"
-            aria-label={t('انتخاب زبان سایت', 'Language Switcher', 'Sélecteur de langue')}
-            className="hidden sm:inline-flex items-center gap-0.5 gpa-liquid-glass-control border border-white/20 rounded-full p-0.5 text-[11px]"
-          >
-            <button
-              type="button"
-              onClick={() => onLanguageChange?.('fa')}
-              className={`px-2.5 py-1 rounded-full transition-all cursor-pointer flex items-center gap-1 ${
-                language === 'fa'
-                  ? 'bg-[#DDB47B] text-[#08111C] font-bold shadow-xs'
-                  : 'text-slate-300 hover:text-white'
-              }`}
-            >
-              <Globe className="w-3 h-3" />
-              <span>فارسی</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => onLanguageChange?.('en')}
-              className={`px-2.5 py-1 rounded-full font-mono-index transition-all cursor-pointer ${
-                language === 'en'
-                  ? 'bg-[#DDB47B] text-[#08111C] font-bold shadow-xs'
-                  : 'text-slate-300 hover:text-white'
-              }`}
-            >
-              EN
-            </button>
-            <button
-              type="button"
-              onClick={() => onLanguageChange?.('fr')}
-              className={`px-2.5 py-1 rounded-full font-mono-index transition-all cursor-pointer ${
-                language === 'fr'
-                  ? 'bg-[#DDB47B] text-[#08111C] font-bold shadow-xs'
-                  : 'text-slate-300 hover:text-white'
-              }`}
-            >
-              FR
-            </button>
-          </div>
-
-          {/* نسخه فشرده موبایل برای انتخاب زبان (فا | EN | FR بدون بریدگی در عرض ۳۶۰px) */}
-          <div
-            role="group"
-            aria-label={t('انتخاب زبان سایت', 'Language Switcher', 'Sélecteur de langue')}
-            className="sm:hidden inline-flex items-center gap-0.5 gpa-liquid-glass-control border border-white/20 rounded-full p-0.5 text-[10px] shrink-0"
-          >
-            {(['fa', 'en', 'fr'] as SiteLanguage[]).map((langCode) => (
-              <button
-                key={langCode}
-                type="button"
-                onClick={() => onLanguageChange?.(langCode)}
-                className={`px-1.5 py-0.5 min-h-[24px] rounded-full font-bold transition-colors cursor-pointer whitespace-nowrap ${
-                  language === langCode
-                    ? 'bg-[#DDB47B] text-[#08111C]'
-                    : 'text-slate-300 hover:text-white'
-                }`}
-              >
-                {langCode === 'fa' ? 'فا' : langCode.toUpperCase()}
-              </button>
-            ))}
-          </div>
-        </div>
-
-        {/* ستون میانی: لوگو و عبارت برند دقیقاً در مرکز */}
-        <div className="flex items-center justify-center min-w-0">
+      {/* نوار یکپارچه و تک‌ردیفه سبک خانه‌های جواهر لوکس */}
+      <div className="max-w-[1440px] mx-auto px-3 sm:px-6 lg:px-8 h-[60px] sm:h-[68px] flex items-center justify-between gap-3 xl:gap-6 drop-shadow-[0_1px_2px_rgba(4,9,18,0.4)]">
+        {/* ناحیه اول: لوگو و نام برند در یک خط */}
+        <div className="flex items-center shrink-0 min-w-0">
           <button
             type="button"
             onClick={() => handleNavigateAndClose({ page: 'home' })}
-            className="inline-flex items-center justify-center gap-1.5 min-[390px]:gap-2 sm:gap-3.5 group cursor-pointer py-1 min-w-0"
+            className="inline-flex items-center gap-2 sm:gap-2.5 group cursor-pointer py-1 whitespace-nowrap shrink-0"
             aria-label={t(
               'صفحه اصلی گوهران پارس اروند',
               'GPA UNIVERSE Home',
               'Accueil GPA UNIVERSE'
             )}
           >
-            <GpaHeaderEmblem className="h-7 min-[390px]:h-8 sm:h-11 w-auto shrink-0 transition-transform duration-300 group-hover:scale-[1.04] drop-shadow-[0_4px_14px_rgba(221,180,123,0.28)]" />
+            <GpaHeaderEmblem className="h-7 sm:h-8 lg:h-[34px] w-auto shrink-0 transition-transform duration-300 group-hover:scale-[1.03]" />
             {isLtr ? (
-              <span className="font-heading-doran text-[13px] min-[390px]:text-[15px] sm:text-[23px] font-extrabold tracking-[0.12em] sm:tracking-[0.14em] text-white group-hover:text-[#F2DCBC] transition-colors uppercase leading-none whitespace-nowrap">
+              <span className="font-heading-doran text-[13px] sm:text-[15px] lg:text-[17px] font-extrabold tracking-[0.14em] text-white group-hover:text-[#F2DCBC] transition-colors uppercase leading-none whitespace-nowrap">
                 UNIVERSE
               </span>
             ) : (
-              <span className="font-heading-doran text-[13px] min-[390px]:text-[15px] sm:text-[22px] font-black tracking-normal text-white group-hover:text-[#F2DCBC] transition-colors leading-none whitespace-nowrap">
+              <span className="font-heading-doran text-[13px] min-[390px]:text-[14px] sm:text-[16px] lg:text-[17px] font-black tracking-normal text-white group-hover:text-[#F2DCBC] transition-colors leading-none whitespace-nowrap">
                 گوهران پارس اروند
               </span>
             )}
           </button>
         </div>
 
-        {/* ستون انتهایی: جست‌وجو و منوی موبایل */}
-        <div className="flex items-center justify-end gap-1.5 sm:gap-2 shrink-0">
+        {/* ناحیه دوم (دسکتاپ): ناوبری متنی تمیز و یک‌ردیفه با خط زیر طلایی ظریف */}
+        <nav
+          aria-label={t('منوی اصلی سایت', 'Main Navigation Menu', 'Menu de navigation principal')}
+          className="hidden xl:flex flex-1 items-center justify-center gap-5 2xl:gap-7 min-w-0"
+        >
+          {desktopNavItems.map((item) => {
+            const hasChildren = Boolean(item.children && item.children.length > 0);
+            const active = isMainItemActive(item);
+            const label = getNavLabel(item);
+
+            return (
+              <button
+                key={item.id}
+                type="button"
+                onClick={() => handleNavMainClick(item)}
+                className={`group/nav relative h-[68px] px-0.5 inline-flex items-center gap-1 whitespace-nowrap shrink-0 cursor-pointer transition-colors ${
+                  isLtr
+                    ? 'text-[11px] tracking-[0.07em] uppercase'
+                    : 'text-[12.5px] 2xl:text-[13px] tracking-normal'
+                } ${
+                  active
+                    ? 'text-[#F0CC92] font-bold'
+                    : 'text-white/84 hover:text-[#F0CC92] font-medium'
+                }`}
+              >
+                <span>{label}</span>
+
+                {hasChildren && (
+                  <ChevronDown
+                    className={`w-3 h-3 text-[#DDB47B]/85 transition-transform duration-200 ${
+                      openDropdownId === item.id ? 'rotate-180 text-[#F0CC92]' : ''
+                    }`}
+                  />
+                )}
+
+                <span
+                  aria-hidden="true"
+                  className={`pointer-events-none absolute bottom-0 inset-x-0 h-[1.5px] bg-[#DDB47B] origin-center transition-transform duration-250 ease-out ${
+                    active
+                      ? 'scale-x-100'
+                      : 'scale-x-0 group-hover/nav:scale-x-100'
+                  }`}
+                />
+              </button>
+            );
+          })}
+        </nav>
+
+        {/* ناحیه سوم: ابزارهای مینیمال بدون دایره و کپسول ضخیم */}
+        <div className="flex items-center justify-end gap-1 sm:gap-2 shrink-0">
+          {/* انتخابگر زبان تایپوگرافیک (فا / EN / FR) */}
+          <div
+            role="group"
+            aria-label={t('انتخاب زبان سایت', 'Language Switcher', 'Sélecteur de langue')}
+            className="inline-flex items-center gap-0.5 shrink-0 me-1 sm:me-2"
+          >
+            {(['fa', 'en', 'fr'] as SiteLanguage[]).map((langCode, idx) => {
+              const isSelected = language === langCode;
+              const isPersianLabel = langCode === 'fa';
+              return (
+                <React.Fragment key={langCode}>
+                  {idx > 0 && (
+                    <span
+                      aria-hidden="true"
+                      className="text-white/35 select-none text-[12px] leading-none"
+                    >
+                      /
+                    </span>
+                  )}
+                  <button
+                    type="button"
+                    onClick={() => onLanguageChange?.(langCode)}
+                    aria-pressed={isSelected}
+                    className={`relative px-1.5 sm:px-2 h-8 rounded-md inline-flex items-center justify-center transition-colors cursor-pointer whitespace-nowrap leading-none focus-visible:outline-1 focus-visible:outline-offset-0 ${
+                      isPersianLabel
+                        ? 'text-[14px] sm:text-[15px] tracking-normal pb-0.5'
+                        : 'text-[12px] sm:text-[13px] tracking-[0.04em]'
+                    } ${
+                      isSelected
+                        ? 'text-[#F0CC92] font-bold'
+                        : 'text-white/70 hover:text-white font-medium'
+                    }`}
+                  >
+                    {isPersianLabel ? 'فا' : langCode.toUpperCase()}
+                    {isSelected && (
+                      <span
+                        aria-hidden="true"
+                        className="absolute bottom-[3px] inset-x-1.5 h-[1.5px] bg-[#DDB47B] rounded-full"
+                      />
+                    )}
+                  </button>
+                </React.Fragment>
+              );
+            })}
+          </div>
+
+          <span
+            aria-hidden="true"
+            className="hidden sm:block w-px h-4 bg-white/15 shrink-0"
+          />
+
+          {/* فهرست استعلام با انیمیشن پرش نشانگر عدد */}
+          <button
+            type="button"
+            onClick={() => {
+              setOpenDropdownId(null);
+              setGlobalSearchOpen(false);
+              onOpenInquiryDrawer();
+            }}
+            aria-label={t(
+              `فهرست استعلام من (${inquiryListCount} کالا)`,
+              `My Trade Shortlist (${inquiryListCount} items)`,
+              `Ma sélection (${inquiryListCount} pièces)`
+            )}
+            title={t('فهرست استعلام من', 'Trade Shortlist', 'Ma sélection')}
+            className="hidden sm:flex relative w-9 h-9 rounded-lg hover:bg-white/8 text-white/85 hover:text-[#F0CC92] items-center justify-center transition-colors cursor-pointer"
+          >
+            <span
+              key={`btn-${badgeBounceKey}`}
+              className={`inline-flex items-center justify-center ${
+                badgeBounceKey > 0 ? 'gpa-shortlist-btn-pop' : ''
+              }`}
+            >
+              <ClipboardList className="w-[18px] h-[18px]" strokeWidth={1.75} />
+            </span>
+
+            {inquiryListCount > 0 && (
+              <span className="pointer-events-none absolute top-0.5 end-0 flex items-center justify-center">
+                {badgeBounceKey > 0 && (
+                  <span
+                    key={`ping-${badgeBounceKey}`}
+                    aria-hidden="true"
+                    className="absolute inset-0 rounded-full bg-[#DDB47B]/70 gpa-badge-ring-ping"
+                  />
+                )}
+                <span
+                  key={`badge-${badgeBounceKey}`}
+                  className={`relative min-w-[16px] h-[16px] px-1 rounded-full bg-[#DDB47B] text-[#08111C] text-[9.5px] font-mono-index font-extrabold tabular-nums flex items-center justify-center ring-2 ring-[#08111C] ${
+                    badgeBounceKey > 0 ? 'gpa-badge-bounce' : ''
+                  }`}
+                >
+                  {inquiryListCount}
+                </span>
+              </span>
+            )}
+          </button>
+
+          {/* آیکون جست‌وجوی ظریف */}
           <button
             type="button"
             onClick={() => {
@@ -551,15 +672,16 @@ export const TradeHouseHeader: React.FC<TradeHouseHeaderProps> = ({
               setOpenDropdownId(null);
             }}
             aria-label={t('جست‌وجو', 'Search', 'Rechercher')}
-            className={`w-8 h-8 min-[390px]:w-9 min-[390px]:h-9 sm:w-10 sm:h-10 rounded-full border flex items-center justify-center transition-colors cursor-pointer ${
+            className={`w-9 h-9 rounded-lg flex items-center justify-center transition-colors cursor-pointer ${
               globalSearchOpen
-                ? 'bg-[#DDB47B] text-[#08111C] border-[#DDB47B]'
-                : 'gpa-liquid-glass-control hover:bg-white/15 border-white/20 text-slate-100'
+                ? 'bg-[#DDB47B] text-[#08111C]'
+                : 'hover:bg-white/8 text-white/85 hover:text-[#F0CC92]'
             }`}
           >
-            <Search className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
+            <Search className="w-[18px] h-[18px]" strokeWidth={1.75} />
           </button>
 
+          {/* دکمه منوی موبایل */}
           <button
             type="button"
             onClick={() => {
@@ -574,67 +696,18 @@ export const TradeHouseHeader: React.FC<TradeHouseHeaderProps> = ({
               'Toggle Mobile Navigation Drawer',
               'Ouvrir ou fermer le menu mobile'
             )}
-            className={`xl:hidden w-8 h-8 min-[390px]:w-9 min-[390px]:h-9 sm:w-10 sm:h-10 rounded-full border flex items-center justify-center transition-all cursor-pointer ${
+            className={`xl:hidden w-9 h-9 rounded-lg flex items-center justify-center transition-colors cursor-pointer ${
               mobileDrawerOpen
-                ? 'bg-[#DDB47B] text-[#08111C] border-[#DDB47B] shadow-[0_0_16px_rgba(221,180,123,0.45)]'
-                : 'gpa-liquid-glass-control hover:bg-white/18 border-white/22 text-white'
+                ? 'bg-[#DDB47B] text-[#08111C]'
+                : 'hover:bg-white/8 text-white hover:text-[#F0CC92]'
             }`}
           >
-            {mobileDrawerOpen ? <X className="w-4 h-4 sm:w-5 sm:h-5" /> : <Menu className="w-4 h-4 sm:w-5 sm:h-5" />}
+            {mobileDrawerOpen ? (
+              <X className="w-5 h-5" strokeWidth={1.75} />
+            ) : (
+              <Menu className="w-5 h-5" strokeWidth={1.75} />
+            )}
           </button>
-        </div>
-      </div>
-
-      {/* ردیف دوم (دسکتاپ): نوار ناوبری سفید شیری نیمه‌شفاف شیشه ویترین */}
-      <div className="hidden xl:block gpa-liquid-glass-ivory border-t border-[#DDB47B]/40 border-b border-[#E8E5DF]/80 text-[#08111C]">
-        <div className="max-w-[1440px] mx-auto px-6 h-[46px] flex items-center justify-center">
-          <nav
-            aria-label={t('منوی اصلی سایت', 'Main Navigation Menu', 'Menu de navigation principal')}
-            className="flex items-center justify-center gap-5 2xl:gap-7"
-          >
-            {navItems.map((item) => {
-              const hasChildren = Boolean(item.children && item.children.length > 0);
-              const active = isMainItemActive(item);
-              const label = getNavLabel(item);
-
-              return (
-                <button
-                  key={item.id}
-                  type="button"
-                  onClick={() => handleNavMainClick(item)}
-                  className={`relative h-[46px] px-1 flex items-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer transition-colors ${
-                    isLtr
-                      ? 'text-[11px] tracking-[0.09em] uppercase'
-                      : 'text-[13px] tracking-normal'
-                  } ${
-                    item.disabled
-                      ? 'text-[#08111C]/50 hover:text-[#08111C]/75 font-medium'
-                      : active
-                        ? 'text-[#08111C] font-extrabold'
-                        : 'text-[#0E1E32]/85 hover:text-[#8E642A] font-semibold'
-                  }`}
-                >
-                  <span>{label}</span>
-
-                  {item.disabled && (
-                    <Lock className="w-3 h-3 text-[#8E642A]/75 shrink-0" />
-                  )}
-
-                  {hasChildren && (
-                    <ChevronDown
-                      className={`w-3.5 h-3.5 text-[#8E642A] transition-transform duration-200 ${
-                        openDropdownId === item.id ? 'rotate-180' : ''
-                      }`}
-                    />
-                  )}
-
-                  {active && !item.disabled && (
-                    <span className="absolute bottom-0 inset-x-0 h-[2.5px] bg-[#08111C] rounded-t-full" />
-                  )}
-                </button>
-              );
-            })}
-          </nav>
         </div>
       </div>
 
@@ -709,7 +782,7 @@ export const TradeHouseHeader: React.FC<TradeHouseHeaderProps> = ({
                           {group.children && group.children.length > 0 && (
                             <div className="grid grid-cols-1 gap-2 ps-3 border-s border-[#DDB47B]/35">
                               {group.children.map((child) =>
-                                child.externalUrl ? (
+                                child.externalUrl && isSafeExternalUrl(child.externalUrl) ? (
                                   <a
                                     key={child.id}
                                     href={child.externalUrl}
@@ -1103,6 +1176,30 @@ export const TradeHouseHeader: React.FC<TradeHouseHeaderProps> = ({
                   </button>
                 </div>
               </div>
+
+              <button
+                type="button"
+                onClick={() => {
+                  setMobileDrawerOpen(false);
+                  onOpenInquiryDrawer();
+                }}
+                className="w-full flex items-center justify-between bg-white/6 hover:bg-white/12 border border-[#DDB47B]/35 rounded-xl px-3 py-2.5 text-xs font-bold text-white transition-colors cursor-pointer"
+              >
+                <span className="inline-flex items-center gap-2">
+                  <ClipboardList className="w-4 h-4 text-[#DDB47B]" />
+                  <span>{t('فهرست استعلام من', 'My Trade Shortlist', 'Ma sélection')}</span>
+                </span>
+                <span
+                  key={`mob-badge-${badgeBounceKey}`}
+                  className={`min-w-[22px] h-[22px] px-1.5 rounded-full font-mono-index text-[11px] font-extrabold tabular-nums inline-flex items-center justify-center ${
+                    inquiryListCount > 0
+                      ? 'bg-[#DDB47B] text-[#08111C]'
+                      : 'bg-white/10 text-slate-300'
+                  } ${badgeBounceKey > 0 ? 'gpa-badge-bounce' : ''}`}
+                >
+                  {inquiryListCount}
+                </span>
+              </button>
             </div>
 
             {/* ۴. لیست ۹ بخش منوی اصلی */}
@@ -1262,7 +1359,7 @@ export const TradeHouseHeader: React.FC<TradeHouseHeaderProps> = ({
                                           {group.children && group.children.length > 0 && (
                                             <div className="grid grid-cols-2 gap-1.5 ps-2">
                                               {group.children.map((child) =>
-                                                child.externalUrl ? (
+                                                child.externalUrl && isSafeExternalUrl(child.externalUrl) ? (
                                                   <a
                                                     key={child.id}
                                                     href={child.externalUrl}

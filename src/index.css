@@ -661,8 +661,36 @@ html[dir="ltr"] .gpa-scroll-progress-bar {
 }
 
 /* ========================================================================== */
-/* سطوح شیشه ویترین موزه (Restrained Luxury Liquid Glass for Floating Chrome) */
+/* هدر شیشه‌ای لوکس (Real Frosted Glass Header: Over-Hero & Scrolled States) */
 /* ========================================================================== */
+.gpa-header-glass {
+  background: linear-gradient(
+    180deg,
+    rgba(8, 17, 28, 0.36) 0%,
+    rgba(8, 17, 28, 0.22) 100%
+  );
+  backdrop-filter: blur(18px) saturate(185%);
+  -webkit-backdrop-filter: blur(18px) saturate(185%);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.16);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.22),
+    0 8px 30px rgba(4, 9, 18, 0.18);
+}
+
+.gpa-header-glass-solid {
+  background: linear-gradient(
+    180deg,
+    rgba(8, 17, 28, 0.80) 0%,
+    rgba(8, 17, 28, 0.72) 100%
+  );
+  backdrop-filter: blur(22px) saturate(175%);
+  -webkit-backdrop-filter: blur(22px) saturate(175%);
+  border-bottom: 1px solid rgba(221, 180, 123, 0.28);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.16),
+    0 14px 36px -14px rgba(3, 8, 16, 0.56);
+}
+
 .gpa-liquid-glass-dark {
   background: linear-gradient(
     180deg,
@@ -1741,3 +1769,125 @@ html[dir="ltr"] .gpa-scroll-progress-bar {
 .gpa-mini-slide-enter {
   animation: gpaMiniSlideFade 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
+
+/* ========================================================================== */
+/* انیمیشن کشویی پنل استعلام (Inquiry Drawer Slide-In / Slide-Out) و بج لیست  */
+/* ========================================================================== */
+.gpa-drawer-backdrop {
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: opacity;
+}
+
+.gpa-drawer-backdrop.gpa-drawer-backdrop-open {
+  opacity: 1;
+  pointer-events: auto;
+  transition: opacity 0.36s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.gpa-drawer-panel {
+  transform: translate3d(-100%, 0, 0);
+  transition: transform 0.32s cubic-bezier(0.32, 0.72, 0, 1);
+  will-change: transform;
+}
+
+html[dir="ltr"] .gpa-drawer-panel {
+  transform: translate3d(100%, 0, 0);
+}
+
+.gpa-drawer-panel.gpa-drawer-panel-open {
+  transform: translate3d(0, 0, 0);
+  transition: transform 0.42s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@keyframes gpaShortlistItemEnter {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 10px, 0) scale(0.985);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+.gpa-shortlist-item-enter {
+  animation: gpaShortlistItemEnter 0.38s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@keyframes gpaBadgeBounce {
+  0% {
+    transform: scale(0.82) translate3d(0, 0, 0);
+  }
+  26% {
+    transform: scale(1.42) translate3d(0, -3.5px, 0);
+  }
+  48% {
+    transform: scale(0.92) translate3d(0, 0, 0);
+  }
+  68% {
+    transform: scale(1.18) translate3d(0, -1.5px, 0);
+  }
+  84% {
+    transform: scale(0.97) translate3d(0, 0, 0);
+  }
+  100% {
+    transform: scale(1) translate3d(0, 0, 0);
+  }
+}
+
+@keyframes gpaBadgeRingPing {
+  0% {
+    opacity: 0.85;
+    transform: scale(0.9);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(2.1);
+  }
+}
+
+@keyframes gpaShortlistBtnPop {
+  0% {
+    transform: scale(1);
+  }
+  30% {
+    transform: scale(1.12);
+  }
+  60% {
+    transform: scale(0.96);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+.gpa-badge-bounce {
+  animation: gpaBadgeBounce 0.56s cubic-bezier(0.22, 1, 0.36, 1) both;
+  will-change: transform;
+}
+
+.gpa-badge-ring-ping {
+  animation: gpaBadgeRingPing 0.65s cubic-bezier(0.16, 1, 0.3, 1) both;
+  will-change: transform, opacity;
+}
+
+.gpa-shortlist-btn-pop {
+  animation: gpaShortlistBtnPop 0.44s cubic-bezier(0.22, 1, 0.36, 1) both;
+  will-change: transform;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gpa-drawer-backdrop,
+  .gpa-drawer-panel {
+    transition: none !important;
+  }
+  .gpa-shortlist-item-enter,
+  .gpa-badge-bounce,
+  .gpa-badge-ring-ping,
+  .gpa-shortlist-btn-pop {
+    animation: none !important;
+  }
+}
+

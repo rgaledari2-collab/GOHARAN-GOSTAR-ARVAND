@@ -15,10 +15,15 @@ import type {
   CategoryItem,
   ProductItem,
 } from '../data/tradeHouseData';
-import { BUNDLED_STUDIO_ASSETS, type SiteConfig, type SiteLanguage } from '../config/siteConfig';
+import {
+  BUNDLED_STUDIO_ASSETS,
+  getCatalogImageFocalClass,
+  type SiteConfig,
+  type SiteLanguage,
+} from '../config/siteConfig';
 import type { TradeHouseRoute } from './TradeHouseHeader';
 import { ResilientImage } from './ResilientImage';
-import { GpaLogoMotion } from './GpaLogoMotion';
+import { HomeEditorialHighlights } from './HomeEditorialHighlights';
 import { VaultEmptyState } from './VaultEmptyState';
 import { Desktop3DTiltCard } from './Desktop3DTiltCard';
 import {
@@ -379,10 +384,9 @@ export const HomePageView: React.FC<HomePageViewProps> = ({
           />
         </div>
 
-        <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-5 pb-6 sm:pt-14 sm:pb-14 lg:pt-20 lg:pb-16">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 sm:gap-8 lg:gap-12 items-center">
-            {/* ستون اول: تیتر، معرفی و جست‌وجوی هوشمند با ارتفاع قفل‌شده (Zero-CLS) */}
-            <div className="lg:col-span-7 space-y-3.5 sm:space-y-5 text-center lg:text-start">
+        <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-[84px] pb-6 sm:pt-[124px] sm:pb-12 lg:pt-[148px] lg:pb-14">
+          <div className="max-w-3xl mx-auto lg:mx-0 space-y-3.5 sm:space-y-5 text-center lg:text-start">
+            {/* ستون اصلی: تیتر، معرفی و جست‌وجوی هوشمند با ارتفاع قفل‌شده (Zero-CLS) */}
               {/* نام مجموعه: رندر فوری روی فریم صفر بدون اسکلت جهنده */}
               <div className="min-h-[36px] sm:min-h-[24px] flex items-center justify-center lg:justify-start">
                 <p
@@ -504,7 +508,7 @@ export const HomePageView: React.FC<HomePageViewProps> = ({
                         alt={activeMiniSlide.label}
                         width={160}
                         height={120}
-                        className="w-full h-full object-cover group-hover/mini:scale-105 transition-transform duration-500"
+                        className={`w-full h-full object-cover ${getCatalogImageFocalClass(activeMiniSlide.image)} group-hover/mini:scale-105 transition-transform duration-500`}
                       />
                     </div>
                     <div key={`${activeMiniSlide.id}-txt`} className="gpa-mini-slide-enter min-w-0 flex-1">
@@ -599,36 +603,11 @@ export const HomePageView: React.FC<HomePageViewProps> = ({
                   </span>
                 </button>
               </div>
-            </div>
-
-            {/* ستون دوم: نشان برنجی تعاملی برند GPA با اندازه متعادل و بدون سرریز متن زیرین */}
-            <div className="order-first lg:order-last lg:col-span-5 flex items-center justify-center lg:justify-end">
-              <div className="w-full max-w-[320px] flex flex-col items-center">
-                <div className="w-[86px] min-[390px]:w-[98px] sm:w-[125px] lg:w-[172px]">
-                  <GpaLogoMotion
-                    language={language}
-                    variant="hero-dark"
-                    isReady={true}
-                  />
-                </div>
-                <p
-                  className={`mt-1.5 sm:mt-2.5 text-[9px] sm:text-[10px] text-white/78 text-center drop-shadow-[0_1px_4px_rgba(0,0,0,0.65)] ${
-                    isLtr ? 'tracking-[0.14em] uppercase' : 'tracking-normal'
-                  }`}
-                >
-                  {t(
-                    'اصالت تضمین‌شده · GIA · IGI · GRS · HRD · AGSI',
-                    'Certified Gemology · GIA · IGI · GRS · HRD · AGSI',
-                    'Gemmologie Certifiée · GIA · IGI · GRS · HRD · AGSI'
-                  )}
-                </p>
-              </div>
-            </div>
           </div>
 
-          {/* نوار مینیمال انتخاب اسلاید در پایین هیرو */}
-          <div className="mt-6 sm:mt-10 pt-4 border-t border-white/15 flex items-center justify-between gap-3">
-            <div className="flex items-center gap-2 shrink-0">
+          {/* نوار پایین هیرو: انتخاب اسلاید در کنار عبارت اصالت تضمین‌شده و مراجع گوهرشناسی */}
+          <div className="mt-6 sm:mt-10 pt-4 border-t border-white/15 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5 sm:gap-4">
+            <div className="flex items-center justify-center sm:justify-start gap-2 shrink-0">
               {heroSlides.map((slide, idx) => (
                 <button
                   key={slide.id}
@@ -643,10 +622,25 @@ export const HomePageView: React.FC<HomePageViewProps> = ({
                 />
               ))}
             </div>
-            <p className="text-[11px] sm:text-xs text-white/70 truncate text-end">{activeSlide.kicker}</p>
+            <p
+              className={`text-[10px] sm:text-xs text-white/80 text-center sm:text-end drop-shadow-[0_1px_4px_rgba(0,0,0,0.65)] ${
+                isLtr ? 'tracking-[0.12em] uppercase' : 'tracking-normal'
+              }`}
+            >
+              {t(
+                'اصالت تضمین‌شده · GIA · IGI · GRS · HRD · AGSI',
+                'Certified Gemology · GIA · IGI · GRS · HRD · AGSI',
+                'Gemmologie Certifiée · GIA · IGI · GRS · HRD · AGSI'
+              )}
+            </p>
           </div>
         </div>
       </section>
+
+      {/* ================================================================ */}
+      {/* بخش ۲: روایت‌های اصلی گوهرشناسی (اول عکس و زیر آن متن)           */}
+      {/* ================================================================ */}
+      <HomeEditorialHighlights language={language} onNavigate={onNavigate} />
 
       {/* ================================================================ */}
       {/* بخش ۲: دسته‌بندی‌های اصلی منو روی بوم سفید شیری (بدون باکس شناور) */}
@@ -708,7 +702,7 @@ export const HomePageView: React.FC<HomePageViewProps> = ({
                       alt={cat.name}
                       width={640}
                       height={480}
-                      className="w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.04]"
+                      className={`w-full h-full object-cover ${getCatalogImageFocalClass(cat.image)} transition-transform duration-700 ease-out group-hover:scale-[1.04]`}
                     />
                   </div>
                   <div className="px-2 pt-3 pb-1.5 flex-1 flex flex-col justify-between gap-1">
@@ -871,7 +865,7 @@ export const HomePageView: React.FC<HomePageViewProps> = ({
                             alt={product.name}
                             width={640}
                             height={480}
-                            className="gpa-tilt-media w-full h-full object-cover"
+                            className={`gpa-tilt-media w-full h-full object-cover ${getCatalogImageFocalClass(coverImage)}`}
                           />
                         </div>
                       </button>
@@ -1029,7 +1023,7 @@ export const HomePageView: React.FC<HomePageViewProps> = ({
                               alt={product.name}
                               width={640}
                               height={480}
-                              className="gpa-tilt-media w-full h-full object-cover"
+                              className={`gpa-tilt-media w-full h-full object-cover ${getCatalogImageFocalClass(coverImage)}`}
                             />
                           </div>
                         </button>
@@ -1131,7 +1125,7 @@ export const HomePageView: React.FC<HomePageViewProps> = ({
                           alt={product.name}
                           width={640}
                           height={480}
-                          className="gpa-tilt-media w-full h-full object-cover"
+                          className={`gpa-tilt-media w-full h-full object-cover ${getCatalogImageFocalClass(coverImage)}`}
                         />
                       </div>
                     </button>

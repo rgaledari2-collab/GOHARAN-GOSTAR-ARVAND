@@ -162,7 +162,6 @@ export const ContactUsPageView: React.FC<ContactUsPageViewProps> = ({
       email: trimmedEmail,
       message: trimmedMessage,
       acceptedTerms,
-      recipientEmail: companyEmail,
       language,
     });
 

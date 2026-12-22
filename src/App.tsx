@@ -1,4 +1,4 @@
-import React, { useState, useMemo, useEffect, useCallback, Suspense, lazy } from 'react';
+import React, { useState, useMemo, useEffect, useCallback, useRef, Suspense, lazy } from 'react';
 import {
   ATTRIBUTE_DEFINITIONS,
   CATEGORIES_DATA,
@@ -114,6 +114,7 @@ import {
   Mail,
   MapPin,
   ArrowUp,
+  ClipboardList,
 } from 'lucide-react';
 
 export function App() {
@@ -479,6 +480,22 @@ export function App() {
   }, [inquiryItems]);
 
   const [isInquiryDrawerOpen, setIsInquiryDrawerOpen] = useState(false);
+  const [hasOpenedInquiryDrawer, setHasOpenedInquiryDrawer] = useState(false);
+  const prevShortlistCountRef = useRef(inquiryItems.length);
+  const [shortlistBadgeBounceKey, setShortlistBadgeBounceKey] = useState(0);
+
+  useEffect(() => {
+    if (isInquiryDrawerOpen) {
+      setHasOpenedInquiryDrawer(true);
+    }
+  }, [isInquiryDrawerOpen]);
+
+  useEffect(() => {
+    if (inquiryItems.length > prevShortlistCountRef.current) {
+      setShortlistBadgeBounceKey((k) => k + 1);
+    }
+    prevShortlistCountRef.current = inquiryItems.length;
+  }, [inquiryItems.length]);
 
   // Compare Sheet — برگه مقایسه ۲ تا ۴ محصول
   const [compareProductIds, setCompareProductIds] = useState<string[]>([]);
@@ -779,7 +796,7 @@ export function App() {
       {/* خط پیشرفت فوق‌ظریف طلایی زیر هدر (2px Hairline Scroll Progress) */}
       <div
         aria-hidden="true"
-        className="fixed top-[62px] sm:top-[74px] xl:top-[120px] inset-x-0 h-[2px] z-40 pointer-events-none bg-transparent"
+        className="fixed top-[60px] sm:top-[68px] inset-x-0 h-[2px] z-40 pointer-events-none bg-transparent"
       >
         <div className="gpa-scroll-progress-bar h-full w-full bg-gradient-to-r from-[#B08246] via-[#DDB47B] to-[#F3D5A5]" />
       </div>
@@ -1008,8 +1025,49 @@ export function App() {
         <ArrowUp className="w-4 h-4" />
       </button>
 
-      {/* پنل کناری فهرست استعلام (بارگذاری تنبل فقط هنگام باز شدن برای سبک‌سازی لود اولیه) */}
-      {isInquiryDrawerOpen && (
+      {/* دکمه شناور موبایل برای باز کردن سریع فهرست استعلام با انیمیشن پرش بج هنگام افزودن کالا */}
+      {locInquiryItems.length > 0 && (
+        <button
+          type="button"
+          onClick={() => setIsInquiryDrawerOpen(true)}
+          aria-label={tr(
+            `فهرست استعلام من (${locInquiryItems.length} کالا)`,
+            `My Trade Shortlist (${locInquiryItems.length} items)`,
+            `Ma sélection (${locInquiryItems.length} pièces)`,
+            language
+          )}
+          className="sm:hidden fixed bottom-5 left-5 z-30 w-12 h-12 rounded-full gpa-liquid-glass-dark text-[#DDB47B] border border-[#DDB47B]/60 flex items-center justify-center shadow-[0_10px_28px_rgba(4,9,18,0.45)] cursor-pointer transition-transform active:scale-95"
+        >
+          <span
+            key={`mob-fab-icon-${shortlistBadgeBounceKey}`}
+            className={`inline-flex items-center justify-center ${
+              shortlistBadgeBounceKey > 0 ? 'gpa-shortlist-btn-pop' : ''
+            }`}
+          >
+            <ClipboardList className="w-5 h-5" />
+          </span>
+          <span className="pointer-events-none absolute -top-1 -end-1 flex items-center justify-center">
+            {shortlistBadgeBounceKey > 0 && (
+              <span
+                key={`mob-fab-ping-${shortlistBadgeBounceKey}`}
+                aria-hidden="true"
+                className="absolute inset-0 rounded-full bg-[#DDB47B]/75 gpa-badge-ring-ping"
+              />
+            )}
+            <span
+              key={`mob-fab-badge-${shortlistBadgeBounceKey}`}
+              className={`relative min-w-[20px] h-[20px] px-1 rounded-full bg-[#DDB47B] text-[#08111C] text-[10px] font-mono-index font-extrabold tabular-nums flex items-center justify-center ring-2 ring-[#08111C] ${
+                shortlistBadgeBounceKey > 0 ? 'gpa-badge-bounce' : ''
+              }`}
+            >
+              {locInquiryItems.length}
+            </span>
+          </span>
+        </button>
+      )}
+
+      {/* پنل کناری فهرست استعلام (بارگذاری تنبل در اولین باز شدن و نگه‌داشتن برای انیمیشن خروج نرم) */}
+      {(hasOpenedInquiryDrawer || isInquiryDrawerOpen) && (
         <Suspense fallback={null}>
           <InquiryListView
             mode="drawer"

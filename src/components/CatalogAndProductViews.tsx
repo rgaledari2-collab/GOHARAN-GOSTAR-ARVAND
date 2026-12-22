@@ -12,6 +12,7 @@ import {
   STUDIO_IMAGES,
   normalizePersianSearch,
 } from '../data/tradeHouseData';
+import { getCatalogImageFocalClass } from '../config/siteConfig';
 import { TradeHouseRoute } from './TradeHouseHeader';
 import { ResilientImage } from './ResilientImage';
 import { Desktop3DTiltCard } from './Desktop3DTiltCard';
@@ -115,7 +116,7 @@ export const StandardProductCard: React.FC<ProductCardProps> = ({
               alt={product.media[0]?.altText || product.name}
               width={640}
               height={480}
-              className="gpa-tilt-media w-full h-full object-cover"
+              className={`gpa-tilt-media w-full h-full object-cover ${getCatalogImageFocalClass(product.media[0]?.url)}`}
             />
           </div>
         </button>
@@ -278,7 +279,7 @@ export const StandardProductCard: React.FC<ProductCardProps> = ({
                 alt={product.media[0]?.altText || product.name}
                 width={640}
                 height={480}
-                className="gpa-tilt-media w-full h-full object-cover"
+                className={`gpa-tilt-media w-full h-full object-cover ${getCatalogImageFocalClass(product.media[0]?.url)}`}
               />
             </div>
           </button>
@@ -370,7 +371,7 @@ export const StandardProductCard: React.FC<ProductCardProps> = ({
               alt={product.media[0]?.altText || product.name}
               width={640}
               height={480}
-              className="gpa-tilt-media w-full h-full object-cover"
+              className={`gpa-tilt-media w-full h-full object-cover ${getCatalogImageFocalClass(product.media[0]?.url)}`}
             />
           </div>
         </button>
@@ -1144,7 +1145,7 @@ export const ProductDirectoryView: React.FC<ProductDirectoryViewProps> = ({
             className="w-full h-full animate-ken-burns"
           >
             <ResilientImage
-              src={activeCategory ? activeCategory.image : STUDIO_IMAGES.heroFacetedGems}
+              src={activeCategory ? activeCategory.image : STUDIO_IMAGES.realDemantoidFaceted}
               alt={
                 activeCategory
                   ? activeCategory.name
@@ -1154,7 +1155,11 @@ export const ProductDirectoryView: React.FC<ProductDirectoryViewProps> = ({
                       'Catalogue Complet des Gemmes & Collections'
                     )
               }
-              className="w-full h-full object-cover object-center brightness-[1.12] contrast-[1.04] saturate-[1.08]"
+              priority
+              fetchPriority="high"
+              width={1600}
+              height={900}
+              className={`w-full h-full object-cover ${getCatalogImageFocalClass(activeCategory ? activeCategory.image : STUDIO_IMAGES.realDemantoidFaceted)} brightness-[1.04] contrast-[1.04] saturate-[1.05]`}
             />
           </div>
           <div className="absolute inset-0 hero-diagonal-overlay" />
@@ -1713,7 +1718,11 @@ export const CategoryLandingView: React.FC<CategoryLandingViewProps> = ({
             <ResilientImage
               src={category.image}
               alt={category.name}
-              className="w-full h-full object-cover object-center brightness-[1.12] contrast-[1.04] saturate-[1.08]"
+              priority
+              fetchPriority="high"
+              width={1600}
+              height={900}
+              className={`w-full h-full object-cover ${getCatalogImageFocalClass(category.image)} brightness-[1.04] contrast-[1.04] saturate-[1.05]`}
             />
           </div>
           <div className="absolute inset-0 hero-diagonal-overlay" />
@@ -2091,14 +2100,16 @@ export const ProductDetailView: React.FC<ProductDetailViewProps> = ({
                   const yPct = Math.max(0, Math.min(100, ((e.clientY - rect.top) / rect.height) * 100));
                   setLoupeState({ active: true, xPct, yPct });
                 }}
-                className="aspect-[4/3] bg-[#0B1726] rounded-2xl border border-[#E9E6E0] relative overflow-hidden cursor-crosshair group/loupe"
+                className="aspect-[16/11] bg-[#0B1726] rounded-2xl border border-[#E9E6E0] relative overflow-hidden cursor-crosshair group/loupe"
               >
                 <ResilientImage
                   src={activeMedia?.url || ''}
                   alt={activeMedia?.altText || product.name}
-                  width={800}
-                  height={600}
-                  className="w-full h-full object-cover"
+                  priority
+                  fetchPriority="high"
+                  width={960}
+                  height={660}
+                  className={`w-full h-full object-cover ${getCatalogImageFocalClass(activeMedia?.url)}`}
                 />
 
                 {/* نشان راهنمای ذره‌بین گوهرشناسی */}
@@ -2150,7 +2161,9 @@ export const ProductDetailView: React.FC<ProductDetailViewProps> = ({
                       <ResilientImage
                         src={med.url}
                         alt={med.altText}
-                        className="w-full h-full object-cover"
+                        width={320}
+                        height={240}
+                        className={`w-full h-full object-cover ${getCatalogImageFocalClass(med.url)}`}
                       />
                     </button>
                   ))}

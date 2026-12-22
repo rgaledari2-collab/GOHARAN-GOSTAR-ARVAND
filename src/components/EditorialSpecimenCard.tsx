@@ -5,6 +5,7 @@ import {
   SupplyOfferItem,
   ProductItem,
 } from '../data/tradeHouseData';
+import { getCatalogImageFocalClass } from '../config/siteConfig';
 import { TradeHouseRoute } from './TradeHouseHeader';
 import { ResilientImage } from './ResilientImage';
 import { tr, isDocumentLtr } from '../utils/i18nCatalog';
@@ -174,7 +175,7 @@ export const EditorialSpecimenCard: React.FC<EditorialSpecimenCardProps> = React
                 alt={product.media[0]?.altText || product.name}
                 width={640}
                 height={480}
-                className="w-full h-full object-cover group-hover:scale-[1.04] transition-transform duration-700 ease-out"
+                className={`w-full h-full object-cover ${getCatalogImageFocalClass(product.media[0]?.url)} group-hover:scale-[1.04] transition-transform duration-700 ease-out`}
               />
             </div>
 

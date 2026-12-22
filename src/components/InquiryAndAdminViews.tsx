@@ -15,7 +15,7 @@ import {
   INQUIRY_STATUS_LABELS,
   STUDIO_IMAGES,
 } from '../data/tradeHouseData';
-import type { SiteConfig, SiteLanguage } from '../config/siteConfig';
+import { getCatalogImageFocalClass, type SiteConfig, type SiteLanguage } from '../config/siteConfig';
 import { TradeHouseRoute } from './TradeHouseHeader';
 import { ResilientImage } from './ResilientImage';
 import { VaultEmptyState } from './VaultEmptyState';
@@ -208,16 +208,58 @@ export const InquiryListView: React.FC<InquiryListViewProps> = ({
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [submittedTrackingCode, setSubmittedTrackingCode] = useState<string | null>(null);
 
+  const [shouldRenderDrawer, setShouldRenderDrawer] = useState(
+    () => mode === 'drawer' && Boolean(isOpen)
+  );
+  const [isDrawerEntered, setIsDrawerEntered] = useState(false);
+  const [drawerBadgeKey, setDrawerBadgeKey] = useState(0);
+  const prevItemCountRef = React.useRef(items.length);
+
   useEffect(() => {
-    if (mode !== 'drawer' || !isOpen || !onClose) return;
+    if (items.length > prevItemCountRef.current) {
+      setDrawerBadgeKey((k) => k + 1);
+    }
+    prevItemCountRef.current = items.length;
+  }, [items.length]);
+
+  useEffect(() => {
+    if (mode !== 'drawer') return;
+    if (isOpen) {
+      setShouldRenderDrawer(true);
+      let innerRaf = 0;
+      const outerRaf = window.requestAnimationFrame(() => {
+        innerRaf = window.requestAnimationFrame(() => {
+          setIsDrawerEntered(true);
+        });
+      });
+      return () => {
+        window.cancelAnimationFrame(outerRaf);
+        if (innerRaf) window.cancelAnimationFrame(innerRaf);
+      };
+    }
+
+    setIsDrawerEntered(false);
+    const timer = window.setTimeout(() => {
+      setShouldRenderDrawer(false);
+    }, 340);
+    return () => window.clearTimeout(timer);
+  }, [mode, isOpen]);
+
+  useEffect(() => {
+    if (mode !== 'drawer' || !isOpen) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
     const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') onClose();
+      if (event.key === 'Escape' && onClose) onClose();
     };
     window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener('keydown', handleKeyDown);
+    };
   }, [mode, isOpen, onClose]);
 
-  if (mode === 'drawer' && !isOpen) return null;
+  if (mode === 'drawer' && !shouldRenderDrawer) return null;
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -371,7 +413,10 @@ export const InquiryListView: React.FC<InquiryListViewProps> = ({
             {items.map((item, idx) => {
               const matchedProduct = products.find((p) => p.id === item.productId);
               return (
-                <div key={item.productId} className="p-3.5 sm:p-4 space-y-3">
+                <div
+                  key={item.productId}
+                  className="p-3.5 sm:p-4 space-y-3 gpa-shortlist-item-enter"
+                >
                   <div className="flex items-start justify-between gap-2.5 sm:gap-3">
                     <div className="flex items-start gap-2.5 sm:gap-3 min-w-0">
                       {matchedProduct && (
@@ -385,9 +430,11 @@ export const InquiryListView: React.FC<InquiryListViewProps> = ({
                           title={item.productName}
                         >
                           <ResilientImage
-                            src={matchedProduct.media[0]?.url || STUDIO_IMAGES.heroFacetedGems}
+                            src={matchedProduct.media[0]?.url || STUDIO_IMAGES.realDemantoidFaceted}
                             alt={item.productName}
-                            className="w-full h-full object-cover"
+                            width={112}
+                            height={112}
+                            className={`w-full h-full object-cover ${getCatalogImageFocalClass(matchedProduct.media[0]?.url)}`}
                           />
                         </button>
                       )}
@@ -598,23 +645,38 @@ export const InquiryListView: React.FC<InquiryListViewProps> = ({
       <div
         role="dialog"
         aria-modal="true"
+        aria-hidden={!isDrawerEntered}
         onClick={(e) => {
           if (e.target === e.currentTarget && onClose) onClose();
         }}
-        className="fixed inset-0 z-50 flex justify-end bg-[#08111C]/70 backdrop-blur-md"
+        className={`fixed inset-0 z-50 flex justify-end bg-[#08111C]/70 backdrop-blur-md gpa-drawer-backdrop ${
+          isDrawerEntered ? 'gpa-drawer-backdrop-open' : ''
+        }`}
       >
-        <div className="w-full sm:max-w-xl bg-[#FAF9F6] h-[100dvh] flex flex-col border-s border-[#E9E6E0]/90 shadow-2xl overflow-hidden">
+        <div
+          className={`w-full sm:max-w-xl bg-[#FAF9F6] h-[100dvh] flex flex-col border-s border-[#E9E6E0]/90 shadow-2xl overflow-hidden gpa-drawer-panel ${
+            isDrawerEntered ? 'gpa-drawer-panel-open' : ''
+          }`}
+        >
           <div className="shrink-0 flex items-center justify-between gap-2 px-4 py-3.5 sm:px-6 sm:py-4 border-b border-[#E2DFD9] gpa-liquid-glass-ivory">
             <div className="min-w-0">
               <span className="text-[10px] sm:text-[11px] font-bold text-[#B88746] block truncate">
                 {tr('دفتر درخواست چندکالایی', 'Multi-Item Trade Shortlist', 'Sélection B2B multi-pièces')}
               </span>
-              <h2 className="font-heading-doran text-sm sm:text-base font-black text-[#0E1724] truncate">
-                {tr(
-                  `فهرست استعلام من · ${items.length} کالا`,
-                  `My Inquiry List · ${items.length} Items`,
-                  `Ma sélection · ${items.length} pièces`
-                )}
+              <h2 className="font-heading-doran text-sm sm:text-base font-black text-[#0E1724] flex items-center gap-2">
+                <span className="truncate">
+                  {tr('فهرست استعلام من', 'My Inquiry List', 'Ma sélection')}
+                </span>
+                <span
+                  key={drawerBadgeKey}
+                  className={`inline-flex items-center justify-center min-w-[22px] h-[22px] px-1.5 rounded-full text-[11px] font-mono-index font-bold tabular-nums shrink-0 ${
+                    items.length > 0
+                      ? 'bg-[#DDB47B] text-[#08111C]'
+                      : 'bg-[#E9E6E0] text-[#5A626E]'
+                  } ${drawerBadgeKey > 0 ? 'gpa-badge-bounce' : ''}`}
+                >
+                  {items.length}
+                </span>
               </h2>
             </div>
             <div className="flex items-center gap-2 shrink-0">
@@ -807,9 +869,13 @@ export const BusinessInquiryPageView: React.FC<BusinessInquiryPageViewProps> = (
         <div className="absolute inset-0 z-0 overflow-hidden">
           <div key="inquiry-hero" className="w-full h-full animate-ken-burns">
             <ResilientImage
-              src={STUDIO_IMAGES.gemLabCertification}
+              src={STUDIO_IMAGES.realOpalPearlJewelry}
               alt={tr('تماس با ما و استعلام تجاری', 'Contact Us & Commercial Inquiry', 'Contact & Demande commerciale')}
-              className="w-full h-full object-cover object-center"
+              priority
+              fetchPriority="high"
+              width={1600}
+              height={900}
+              className={`w-full h-full object-cover ${getCatalogImageFocalClass(STUDIO_IMAGES.realOpalPearlJewelry)} brightness-[1.03] contrast-[1.04] saturate-[1.04]`}
             />
           </div>
           <div className="absolute inset-0 hero-diagonal-overlay" />
@@ -1594,9 +1660,11 @@ export const ProductComparisonModal: React.FC<ProductComparisonModalProps> = ({
                         <div className="flex items-start gap-2.5">
                           <div className="w-11 h-11 rounded-lg overflow-hidden bg-[#121F30] border border-white/10 shrink-0">
                             <ResilientImage
-                              src={prod.media[0]?.url || STUDIO_IMAGES.heroFacetedGems}
+                              src={prod.media[0]?.url || STUDIO_IMAGES.realDemantoidFaceted}
                               alt={prod.name}
-                              className="w-full h-full object-cover"
+                              width={88}
+                              height={88}
+                              className={`w-full h-full object-cover ${getCatalogImageFocalClass(prod.media[0]?.url)}`}
                             />
                           </div>
                           <div className="min-w-0 flex-1">
@@ -1759,9 +1827,11 @@ export const ProductComparisonModal: React.FC<ProductComparisonModalProps> = ({
                               <div className="flex items-start gap-2.5 mb-3">
                                 <div className="w-11 h-11 rounded-lg overflow-hidden bg-[#121F30] border border-white/10 shrink-0">
                                   <ResilientImage
-                                    src={prod.media[0]?.url || STUDIO_IMAGES.heroFacetedGems}
+                                    src={prod.media[0]?.url || STUDIO_IMAGES.realDemantoidFaceted}
                                     alt={prod.name}
-                                    className="w-full h-full object-cover"
+                                    width={88}
+                                    height={88}
+                                    className={`w-full h-full object-cover ${getCatalogImageFocalClass(prod.media[0]?.url)}`}
                                   />
                                 </div>
                                 <div className="min-w-0 flex-1">

@@ -13,6 +13,7 @@ import {
   STUDIO_IMAGES,
   normalizePersianSearch,
 } from '../data/tradeHouseData';
+import { getCatalogImageFocalClass } from '../config/siteConfig';
 import { TradeHouseRoute } from './TradeHouseHeader';
 import { StandardProductCard } from './CatalogAndProductViews';
 import { ResilientImage } from './ResilientImage';
@@ -82,9 +83,13 @@ export const BrandsView: React.FC<BrandsViewProps> = ({
           <div className="absolute inset-0 z-0 overflow-hidden">
             <div key={selectedBrand.slug} className="w-full h-full animate-ken-burns">
               <ResilientImage
-                src={STUDIO_IMAGES.gemLabCertification}
+                src={STUDIO_IMAGES.realDemantoidFaceted}
                 alt={selectedBrand.name}
-                className="w-full h-full object-cover object-center"
+                priority
+                fetchPriority="high"
+                width={1600}
+                height={900}
+                className={`w-full h-full object-cover ${getCatalogImageFocalClass(STUDIO_IMAGES.realDemantoidFaceted)} brightness-[1.03] contrast-[1.04] saturate-[1.04]`}
               />
             </div>
             <div className="absolute inset-0 hero-diagonal-overlay" />
@@ -245,9 +250,13 @@ export const BrandsView: React.FC<BrandsViewProps> = ({
         <div className="absolute inset-0 z-0 overflow-hidden">
           <div key="brands-hero" className="w-full h-full animate-ken-burns">
               <ResilientImage
-                src={STUDIO_IMAGES.gemLabCertification}
+                src={STUDIO_IMAGES.realDemantoidFaceted}
                 alt={tr('برندها و شرکای تجاری', 'Brands & Commercial Partners', 'Maisons & Partenaires')}
-                className="w-full h-full object-cover object-center"
+                priority
+                fetchPriority="high"
+                width={1600}
+                height={900}
+                className={`w-full h-full object-cover ${getCatalogImageFocalClass(STUDIO_IMAGES.realDemantoidFaceted)} brightness-[1.03] contrast-[1.04] saturate-[1.04]`}
               />
             </div>
             <div className="absolute inset-0 hero-diagonal-overlay" />
@@ -458,9 +467,13 @@ export const SuppliersView: React.FC<SuppliersViewProps> = ({
           <div className="absolute inset-0 z-0 overflow-hidden">
             <div key={selectedSupplier.slug} className="w-full h-full animate-ken-burns">
               <ResilientImage
-                src={STUDIO_IMAGES.heroGemologyRough}
+                src={STUDIO_IMAGES.realRoughBlueTourmaline}
                 alt={selectedSupplier.name}
-                className="w-full h-full object-cover object-center"
+                priority
+                fetchPriority="high"
+                width={1600}
+                height={900}
+                className={`w-full h-full object-cover ${getCatalogImageFocalClass(STUDIO_IMAGES.realRoughBlueTourmaline)} brightness-[1.03] contrast-[1.04] saturate-[1.04]`}
               />
             </div>
             <div className="absolute inset-0 hero-diagonal-overlay" />
@@ -620,9 +633,13 @@ export const SuppliersView: React.FC<SuppliersViewProps> = ({
         <div className="absolute inset-0 z-0 overflow-hidden">
           <div key="suppliers-hero" className="w-full h-full animate-ken-burns">
             <ResilientImage
-              src={STUDIO_IMAGES.heroGemologyRough}
+              src={STUDIO_IMAGES.realRoughBlueTourmaline}
               alt={tr('شبکه تأمین‌کنندگان', 'Supplier Network', 'Réseau d’approvisionnement')}
-              className="w-full h-full object-cover object-center"
+              priority
+              fetchPriority="high"
+              width={1600}
+              height={900}
+              className={`w-full h-full object-cover ${getCatalogImageFocalClass(STUDIO_IMAGES.realRoughBlueTourmaline)} brightness-[1.03] contrast-[1.04] saturate-[1.04]`}
             />
           </div>
           <div className="absolute inset-0 hero-diagonal-overlay" />
@@ -820,9 +837,13 @@ export const IndustriesView: React.FC<IndustriesViewProps> = ({
         <div className="absolute inset-0 z-0 overflow-hidden">
           <div key={activeIndustry.slug} className="w-full h-full animate-ken-burns">
             <ResilientImage
-              src={activeIndustry.image || STUDIO_IMAGES.heroFineJewelry}
+              src={activeIndustry.image || STUDIO_IMAGES.realOpalPearlJewelry}
               alt={activeIndustry.name}
-              className="w-full h-full object-cover object-center"
+              priority
+              fetchPriority="high"
+              width={1600}
+              height={900}
+              className={`w-full h-full object-cover ${getCatalogImageFocalClass(activeIndustry.image || STUDIO_IMAGES.realOpalPearlJewelry)} brightness-[1.03] contrast-[1.04] saturate-[1.04]`}
             />
           </div>
           <div className="absolute inset-0 hero-diagonal-overlay" />
@@ -1047,13 +1068,17 @@ export const ServicesView: React.FC<ServicesViewProps> = ({
         <div className="absolute inset-0 z-0 overflow-hidden">
           <div key={activeService.slug} className="w-full h-full animate-ken-burns">
             <ResilientImage
-              src={STUDIO_IMAGES.airCargo}
+              src={STUDIO_IMAGES.realIgiReports}
               alt={tr(
                 'خدمات و راهکارهای تأمین',
                 'Gemological & Supply Services',
                 'Services gemmologiques & Approvisionnement'
               )}
-              className="w-full h-full object-cover object-center"
+              priority
+              fetchPriority="high"
+              width={1600}
+              height={900}
+              className={`w-full h-full object-cover ${getCatalogImageFocalClass(STUDIO_IMAGES.realIgiReports)} brightness-[1.03] contrast-[1.04] saturate-[1.04]`}
             />
           </div>
           <div className="absolute inset-0 hero-diagonal-overlay" />
@@ -1265,13 +1290,17 @@ export const AboutAndCoverageView: React.FC<AboutAndCoverageViewProps> = ({
         <div className="absolute inset-0 z-0 overflow-hidden">
           <div key="about-hero" className="w-full h-full animate-ken-burns">
             <ResilientImage
-              src={STUDIO_IMAGES.heroFineJewelry}
+              src={STUDIO_IMAGES.realOpalPearlJewelry}
               alt={tr(
                 'درباره مجموعه و توانمندی‌های بازرگانی',
                 'About Goharan Pars Arvand',
                 'À propos de GPA UNIVERSE'
               )}
-              className="w-full h-full object-cover object-center"
+              priority
+              fetchPriority="high"
+              width={1600}
+              height={900}
+              className={`w-full h-full object-cover ${getCatalogImageFocalClass(STUDIO_IMAGES.realOpalPearlJewelry)} brightness-[1.03] contrast-[1.04] saturate-[1.04]`}
             />
           </div>
           <div className="absolute inset-0 hero-diagonal-overlay" />
@@ -1426,8 +1455,79 @@ export const AboutAndCoverageView: React.FC<AboutAndCoverageViewProps> = ({
         </div>
       </section>
 
-      {/* ۳. قطب‌های عملیاتی و نقشه پوشش */}
+      {/* ۳. روایت و رسالت رسمی تجارتخانه گوهران پارس اروند */}
       <div className="max-w-[1400px] mx-auto px-4 sm:px-8 pt-12 space-y-12">
+        <section
+          aria-labelledby="about-story-heading"
+          className="bg-[#FFFFFF] rounded-2xl border border-[#E9E6E0]/90 p-6 sm:p-10 lg:p-12"
+        >
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-12 items-start">
+            <div className="lg:col-span-4 space-y-3">
+              <p
+                className={`text-[11px] font-semibold text-[#B08246] ${
+                  isLtr ? 'tracking-[0.18em] uppercase' : 'tracking-normal'
+                }`}
+              >
+                {tr('درباره ما', 'ABOUT US', 'À PROPOS')}
+              </p>
+              <h2
+                id="about-story-heading"
+                className="font-heading-doran text-xl sm:text-2xl lg:text-[26px] font-black text-[#0E1724] leading-[1.4]"
+                style={{ textWrap: 'balance' }}
+              >
+                {tr(
+                  'درباره تجارتخانه گوهران پارس اروند',
+                  'About Goharan Pars Arvand Trade House',
+                  'À propos de la Maison Goharan Pars Arvand'
+                )}
+              </h2>
+              <span
+                aria-hidden="true"
+                className="block h-[2px] w-12 bg-[#CFA368] rounded-full"
+              />
+            </div>
+
+            <div className="lg:col-span-8 space-y-4 text-sm sm:text-[15px] text-[#374151] leading-[1.95] max-w-[70ch]">
+              <p>
+                {tr(
+                  'تجارتخانه گوهران پارس اروند با هدف تولید، توسعه و عرضه محصولات ارزشمند و باکیفیت ایرانی تأسیس گردیده است.',
+                  'Goharan Pars Arvand Trade House was established with the purpose of producing, developing, and presenting valuable, high-quality Iranian goods.',
+                  'La Maison de négoce Goharan Pars Arvand a été fondée afin de produire, développer et proposer des créations iraniennes précieuses et d’excellence.'
+                )}
+              </p>
+              <p>
+                {tr(
+                  'به پشتوانه‌ی سال‌ها تجربه و فعالیت تخصصی در زمینه تولید و فرآوری سنگ‌های قیمتی و نیمه‌قیمتی و همچنین طراحی و ساخت جواهرات سفارشی، بر آن شدیم تا با تأسیس این مجموعه، دامنه فعالیت‌های خود را در زمینه تولید سنگ‌های قیمتی، نیمه‌قیمتی و زیورآلات توسعه بخشیم.',
+                  'Backed by years of specialized experience in cutting and processing precious and semi-precious gemstones as well as designing and crafting bespoke jewelry, we founded this house to expand our activities across fine gemstones, semi-precious stones, and jewelry.',
+                  'Forts de nombreuses années d’expérience spécialisée dans la taille et le travail des gemmes précieuses et semi-précieuses ainsi que dans la création de joaillerie sur-mesure, nous avons créé cette maison pour étendre nos activités dans ces métiers.'
+                )}
+              </p>
+              <p>
+                {tr(
+                  'در گام دوم، با اتکا به تجربیات ارزنده برخی از همکاران مجموعه در عرصه گردشگری بین‌المللی و با شناخت ظرفیت‌های کم‌نظیر ایران در تولید محصولاتی که به نام کشورمان در جهان شناخته می‌شوند، ضرورت توجه بیشتر به برندسازی، ارتقای کیفیت عرضه و معرفی شایسته این محصولات در بازارهای جهانی را بیش از پیش دریافتیم.',
+                  'In the next step, drawing on the valuable international tourism experience of several partners and recognizing Iran’s distinctive capacity for heritage goods known worldwide, we saw a deeper need to strengthen branding, presentation quality, and global positioning.',
+                  'Dans un second temps, en nous appuyant sur l’expérience internationale de plusieurs de nos associés et sur le potentiel unique de l’Iran dans des produits reconnus à travers le monde, nous avons mesuré l’importance d’une image de marque exigeante et d’une présentation à la hauteur sur les marchés internationaux.'
+                )}
+              </p>
+              <p>
+                {tr(
+                  'از همین رو، بر آن شدیم تا با بهره‌گیری از استانداردهای بین‌المللی در تولید، ارائه و معرفی محصولات ایرانی، گامی مؤثر در راستای ارتقای جایگاه و ارزش‌آفرینی این محصولات برداریم.',
+                  'Accordingly, we set out to adopt international standards in production, curation, and presentation—taking a meaningful step toward elevating the standing and value of Iranian products.',
+                  'C’est pourquoi nous avons choisi d’adopter des standards internationaux dans la production, la présentation et la valorisation des créations iraniennes afin d’en renforcer la portée mondiale.'
+                )}
+              </p>
+              <p className="font-semibold text-[#0E1724]">
+                {tr(
+                  'در نهایت، پیوند مؤثر میان ظرفیت‌های تولیدی ایران و بازارهای بین‌المللی، از مهم‌ترین اهداف این مجموعه به شمار می‌رود.',
+                  'Ultimately, building a lasting bridge between Iran’s production capabilities and international markets remains one of our highest priorities.',
+                  'En définitive, créer un lien durable entre les savoir-faire iraniens et les marchés internationaux constitue l’un des objectifs essentiels de notre maison.'
+                )}
+              </p>
+            </div>
+          </div>
+        </section>
+
+        {/* ۴. قطب‌های عملیاتی و نقشه پوشش */}
         <section className="space-y-6">
           <div className="pb-4 border-b border-[#E2DFD9]">
             <div className="flex items-center gap-2 text-xs font-bold text-[#B88746] mb-1.5">
@@ -1661,7 +1761,11 @@ export const KnowledgeAndDownloadsView: React.FC<KnowledgeAndDownloadsViewProps>
                   'Catalogs & Gemological Reports',
                   'Catalogues & Rapports gemmologiques'
                 )}
-                className="w-full h-full object-cover object-center"
+                priority
+                fetchPriority="high"
+                width={1600}
+                height={900}
+                className={`w-full h-full object-cover ${getCatalogImageFocalClass(STUDIO_IMAGES.realIgiReports)} brightness-[1.03] contrast-[1.04] saturate-[1.04]`}
               />
             </div>
             <div className="absolute inset-0 hero-diagonal-overlay" />
@@ -2072,7 +2176,11 @@ export const KnowledgeAndDownloadsView: React.FC<KnowledgeAndDownloadsViewProps>
               <ResilientImage
                 src={activeArticle.image}
                 alt={activeArticle.title}
-                className="w-full h-full object-cover object-center"
+                priority
+                fetchPriority="high"
+                width={1600}
+                height={900}
+                className={`w-full h-full object-cover ${getCatalogImageFocalClass(activeArticle.image)} brightness-[1.03] contrast-[1.04] saturate-[1.04]`}
               />
             </div>
             <div className="absolute inset-0 hero-diagonal-overlay" />
@@ -2173,13 +2281,17 @@ export const KnowledgeAndDownloadsView: React.FC<KnowledgeAndDownloadsViewProps>
         <div className="absolute inset-0 z-0 overflow-hidden">
           <div key="knowledge-hero" className="w-full h-full animate-ken-burns">
             <ResilientImage
-              src={STUDIO_IMAGES.airCargo}
+              src={STUDIO_IMAGES.realDemantoidLoupe}
               alt={tr(
                 'مرکز دانش و آموزش گوهرشناسی',
                 'Gemological Education & Knowledge Center',
                 'Centre de savoir & Éducation gemmologique'
               )}
-              className="w-full h-full object-cover object-center"
+              priority
+              fetchPriority="high"
+              width={1600}
+              height={900}
+              className={`w-full h-full object-cover ${getCatalogImageFocalClass(STUDIO_IMAGES.realDemantoidLoupe)} brightness-[1.03] contrast-[1.04] saturate-[1.04]`}
             />
           </div>
           <div className="absolute inset-0 hero-diagonal-overlay" />
@@ -2269,7 +2381,9 @@ export const KnowledgeAndDownloadsView: React.FC<KnowledgeAndDownloadsViewProps>
                   <ResilientImage
                     src={featuredArticle.image}
                     alt={featuredArticle.title}
-                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                    width={960}
+                    height={540}
+                    className={`w-full h-full object-cover ${getCatalogImageFocalClass(featuredArticle.image)} group-hover:scale-105 transition-transform duration-500`}
                   />
                 </div>
                 <div className="text-xs text-[#5A626E] mb-2">

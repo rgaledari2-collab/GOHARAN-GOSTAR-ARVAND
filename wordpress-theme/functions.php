@@ -385,7 +385,72 @@ function gpa_collect_woocommerce_catalog(): array {
 }
 
 /**
- * ۵. ثبت اندپوینت‌های REST API وردپرس (/wp-json/tsi/v1/bootstrap و /wp-json/tsi/v1/inquiries و /wp-json/tsi/v1/wc-cart)
+ * ۵. توابع کمکی امنیتی REST API وردپرس
+ */
+function gpa_sanitize_email_header_name( string $raw_name ): string {
+	$clean = sanitize_text_field( $raw_name );
+	$clean = preg_replace( '/[\r\n\t\x00-\x1F\x7F<>",;]+/', ' ', $clean );
+	return trim( mb_substr( (string) $clean, 0, 100 ) );
+}
+
+function gpa_sanitize_recursive( $value, int $depth = 0 ) {
+	if ( $depth > 4 ) {
+		return null;
+	}
+	if ( is_string( $value ) ) {
+		return mb_substr( sanitize_textarea_field( $value ), 0, 2000 );
+	}
+	if ( is_int( $value ) || is_float( $value ) || is_bool( $value ) || is_null( $value ) ) {
+		return $value;
+	}
+	if ( is_array( $value ) ) {
+		$out   = array();
+		$count = 0;
+		foreach ( $value as $k => $v ) {
+			if ( ++$count > 50 ) {
+				break;
+			}
+			$safe_key         = is_int( $k ) ? $k : sanitize_key( (string) $k );
+			$out[ $safe_key ] = gpa_sanitize_recursive( $v, $depth + 1 );
+		}
+		return $out;
+	}
+	return null;
+}
+
+function gpa_is_same_origin_rest_request( WP_REST_Request $request ): bool {
+	$nonce = $request->get_header( 'X-WP-Nonce' );
+	if ( is_string( $nonce ) && '' !== $nonce ) {
+		if ( ! wp_verify_nonce( $nonce, 'wp_rest' ) ) {
+			return false;
+		}
+	}
+
+	$origin = $request->get_header( 'Origin' );
+	if ( is_string( $origin ) && '' !== $origin ) {
+		$origin_host = wp_parse_url( $origin, PHP_URL_HOST );
+		$site_host   = wp_parse_url( home_url(), PHP_URL_HOST );
+		if ( ! $origin_host || ! $site_host || strtolower( $origin_host ) !== strtolower( $site_host ) ) {
+			return false;
+		}
+	}
+
+	return true;
+}
+
+function gpa_check_submission_rate_limit( string $bucket, int $max_requests = 8, int $window_seconds = 300 ): bool {
+	$ip  = isset( $_SERVER['REMOTE_ADDR'] ) ? sanitize_text_field( wp_unslash( $_SERVER['REMOTE_ADDR'] ) ) : 'unknown';
+	$key = 'gpa_rl_' . md5( $bucket . '|' . $ip );
+	$hit = (int) get_transient( $key );
+	if ( $hit >= $max_requests ) {
+		return false;
+	}
+	set_transient( $key, $hit + 1, $window_seconds );
+	return true;
+}
+
+/**
+ * ۶. ثبت اندپوینت‌های REST API وردپرس (/wp-json/tsi/v1/bootstrap و /wp-json/tsi/v1/inquiries و /wp-json/tsi/v1/wc-cart)
  */
 add_action( 'rest_api_init', function () {
 	register_rest_route( 'tsi/v1', '/bootstrap', array(
@@ -399,23 +464,34 @@ add_action( 'rest_api_init', function () {
 
 	register_rest_route( 'tsi/v1', '/inquiries', array(
 		'methods'             => 'POST',
-		'permission_callback' => '__return_true',
+		'permission_callback' => 'gpa_is_same_origin_rest_request',
 		'callback'            => function ( WP_REST_Request $request ) {
+			if ( ! gpa_check_submission_rate_limit( 'inquiries', 8, 300 ) ) {
+				return new WP_REST_Response( array( 'ok' => false, 'message' => 'Too many requests' ), 429 );
+			}
+
+			$raw_body = (string) $request->get_body();
+			if ( strlen( $raw_body ) > 16384 ) {
+				return new WP_REST_Response( array( 'ok' => false, 'message' => 'Payload too large' ), 413 );
+			}
+
 			$params = $request->get_json_params();
-			if ( empty( $params ) ) {
+			if ( empty( $params ) || ! is_array( $params ) ) {
 				return new WP_REST_Response( array( 'ok' => false, 'message' => 'Invalid payload' ), 400 );
 			}
 
-			$company = sanitize_text_field( $params['companyName'] ?? '' );
-			$contact = sanitize_text_field( $params['contactName'] ?? '' );
-			$phone   = sanitize_text_field( $params['phone'] ?? '' );
-			$code    = sanitize_text_field( $params['inquiryCode'] ?? ( 'GPA-WP-' . wp_rand( 1000, 9999 ) ) );
+			$company   = mb_substr( sanitize_text_field( (string) ( $params['companyName'] ?? '' ) ), 0, 150 );
+			$contact   = mb_substr( sanitize_text_field( (string) ( $params['contactName'] ?? '' ) ), 0, 120 );
+			$phone     = mb_substr( sanitize_text_field( (string) ( $params['phone'] ?? '' ) ), 0, 40 );
+			$code_seed = sanitize_text_field( (string) ( $params['inquiryCode'] ?? '' ) );
+			$code      = '' !== $code_seed ? mb_substr( preg_replace( '/[^A-Za-z0-9_-]/', '', $code_seed ), 0, 40 ) : ( 'GPA-WP-' . wp_rand( 1000, 9999 ) );
+			$sanitized = gpa_sanitize_recursive( $params );
 
 			$post_id = wp_insert_post( array(
 				'post_type'   => 'gpa_inquiry',
 				'post_title'  => sprintf( '%s — %s (%s)', $code, $contact, $company ),
-				'post_status' => 'publish',
-				'post_content'=> wp_json_encode( $params, JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT ),
+				'post_status' => 'private',
+				'post_content'=> wp_json_encode( $sanitized, JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT ),
 			) );
 
 			if ( is_wp_error( $post_id ) ) {
@@ -424,7 +500,7 @@ add_action( 'rest_api_init', function () {
 
 			update_post_meta( $post_id, 'gpa_inquiry_code', $code );
 			update_post_meta( $post_id, 'gpa_contact_phone', $phone );
-			update_post_meta( $post_id, 'gpa_inquiry_payload', $params );
+			update_post_meta( $post_id, 'gpa_inquiry_payload', $sanitized );
 
 			return new WP_REST_Response( array(
 				'ok'          => true,
@@ -436,18 +512,22 @@ add_action( 'rest_api_init', function () {
 
 	register_rest_route( 'tsi/v1', '/wc-cart', array(
 		'methods'             => 'POST',
-		'permission_callback' => '__return_true',
+		'permission_callback' => 'gpa_is_same_origin_rest_request',
 		'callback'            => function ( WP_REST_Request $request ) {
 			$params     = $request->get_json_params();
 			$product_id = absint( $params['productId'] ?? 0 );
-			$quantity   = max( 1, absint( $params['quantity'] ?? 1 ) );
+			$quantity   = min( 99, max( 1, absint( $params['quantity'] ?? 1 ) ) );
 
-			if ( function_exists( 'WC' ) && WC()->cart && $product_id > 0 ) {
+			if ( function_exists( 'WC' ) && function_exists( 'wc_get_product' ) && WC()->cart && $product_id > 0 ) {
+				$wc_product = wc_get_product( $product_id );
+				if ( ! $wc_product || 'publish' !== $wc_product->get_status() || ! $wc_product->is_purchasable() ) {
+					return new WP_REST_Response( array( 'ok' => false, 'message' => 'Product unavailable' ), 404 );
+				}
 				WC()->cart->add_to_cart( $product_id, $quantity );
 				return new WP_REST_Response( array(
 					'ok'       => true,
-					'cartUrl'  => wc_get_cart_url(),
-					'checkout' => wc_get_checkout_url(),
+					'cartUrl'  => esc_url_raw( wc_get_cart_url() ),
+					'checkout' => esc_url_raw( wc_get_checkout_url() ),
 				), 200 );
 			}
 
@@ -457,19 +537,29 @@ add_action( 'rest_api_init', function () {
 
 	register_rest_route( 'tsi/v1', '/contact', array(
 		'methods'             => 'POST',
-		'permission_callback' => '__return_true',
+		'permission_callback' => 'gpa_is_same_origin_rest_request',
 		'callback'            => function ( WP_REST_Request $request ) {
+			if ( ! gpa_check_submission_rate_limit( 'contact', 6, 300 ) ) {
+				return new WP_REST_Response( array( 'ok' => false, 'message' => 'Too many requests' ), 429 );
+			}
+
+			$raw_body = (string) $request->get_body();
+			if ( strlen( $raw_body ) > 8192 ) {
+				return new WP_REST_Response( array( 'ok' => false, 'message' => 'Payload too large' ), 413 );
+			}
+
 			$params = $request->get_json_params();
 			if ( empty( $params ) || ! is_array( $params ) ) {
 				return new WP_REST_Response( array( 'ok' => false, 'message' => 'Invalid payload' ), 400 );
 			}
 
-			$name           = sanitize_text_field( $params['name'] ?? '' );
-			$email          = sanitize_email( $params['email'] ?? '' );
-			$message        = sanitize_textarea_field( $params['message'] ?? '' );
+			$name           = gpa_sanitize_email_header_name( (string) ( $params['name'] ?? '' ) );
+			$raw_email      = trim( str_replace( array( "\r", "\n" ), '', (string) ( $params['email'] ?? '' ) ) );
+			$email          = sanitize_email( $raw_email );
+			$message        = mb_substr( sanitize_textarea_field( (string) ( $params['message'] ?? '' ) ), 0, 4000 );
 			$accepted_terms = ! empty( $params['acceptedTerms'] );
 
-			if ( empty( $name ) || ! is_email( $email ) || empty( $message ) || ! $accepted_terms ) {
+			if ( empty( $name ) || ! is_email( $email ) || mb_strlen( $message ) < 6 || ! $accepted_terms ) {
 				return new WP_REST_Response( array( 'ok' => false, 'message' => 'Missing or invalid required fields' ), 422 );
 			}
 
@@ -478,7 +568,7 @@ add_action( 'rest_api_init', function () {
 			$post_id = wp_insert_post( array(
 				'post_type'    => 'gpa_inquiry',
 				'post_title'   => sprintf( '[Contact] %s — %s (%s)', $ref_id, $name, $email ),
-				'post_status'  => 'publish',
+				'post_status'  => 'private',
 				'post_content' => $message,
 			) );
 
@@ -488,7 +578,7 @@ add_action( 'rest_api_init', function () {
 				update_post_meta( $post_id, 'gpa_contact_email', $email );
 			}
 
-			// ارسال ایمیل به آدرس شرکت با پیشوند info (یا ایمیل مدیر تنظیم‌شده در وردپرس)
+			// ارسال ایمیل صرفاً به آدرس ثبت‌شده در تنظیمات سرور (بدون تکیه بر ایمیل ارسالی کلاینت)
 			$target_email = get_option( 'gpa_info_email' );
 			if ( ! is_email( $target_email ) ) {
 				$target_email = get_option( 'admin_email' );
@@ -519,7 +609,7 @@ add_action( 'rest_api_init', function () {
 } );
 
 /**
- * ۶. بارگذاری خودکار فایل‌های باندل‌شده Vite (dist/assets) و تزریق متغیرهای سراسری وردپرس
+ * ۷. بارگذاری خودکار فایل‌های باندل‌شده Vite (dist/assets) و تزریق امن متغیرهای سراسری وردپرس
  */
 add_action( 'wp_enqueue_scripts', function () {
 	$theme_dir = get_template_directory();
@@ -536,13 +626,14 @@ add_action( 'wp_enqueue_scripts', function () {
 		$js_rel = '/dist/assets/' . basename( $js_files[0] );
 		wp_enqueue_script( 'gpa-app-bundle', $theme_uri . $js_rel, array(), filemtime( $js_files[0] ), true );
 
-		$wc_initial = gpa_collect_woocommerce_catalog();
+		$wc_initial    = gpa_collect_woocommerce_catalog();
+		$json_flags    = JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT;
 		$inline_script = sprintf(
 			'window.__WP_THEME_URI__ = %s; window.__WP_API_ROOT__ = %s; window.__WP_NONCE__ = %s; window.__WP_INITIAL_DATA__ = %s;',
-			wp_json_encode( $theme_uri ),
-			wp_json_encode( esc_url_raw( rest_url() ) ),
-			wp_json_encode( wp_create_nonce( 'wp_rest' ) ),
-			wp_json_encode( $wc_initial, JSON_UNESCAPED_UNICODE )
+			wp_json_encode( $theme_uri, $json_flags ),
+			wp_json_encode( esc_url_raw( rest_url() ), $json_flags ),
+			wp_json_encode( wp_create_nonce( 'wp_rest' ), $json_flags ),
+			wp_json_encode( $wc_initial, $json_flags )
 		);
 
 		wp_add_inline_script( 'gpa-app-bundle', $inline_script, 'before' );

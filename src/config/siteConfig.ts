@@ -72,14 +72,34 @@ declare global {
  * اگر پروژه داخل قالب وردپرس باشد، از window.__WP_THEME_URI__ (معادل get_template_directory_uri) استفاده می‌کند؛
  * و در محیط React/Vite از متغیر ریشه یا ماژول باندل‌شده بهره می‌برد.
  */
+/**
+ * بررسی امن بودن پیوندهای خروجی تا طرح‌های خطرناک مثل javascript: یا data: در href/src رندر نشوند.
+ */
+export function isSafeExternalUrl(rawUrl?: string): boolean {
+  if (!rawUrl) return false;
+  try {
+    const parsed = new URL(rawUrl, typeof window !== 'undefined' ? window.location.origin : 'https://gpauniverse.com');
+    return parsed.protocol === 'https:' || parsed.protocol === 'http:';
+  } catch {
+    return false;
+  }
+}
+
 export function resolveAssetUrl(assetPathOrBundledUrl: string): string {
   if (!assetPathOrBundledUrl) return '';
   if (
     assetPathOrBundledUrl.startsWith('http://') ||
-    assetPathOrBundledUrl.startsWith('https://') ||
-    assetPathOrBundledUrl.startsWith('data:')
+    assetPathOrBundledUrl.startsWith('https://')
   ) {
     return assetPathOrBundledUrl;
+  }
+  if (assetPathOrBundledUrl.startsWith('data:')) {
+    return /^data:image\/(png|jpe?g|webp|gif);/i.test(assetPathOrBundledUrl)
+      ? assetPathOrBundledUrl
+      : '';
+  }
+  if (/^\s*(javascript|vbscript):/i.test(assetPathOrBundledUrl)) {
+    return '';
   }
 
   const wpThemeUri =
@@ -125,7 +145,41 @@ export const BUNDLED_STUDIO_ASSETS = {
   realDemantoidLoupe: resolveAssetUrl('/assets/aistudio/InShot_20261215_020652132_ec0e2b54.jpg'),
   realTurquoisePendant: resolveAssetUrl('/assets/aistudio/20251022_095817_b35bc009.jpg'),
   realOpalPearlJewelry: resolveAssetUrl('/assets/aistudio/file_000000000e0c82109a31fd0fba53722b_3c66d4c6.png'),
+  // تصاویر جدید اختصاصی برای معرفی گوهرهای شاخص صفحه اصلی و گالری پرونده آثار
+  realDemantoidRow: resolveAssetUrl('/assets/aistudio/file_000000009e9c821090a8600c1d6f7508_7094bf6c.png'),
+  realAfghanistanParadise: resolveAssetUrl('/assets/aistudio/file_00000000cc6c8210bd6599e5f075ff28_6dab0279.png'),
+  realTurquoiseShowcase: resolveAssetUrl('/assets/aistudio/IMG_20261218_231742_532_b7de3f66.jpg'),
+  realPearlsQuartet: resolveAssetUrl('/assets/aistudio/file_00000000df3881f48de5b75ea41cb9ad_bbdfc5ea.png'),
+  // کارت‌های شناسنامه، اینکلوژن دُم‌اسبی، زمرد پنجشیر و جفت دمانتوئید دارای گزارش IGI
+  realDemantoidHorsetailPlate: resolveAssetUrl('/assets/aistudio/InShot_20251101_143620616_4060bd50.jpg'),
+  realDemantoidCardPlate: resolveAssetUrl('/assets/aistudio/InShot_20251029_223915036_1a5eb2bf.jpg'),
+  realPanjshirEmeraldPlate: resolveAssetUrl('/assets/aistudio/InShot_20251030_010520600_871a577f.jpg'),
+  realDemantoidIgiPair: resolveAssetUrl('/assets/aistudio/file_000000003fcc81f5b32ee5e9adcfc767_85dfdf4f.png'),
 };
+
+/**
+ * کلاس کادربندی بهینه (object-position) برای هر تصویر واقعی آپلودشده
+ * تا گوهر اصلی همیشه در مرکز دید بماند و واترمارک گوشه عکس‌ها بریده نشود.
+ */
+export function getCatalogImageFocalClass(src?: string): string {
+  if (!src) return 'object-center';
+  if (src.includes('InShot_20261217_010452763_b93376f9')) return 'object-[50%_54%]';
+  if (src.includes('InShot_20261125_143350625_bf8c2cae')) return 'object-[50%_46%]';
+  if (src.includes('IMG_20261217_121550_607_79ff5d9a')) return 'object-center';
+  if (src.includes('InShot_20261215_020518701_2f069ba5')) return 'object-[50%_46%]';
+  if (src.includes('InShot_20261215_020652132_ec0e2b54')) return 'object-[50%_42%]';
+  if (src.includes('20251022_095817_b35bc009')) return 'object-[50%_44%]';
+  if (src.includes('file_000000000e0c82109a31fd0fba53722b_3c66d4c6')) return 'object-[50%_48%]';
+  if (src.includes('file_000000009e9c821090a8600c1d6f7508_7094bf6c')) return 'object-[50%_52%]';
+  if (src.includes('file_00000000cc6c8210bd6599e5f075ff28_6dab0279')) return 'object-center';
+  if (src.includes('IMG_20261218_231742_532_b7de3f66')) return 'object-center';
+  if (src.includes('file_00000000df3881f48de5b75ea41cb9ad_bbdfc5ea')) return 'object-center';
+  if (src.includes('InShot_20251101_143620616_4060bd50')) return 'object-center';
+  if (src.includes('InShot_20251029_223915036_1a5eb2bf')) return 'object-center';
+  if (src.includes('InShot_20251030_010520600_871a577f')) return 'object-center';
+  if (src.includes('file_000000003fcc81f5b32ee5e9adcfc767_85dfdf4f')) return 'object-center';
+  return 'object-center';
+}
 
 export interface HeroSlideConfig {
   id: string;
@@ -1618,7 +1672,7 @@ export const DEFAULT_SITE_CONFIG: SiteConfig = {
       subtitle: 'تأمین مستقیم نگین‌های کالیبره، تک‌نگین و سفارش‌های اختصاصی',
       targetPage: 'inquiry',
       iconKey: 'handshake',
-      bgImage: BUNDLED_STUDIO_ASSETS.heroFineJewelry,
+      bgImage: BUNDLED_STUDIO_ASSETS.realOpalPearlJewelry,
     },
     {
       id: 'bf-2',
@@ -1626,7 +1680,7 @@ export const DEFAULT_SITE_CONFIG: SiteConfig = {
       subtitle: 'هماهنگی گزارش‌های بین‌المللی (GIA / IGI / GRS / HRD) و داخلی (AGSI)',
       targetPage: 'services',
       iconKey: 'factory',
-      bgImage: BUNDLED_STUDIO_ASSETS.gemLabCertification,
+      bgImage: BUNDLED_STUDIO_ASSETS.realIgiReports,
     },
     {
       id: 'bf-3',
@@ -1634,7 +1688,7 @@ export const DEFAULT_SITE_CONFIG: SiteConfig = {
       subtitle: 'گزارش نمایشگاه‌های بین‌المللی جواهر و مقالات تخصصی گوهرشناسی',
       targetPage: 'knowledge',
       iconKey: 'book',
-      bgImage: BUNDLED_STUDIO_ASSETS.colPersianHeritage,
+      bgImage: BUNDLED_STUDIO_ASSETS.realDemantoidLoupe,
     },
   ],
   specimenArchiveSection: {
@@ -2431,15 +2485,15 @@ export function getLocalizedSiteConfig(
           subtitle: 'Lots calibrés, pierres de collection et commandes joaillières sur mesure',
           targetPage: 'inquiry',
           iconKey: 'handshake',
-          bgImage: BUNDLED_STUDIO_ASSETS.heroFineJewelry,
+          bgImage: BUNDLED_STUDIO_ASSETS.realOpalPearlJewelry,
         },
         {
           id: 'bf-2',
           title: 'Services Gemmologiques',
-          subtitle: 'Rapports internationaux (GIA / IGI / GRS) et rapports GPA d’Iran',
+          subtitle: 'Rapports internationaux (GIA / IGI / GRS / HRD) et rapports AGSI d’Iran',
           targetPage: 'services',
           iconKey: 'factory',
-          bgImage: BUNDLED_STUDIO_ASSETS.gemLabCertification,
+          bgImage: BUNDLED_STUDIO_ASSETS.realIgiReports,
         },
         {
           id: 'bf-3',
@@ -2447,7 +2501,7 @@ export function getLocalizedSiteConfig(
           subtitle: 'Salons internationaux de joaillerie, guides d’expertise et analyses',
           targetPage: 'knowledge',
           iconKey: 'book',
-          bgImage: BUNDLED_STUDIO_ASSETS.colPersianHeritage,
+          bgImage: BUNDLED_STUDIO_ASSETS.realDemantoidLoupe,
         },
       ],
       specimenArchiveSection: {
@@ -2687,15 +2741,15 @@ export function getLocalizedSiteConfig(
         subtitle: 'Calibrated parcels, collector stones & bespoke gallery commissions',
         targetPage: 'inquiry',
         iconKey: 'handshake',
-        bgImage: BUNDLED_STUDIO_ASSETS.heroFineJewelry,
+        bgImage: BUNDLED_STUDIO_ASSETS.realOpalPearlJewelry,
       },
       {
         id: 'bf-2',
         title: 'Gemological Services',
-        subtitle: 'International (GIA / IGI / GRS) & Iranian (GPA) Lab Reports',
+        subtitle: 'International (GIA / IGI / GRS / HRD) & Iranian (AGSI) Lab Reports',
         targetPage: 'services',
         iconKey: 'factory',
-        bgImage: BUNDLED_STUDIO_ASSETS.gemLabCertification,
+        bgImage: BUNDLED_STUDIO_ASSETS.realIgiReports,
       },
       {
         id: 'bf-3',
@@ -2703,7 +2757,7 @@ export function getLocalizedSiteConfig(
         subtitle: 'International jewelry salons, grading guides & market insights',
         targetPage: 'knowledge',
         iconKey: 'book',
-        bgImage: BUNDLED_STUDIO_ASSETS.colPersianHeritage,
+        bgImage: BUNDLED_STUDIO_ASSETS.realDemantoidLoupe,
       },
     ],
     specimenArchiveSection: {
@@ -2903,7 +2957,6 @@ export interface ContactMessagePayload {
   email: string;
   message: string;
   acceptedTerms: boolean;
-  recipientEmail: string;
   language: SiteLanguage;
 }
 

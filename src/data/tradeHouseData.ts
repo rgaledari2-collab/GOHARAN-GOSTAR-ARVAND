@@ -708,6 +708,34 @@ export const PRODUCTS_DATA: ProductItem[] = [
         caption: 'نمونه منتخب نگین‌های دمانتوئید، یاقوت، زمرد و تورمالین',
         usageType: 'in_use',
       },
+      {
+        id: 'm-gem-001-4',
+        url: STUDIO_IMAGES.realDemantoidRow,
+        altText: 'ردیف هشت نگین گارنت دمانتوئید سبز و زیتونی تراش‌خورده ایران',
+        caption: 'طیف رنگ سبز زنده تا سبز مایل به زرد در دمانتوئید طبیعی کرمان',
+        usageType: 'packshot',
+      },
+      {
+        id: 'm-gem-001-5',
+        url: STUDIO_IMAGES.realDemantoidIgiPair,
+        altText: 'جفت دمانتوئید تراش گرد با گزارش رسمی IGI شماره 587394172 و 587394157',
+        caption: 'une paire impeccable · IGI 587394172 (0.66 ct - 5.1 mm) و IGI 587394157 (0.65 ct - 5.1 mm)',
+        usageType: 'packshot',
+      },
+      {
+        id: 'm-gem-001-6',
+        url: STUDIO_IMAGES.realDemantoidHorsetailPlate,
+        altText: 'برگه گوهرشناسی اینکلوژن‌های دُم‌اسبی (Horsetail) در گارنت دمانتوئید ایران',
+        caption: 'اینکلوژن‌های منحصربه‌فرد Horsetail، نشانگر میلیون‌ها سال شکل‌گیری طبیعی دمانتوئید ایران',
+        usageType: 'detail',
+      },
+      {
+        id: 'm-gem-001-7',
+        url: STUDIO_IMAGES.realDemantoidCardPlate,
+        altText: 'کارت معرفی گارنت دمانتوئید و آتش نوری استثنایی آن',
+        caption: 'معرفی درخشش، آتش نوری و جایگاه کلکسیونی گارنت دمانتوئید طبیعی',
+        usageType: 'detail',
+      },
     ],
     attributes: {
       'attr-grade': 'GIA / IGI / GRS Certified Gem Grade',
@@ -793,6 +821,13 @@ export const PRODUCTS_DATA: ProductItem[] = [
         altText: 'کلکسیون سنگ‌های کابوشن فیروزه نیشابور و اوپال',
         caption: 'تراش دامله دقیق فیروزه عجمی، اوپال و لاجورد طبیعی',
         usageType: 'in_use',
+      },
+      {
+        id: 'm-cab-002-3',
+        url: STUDIO_IMAGES.realTurquoiseShowcase,
+        altText: 'نمایش سه‌گانه کابوشن فیروزه شجری اصیل نیشابور',
+        caption: 'فیروزه اصیل معادن کهن نیشابور با رگه‌های طبیعی منحصربه‌فرد',
+        usageType: 'packshot',
       },
     ],
     attributes: {
@@ -942,6 +977,13 @@ export const PRODUCTS_DATA: ProductItem[] = [
         caption: 'ترکیب مرواریدهای پرورشی با گوهرهای کمیاب و طلای ۱۸ عیار',
         usageType: 'in_use',
       },
+      {
+        id: 'm-prl-004-3',
+        url: STUDIO_IMAGES.realPearlsQuartet,
+        altText: 'مقایسه چهار گونه مروارید پرورشی: آب شیرین، آکویا، دریای جنوب و تاهیتی',
+        caption: 'آشنایی بصری با جلاء و طیف رنگ چهار گونه شاخص مروارید پرورشی',
+        usageType: 'in_use',
+      },
     ],
     attributes: {
       'attr-grade': 'AAA+ Cultured Pearl & Luxury Accessories',
@@ -1029,6 +1071,20 @@ export const PRODUCTS_DATA: ProductItem[] = [
         altText: 'کریستال‌های راف طبیعی دمانتوئید، زمرد، یاقوت، تورمالین و اسپینل',
         caption: 'دسته‌بندی بلورهای خام معدنی بر اساس بازده تراش',
         usageType: 'in_use',
+      },
+      {
+        id: 'm-rgh-005-4',
+        url: STUDIO_IMAGES.realAfghanistanParadise,
+        altText: 'بلورهای راف زمرد پنجشیر، تورمالین، روبی، اسپینل و لاجورد افغانستان',
+        caption: 'گنجینه گوهرسنگ‌های با منشأ افغانستان و رشته‌کوه‌های هندوکش',
+        usageType: 'packshot',
+      },
+      {
+        id: 'm-rgh-005-5',
+        url: STUDIO_IMAGES.realPanjshirEmeraldPlate,
+        altText: 'جفت زمرد طبیعی و اصیل پنجشیر با برش امرالد',
+        caption: 'زمرد طبیعی و اصیل دره پنجشیر — آتش سبز خالص، طبیعی و ماندگار',
+        usageType: 'packshot',
       },
     ],
     attributes: {
@@ -1632,7 +1688,7 @@ export const KNOWLEDGE_ARTICLES: KnowledgeArticle[] = [
     readingTime: '۵ دقیقه مطالعه',
     authorUnit: 'تحریریه نمایشگاه‌ها و اخبار GPA UNIVERSE',
     publishedAt: '۱۴۰۴/۰۸/۱۶',
-    image: STUDIO_IMAGES.gemEmeraldDemantoid,
+    image: STUDIO_IMAGES.realDemantoidFaceted,
     relatedProductIds: ['prod-gpa-faceted-gemstones', 'prod-gpa-fine-jewelry-collection'],
     relatedCategoryIds: ['cat-faceted-gemstones', 'cat-fine-jewelry'],
     contentSections: [
@@ -1656,7 +1712,7 @@ export const KNOWLEDGE_ARTICLES: KnowledgeArticle[] = [
     readingTime: '۶ دقیقه مطالعه',
     authorUnit: 'تحریریه تخصصی گوهرشناسی تجارتخانه گوهران پارس اروند',
     publishedAt: '۱۴۰۴/۰۸/۱۰',
-    image: STUDIO_IMAGES.catCabochon,
+    image: STUDIO_IMAGES.realTurquoisePendant,
     relatedProductIds: ['prod-gpa-cabochon-turquoise', 'prod-gpa-natural-pearls-accessories'],
     relatedCategoryIds: ['cat-cabochon-gemstones', 'cat-pearls-accessories'],
     contentSections: [
@@ -1680,7 +1736,7 @@ export const KNOWLEDGE_ARTICLES: KnowledgeArticle[] = [
     readingTime: '۴ دقیقه مطالعه',
     authorUnit: 'بخش آموزش و استاندارد گوهرشناسی GPA',
     publishedAt: '۱۴۰۴/۰۸/۰۴',
-    image: STUDIO_IMAGES.gemLabCertification,
+    image: STUDIO_IMAGES.realIgiReports,
     relatedProductIds: ['prod-gpa-gemological-reports', 'prod-gpa-gem-rough-specimens'],
     relatedCategoryIds: ['cat-gemological-services', 'cat-rough-gemstones'],
     contentSections: [

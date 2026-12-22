@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { Ship } from 'lucide-react';
+import { Gem } from 'lucide-react';
 import { resolveAssetUrl } from '../config/siteConfig';
 
 /**
@@ -190,7 +190,7 @@ export const ResilientImage: React.FC<ResilientImageProps> = React.memo(({
         role="img"
         aria-label={alt}
       >
-        <Ship className="w-8 h-8 text-[#DDB47B] mb-3 stroke-[1.5]" />
+        <Gem className="w-8 h-8 text-[#DDB47B] mb-3 stroke-[1.5]" />
         <span className="text-xs font-medium text-slate-100 max-w-xs drop-shadow-sm">
           {fallbackLabel || alt}
         </span>
@@ -252,6 +252,8 @@ export const ResilientImage: React.FC<ResilientImageProps> = React.memo(({
         ref={imgRef}
         src={isInView ? resolvedSrc : CREAMY_NAVY_PLACEHOLDER_SVG}
         alt={alt}
+        width={width}
+        height={height}
         loading="lazy"
         fetchPriority="auto"
         decoding="async"

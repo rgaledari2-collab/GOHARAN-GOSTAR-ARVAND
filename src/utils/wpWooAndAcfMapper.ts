@@ -143,7 +143,7 @@ export function mapWooCommerceProductToGpaEntities(
     categories[0];
 
   const primaryImage = resolveAssetUrl(
-    wcProd.images?.[0]?.src || BUNDLED_STUDIO_ASSETS.heroLogistics
+    wcProd.images?.[0]?.src || BUNDLED_STUDIO_ASSETS.realDemantoidFaceted
   );
 
   const attributesMap: Record<string, string> = {
